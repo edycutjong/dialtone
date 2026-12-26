@@ -101,6 +101,16 @@ pub struct PayeeProposed {
     pub activates_at: u32,
 }
 
+/// A waiting payee's hold was started again, by switching approval mode off.
+#[contractevent]
+pub struct HoldRestarted {
+    #[topic]
+    pub account: Address,
+    #[topic]
+    pub payee: Address,
+    pub activates_at: u32,
+}
+
 #[contractevent]
 pub struct PayeeAdded {
     #[topic]
@@ -243,7 +253,7 @@ impl PayeeRegistry {
     }
 
     /// Changes the hold for payees proposed from now on. Payees already waiting
-    /// keep the ledger they were given.
+    /// keep the ledger they were given, unless `set_veto` later moves it back.
     pub fn set_delay(e: Env, account: Address, delay_ledgers: u32) {
         account.require_auth();
         let mut book = storage::get_book(&e, &account);
@@ -385,7 +395,8 @@ fn restart_holds(e: &Env, account: &Address, book: &Book) {
     for PendingPayee { payee, activates_at } in still_waiting(e, account, book).iter() {
         let activates_at = activates_at.max(from_now);
         storage::set_entry(e, account, &payee, &Entry::Pending(activates_at));
-        index.push_back(PendingPayee { payee, activates_at });
+        index.push_back(PendingPayee { payee: payee.clone(), activates_at });
+        HoldRestarted { account: account.clone(), payee, activates_at }.publish(e);
     }
     storage::set_index(e, account, &index);
 }

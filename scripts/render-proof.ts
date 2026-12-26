@@ -16,8 +16,8 @@ export function renderProof(proof: Proof, deployment: Deployment): string {
     [payeeRegistry.id]: "`payee-registry`",
     [payeeCooloff.id]: "`payee-cooloff`",
     [spendingLimit]: "OpenZeppelin's spending limit",
-    [proof.accounts["timed hold"]]: "the smart account",
-    [proof.accounts["approval mode"]]: "the smart account",
+    [proof.accounts["timed hold"].address]: "the smart account",
+    [proof.accounts["approval mode"].address]: "the smart account",
   };
 
   const stepTable = (account: AccountName) =>
@@ -46,10 +46,13 @@ export function renderProof(proof: Proof, deployment: Deployment): string {
 
   return `# Proof on testnet
 
+Run on ${proof.ranAt.slice(0, 10)}. Written by \`pnpm prove\` from [the record](../evidence/testnet-proof.json) of that run.
+
 **The threat:** someone has stolen the key that a phone line pays with. They can sign anything it can sign.
 
-**What the contracts promise:** that key cannot pay a new payee until the hold has passed. It cannot pay one who was
-cancelled or never asked for, spend past the cap, or act as the guardian.
+**What the contracts promise:** that key cannot pay a new payee until the hold has passed. It cannot pay an address that
+was never listed, spend past the cap, or act as the guardian. If the guardian cancels a payee, the key cannot pay them or
+ask for them again until a cooldown has passed, and then the hold starts over.
 
 ## Start here
 
@@ -65,8 +68,7 @@ pnpm i && pnpm verify
 \`\`\`
 
 It needs Node 22.18 or later, pnpm, and no keys. It fetches every transaction in the two account tables below and
-compares its contract, function, arguments, account, rule, signers, ledger and error with
-[the record](../evidence/testnet-proof.json).
+compares its contract, function, arguments, account, rule, signers, ledger and error with the record.
 
 ## Contracts
 
@@ -84,10 +86,11 @@ The accounts run OpenZeppelin's smart account v0.8.0, unchanged (WASM \`${accoun
 
 ## Account 1: timed hold
 
-${contract(proof.accounts["timed hold"])}
+${contract(proof.accounts["timed hold"].address)}
 
 A new payee waits ${proof.holdLedgers} ledgers. That is about two minutes, short enough to watch. A family would set about a
-day. The cap is ${proof.capXlm} XLM a day.
+day. The cap is ${proof.capXlm} XLM a day. A cancelled payee cannot be asked for again for ${proof.cooldownLedgers} ledgers, about
+${Math.round((proof.cooldownLedgers * 5) / 60)} minutes.
 
 ${stepTable("timed hold")}
 
@@ -100,9 +103,9 @@ ${table(
 
 ## Account 2: approval mode
 
-${contract(proof.accounts["approval mode"])}
+${contract(proof.accounts["approval mode"].address)}
 
-Here time releases nobody. Only the guardian does.
+While approval mode is on, time releases nobody. Only the guardian does. The last two steps switch it off.
 
 ${stepTable("approval mode")}
 
@@ -115,7 +118,7 @@ same rule, and submits it anyway. The transaction fails and pays its fee. \`Chai
 simulated one.
 
 When an account refuses a call, the network's own error is only \`Error(Auth, InvalidAction)\`. The contract's error
-is in the diagnostic events. With Stellar CLI 30:
+is in the diagnostic events. With Stellar CLI 30, in the week after the run:
 
 \`\`\`sh
 stellar tx fetch events --network testnet --hash ${duringHold.tx}
@@ -128,14 +131,16 @@ Look for \`"error":{"contract":${duringHold.refusal?.code}}\`, which is \`${duri
 - **The hold buys time; the guardian has to use it.** A payee nobody cancels becomes payable when the hold ends,
   and a thief can then pay them up to the cap, window after window. In approval mode nobody becomes payable without
   the guardian.
+- Cancelling is not forever. After the cooldown the key can ask for the same address again, and the guardian has to
+  cancel it again.
 - Nothing here tells the guardian that a payee is waiting. The registry emits an event for it.
 - The guardian on this page is a throwaway Ed25519 key, not a passkey.
 - Keys and accounts were made for this run, on one machine. Nobody outside the project took part.
 - The contracts have not been audited. Everything here is on testnet with test XLM.
 - The public RPC keeps diagnostic events for a week. After that the network still confirms every transaction and
   that it failed, but the name of the error comes from
-  [our saved copy](../evidence/testnet-diagnostics.json). A testnet reset would erase the transactions
-  themselves. \`pnpm prove\` makes a new set in about four minutes.
+  [our saved copy](../evidence/testnet-diagnostics.json).
+- A testnet reset would erase everything on this page, OpenZeppelin's contracts included.
 
 ## Setup transactions
 

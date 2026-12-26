@@ -6,7 +6,7 @@ use soroban_sdk::{
     testutils::{
         storage::Persistent as _, Address as _, AuthorizedFunction, Events as _, Ledger as _,
     },
-    Error, IntoVal, InvokeError, Symbol,
+    Error, Event as _, IntoVal, InvokeError, Symbol,
 };
 use std::vec::Vec as StdVec;
 
@@ -217,7 +217,13 @@ fn switching_approval_off_starts_a_full_hold_and_releases_nobody_at_once() {
     f.book.set_veto(&f.account, &false);
     let activates_at = f.e.ledger().sequence() + DELAY;
     assert_eq!(f.status(&f.kevin), PayeeStatus::Holding(activates_at));
-    assert_eq!(f.book.get_pending(&f.account).get_unchecked(0).activates_at, activates_at);
+    f.book.set_veto(&f.account, &true);
+    f.book.set_veto(&f.account, &false);
+    let restarted =
+        HoldRestarted { account: f.account.clone(), payee: f.kevin.clone(), activates_at };
+    let switched = VetoSet { account: f.account.clone(), on: false };
+    let id = &f.book.address;
+    assert_eq!(f.e.events().all(), [restarted.to_xdr(&f.e, id), switched.to_xdr(&f.e, id)]);
 
     // Off and on again on one ledger does not slip anyone through either.
     f.book.set_veto(&f.account, &true);
@@ -292,13 +298,16 @@ fn a_full_book_can_be_switched_and_cleared_in_one_transaction_each() {
     for _ in 0..MAX_PENDING_LIMIT {
         f.book.propose_payee(&big, &Address::generate(&f.e));
     }
-    // The network allows 200 writes and 132,096 written bytes per transaction.
+    // The network allows 200 writes, 132,096 written bytes and 16,384 bytes of
+    // events per transaction.
     // Beyond one entry per payee and the index, `other` counts the book, where
     // it changes, and the test's own auth nonce.
     let fits = |other: u32| {
         let used = f.e.cost_estimate().resources();
         assert_eq!(used.write_entries, MAX_PENDING_LIMIT + 1 + other);
         assert!(used.write_bytes < 132_096 / 4, "{} bytes", used.write_bytes);
+        let events = used.contract_events_size_bytes;
+        assert!(events < 16_384 / 2, "{events} bytes of events");
     };
     f.book.set_veto(&big, &false);
     fits(2);
@@ -437,7 +446,7 @@ fn a_proposal_announces_itself() {
         payee: f.kevin.clone(),
         activates_at: START + DELAY,
     };
-    assert_eq!(f.e.events().all(), [soroban_sdk::Event::to_xdr(&expected, &f.e, &f.book.address)]);
+    assert_eq!(f.e.events().all(), [expected.to_xdr(&f.e, &f.book.address)]);
 }
 
 #[test]
@@ -640,13 +649,19 @@ proptest! {
             for (i, payee) in who.iter().enumerate() {
                 prop_assert_eq!(book.payee_status(&account, payee), m.status(i), "payee {}", i);
             }
-            let mut listed: StdVec<usize> = book
+            let mut listed: StdVec<(usize, u32)> = book
                 .get_pending(&account)
                 .iter()
-                .map(|p| who.iter().position(|w| *w == p.payee).unwrap())
+                .map(|p| (who.iter().position(|w| *w == p.payee).unwrap(), p.activates_at))
                 .collect();
             listed.sort();
-            prop_assert_eq!(listed, m.waiting());
+            let expected: StdVec<(usize, u32)> = (0..m.payees.len())
+                .filter_map(|i| match m.payees[i] {
+                    Told::Waiting { at, .. } => Some((i, at)),
+                    _ => None,
+                })
+                .collect();
+            prop_assert_eq!(listed, expected);
         }
     }
 }

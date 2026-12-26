@@ -24,6 +24,7 @@ import { contracts, deployment } from "./deployment.ts";
 import { renderProof } from "./render-proof.ts";
 
 const HOLD_LEDGERS = 24;
+const COOLDOWN_LEDGERS = 500;
 const CAP_XLM = 20n;
 const xlm = (n: bigint) => n * STROOPS_PER_XLM;
 
@@ -44,8 +45,9 @@ export interface Step {
 export interface Proof {
   ranAt: string;
   holdLedgers: number;
+  cooldownLedgers: number;
   capXlm: number;
-  accounts: Record<AccountName, string>;
+  accounts: Record<AccountName, { address: string; guardianKey: string; phoneKey: string }>;
   setup: { account: AccountName; what: string; ledger: number; tx: string }[];
   steps: Step[];
   balances: { who: string; beforeXlm: number; afterXlm: number }[];
@@ -54,6 +56,7 @@ export interface Proof {
 /** Diagnostic events of each refused transaction. The network drops them after a week. */
 export type Diagnostics = Record<string, string[]>;
 
+const accounts = {} as Proof["accounts"];
 const setup: Proof["setup"] = [];
 const steps: Step[] = [];
 const diagnostics: Diagnostics = {};
@@ -129,7 +132,7 @@ async function open(account: AccountName, people: string[], mama: string): Promi
     phone: Keypair.random(),
     holdLedgers: HOLD_LEDGERS,
     maxPending: 8,
-    cooldownLedgers: 500,
+    cooldownLedgers: COOLDOWN_LEDGERS,
     approvalMode: account === "approval mode",
     cap: xlm(CAP_XLM),
     capWindowLedgers: 17_280,
@@ -141,6 +144,11 @@ async function open(account: AccountName, people: string[], mama: string): Promi
   const args = [sc.address(chain.payer.publicKey()), sc.address(line.account), sc.i128(xlm(100n))];
   const { ledger, hash } = await chain.call({ contract: contracts.token, fn: "transfer", args });
   setup.push({ account, what: "put 100 test XLM in", ledger, tx: hash });
+  accounts[account] = {
+    address: line.account,
+    guardianKey: settings.owner.publicKey(),
+    phoneKey: settings.phone.publicKey(),
+  };
   return new Recorder(line, account);
 }
 
@@ -265,7 +273,7 @@ async function timedHold() {
     like: asked,
     payees: [eve],
   });
-  return { line, balances: await compare(line, people, before) };
+  return compare(line, people, before);
 }
 
 async function approvalMode() {
@@ -305,7 +313,6 @@ async function approvalMode() {
     eve,
     "PayeeStillHolding",
   );
-  return { line };
 }
 
 async function balances(line: Line, people: Record<string, string>) {
@@ -329,15 +336,16 @@ function save(path: string, content: string) {
 }
 
 const ranAt = new Date().toISOString();
-const [timed, approval] = await Promise.all([timedHold(), approvalMode()]);
+const [received] = await Promise.all([timedHold(), approvalMode()]);
 const proof: Proof = {
   ranAt,
   holdLedgers: HOLD_LEDGERS,
+  cooldownLedgers: COOLDOWN_LEDGERS,
   capXlm: Number(CAP_XLM),
-  accounts: { "timed hold": timed.line.account, "approval mode": approval.line.account },
+  accounts,
   setup,
   steps,
-  balances: timed.balances,
+  balances: received,
 };
 save("evidence/testnet-proof.json", `${JSON.stringify(proof, null, 2)}\n`);
 save("evidence/testnet-diagnostics.json", `${JSON.stringify(diagnostics, null, 2)}\n`);

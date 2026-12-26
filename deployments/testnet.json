@@ -1,30 +1,30 @@
 {
   "network": "testnet",
-  "deployedAt": "2026-12-26T14:01:00.801Z",
-  "deployer": "GAXULJDNXHBODL2XPEYCGLPDJWHNCK6KMC7GIHXZNFJG4VJ3L5VYGHM2",
+  "deployedAt": "2026-12-26T14:14:31.137Z",
+  "deployer": "GAS6CS4YZ7TZ5CL6YURDXTIB5YEKDLHWLICLO6LTMXKTTZVRYT77IAJS",
   "contracts": {
     "payeeRegistry": {
-      "id": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
-      "wasmHash": "a9ef0533630a194bf3b0fa9681ee3a40e876fb72d4cbd57236d4adbcf05adfd3",
+      "id": "CDXWI42EBXXKLIMZCQBHHY5YDETBJS3HBMCM3MQW3SIG3MKLLYBUIGQO",
+      "wasmHash": "f08990939b429b03d4f8f5ff6d20cab09754b8bc5bddd657edf76e5ec166280e",
       "upload": {
-        "tx": "4a2d9aefc3dea31f62d46296258cd2daadc15c655d83207319ffde80c590a96f",
-        "ledger": 6453997
+        "tx": "836494f8405b618daea98b29976db5a96bdba6707de76798f865404886260bd8",
+        "ledger": 6454159
       },
       "deploy": {
-        "tx": "c0c052965ad5d4198f685d472fc2015f321471573230a597655fdf7f2d616bef",
-        "ledger": 6453998
+        "tx": "e8b0677798d87ebb78943b7738c412f127f1bd4795c5759181b9f46e8799e509",
+        "ledger": 6454160
       }
     },
     "payeeCooloff": {
-      "id": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M",
+      "id": "CA7XQCWQZUH4NVDLDCEFIUBSKLNDWTDVSVDJWITUCFIEKRL5NSPQBEKQ",
       "wasmHash": "47a430827f005ba9632e161842ec31e53d63371bf142793a8873800e6e71c86e",
       "upload": {
-        "tx": "7171ba6e0dcce579e7d0a1adc253834f9493aa41f654da07999923f1e2f134bf",
-        "ledger": 6453999
+        "tx": "d990501b30f75cb563c840b55b09526dfe45beb8743820cd1db89c4d081dab81",
+        "ledger": 6454161
       },
       "deploy": {
-        "tx": "2e502b974ecbc8d92db2e614aacf12ff0246aa192a19bbe2a6c9cb753999a822",
-        "ledger": 6454000
+        "tx": "ac5bc71084f11eb900efafcfca1f7d3d23d96aa9f148494a24c64268e764e5ab",
+        "ledger": 6454162
       }
     }
   },

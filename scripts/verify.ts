@@ -1,7 +1,8 @@
 /**
  * Checks evidence/testnet-proof.json against the network. For every step it
  * fetches the transaction and compares what it did (contract, function,
- * arguments, account, rule, signers), its ledger, and how it ended.
+ * arguments, account, rule, signers), its ledger, and how it ended. Then it
+ * checks that docs/PROOF.md says exactly what the record says.
  *
  * Needs no keys and sends nothing.
  */
@@ -9,13 +10,14 @@ import { readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { xdr } from "@stellar/stellar-sdk";
 import { findRefusal, readTransaction, type Refusal, server } from "@dialtone/core/chain";
+import { deployment } from "./deployment.ts";
 import type { Diagnostics, Proof, Step } from "./prove.ts";
+import { renderProof } from "./render-proof.ts";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
-const load = (file: string) =>
-  JSON.parse(readFileSync(new URL(`../evidence/${file}`, import.meta.url), "utf8"));
-const proof: Proof = load("testnet-proof.json");
-const recorded: Diagnostics = load("testnet-diagnostics.json");
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const proof: Proof = JSON.parse(read("evidence/testnet-proof.json"));
+const recorded: Diagnostics = JSON.parse(read("evidence/testnet-diagnostics.json"));
 const rpc = server();
 
 interface Found {
@@ -47,6 +49,17 @@ async function find(hash: string): Promise<Found> {
   return { envelope: envelope_xdr, ledger, successful, refusal: undefined };
 }
 
+/** Whether the keys that signed are the ones the step names. */
+function signedAsStated({ account, signedBy, call }: Step): boolean {
+  const { guardianKey, phoneKey } = proof.accounts[account];
+  const signers = call.signers;
+  if (signedBy === "nobody") return signers.length === 0;
+  if (signers.length !== 1) return false;
+  if (signedBy === "guardian") return signers[0] === guardianKey;
+  if (signedBy === "phone key") return signers[0] === phoneKey;
+  return signers[0] !== guardianKey && signers[0] !== phoneKey;
+}
+
 let namedByRecord = 0;
 
 /** Every way the network disagrees with this step. */
@@ -58,6 +71,7 @@ async function problemsWith(step: Step): Promise<string[]> {
   if (!isDeepStrictEqual(actual.call, step.call)) {
     problems.push(`it called ${JSON.stringify(actual.call)}`);
   }
+  if (!signedAsStated(step)) problems.push(`"signed by ${step.signedBy}" is not true`);
   if (found.ledger !== step.ledger) problems.push(`it is in ledger ${found.ledger}`);
   if (found.successful !== (step.outcome === "accepted")) {
     problems.push(found.successful ? "it succeeded" : "it failed");
@@ -94,4 +108,6 @@ if (namedByRecord) {
       "the diagnostic events saved in evidence/testnet-diagnostics.json when they ran.",
   );
 }
-process.exitCode = wrong || !total ? 1 : 0;
+const pageAgrees = renderProof(proof, deployment) === read("docs/PROOF.md");
+console.log(`docs/PROOF.md ${pageAgrees ? "says the same" : "DOES NOT MATCH THE RECORD"}.`);
+process.exitCode = wrong || !pageAgrees ? 1 : 0;
