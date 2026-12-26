@@ -6,6 +6,8 @@
   "engines": { "node": ">=22.18" },
   "packageManager": "pnpm@10.34.5",
   "scripts": {
+    "demo": "node scripts/demo.ts",
+    "attack": "node scripts/attack.ts",
     "deploy:testnet": "node scripts/deploy.ts",
     "prove": "node scripts/prove.ts",
     "measure:hold": "node scripts/measure-hold.ts",
