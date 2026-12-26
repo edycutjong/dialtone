@@ -2,6 +2,9 @@
 //! verifier and spending limit (the WASM deployed on testnet, see
 //! `contracts/wasm/README.md`), with real signatures checked by the account's
 //! own `__check_auth`. Only guardian setup steps use mocked authorization.
+//!
+//! The story tests run twice: with our two contracts from source, and with the
+//! compiled ones in `contracts/wasm`. The rest run from source.
 extern crate std;
 
 use ed25519_dalek::{Signer as _, SigningKey};
@@ -31,6 +34,7 @@ mod wasm {
     pub const ACCOUNT: &[u8] = include_bytes!("../../wasm/openzeppelin/smart_account.wasm");
     pub const VERIFIER: &[u8] = include_bytes!("../../wasm/openzeppelin/ed25519_verifier.wasm");
     pub const SPENDING_LIMIT: &[u8] = include_bytes!("../../wasm/openzeppelin/spending_limit.wasm");
+    pub const COOLOFF: &[u8] = include_bytes!("../../wasm/payee_cooloff.wasm");
     pub const REGISTRY: &[u8] = include_bytes!("../../wasm/payee_registry.wasm");
 }
 
@@ -58,9 +62,16 @@ struct Line {
     nonce: Cell<i64>,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Build {
+    Source,
+    Compiled,
+}
+
 /// An account as Dialtone sets it up: a guardian who owns it, a phone key with
 /// two rules, a hold and a cap. Mama is a known payee; Kevin is a stranger.
-fn line_with(veto: Option<bool>) -> Line {
+/// `veto: None` leaves out the payee book.
+fn line_with(build: Build, veto: Option<bool>) -> Line {
     let e = Env::default();
     e.mock_all_auths();
     e.ledger().set_sequence_number(START);
@@ -68,14 +79,20 @@ fn line_with(veto: Option<bool>) -> Line {
     let owner = SigningKey::from_bytes(&[1; 32]);
     let phone = SigningKey::from_bytes(&[2; 32]);
     let verifier = e.register(wasm::VERIFIER, ());
-    let registry = e.register(PayeeRegistry, ());
+    let registry = match build {
+        Build::Source => e.register(PayeeRegistry, ()),
+        Build::Compiled => e.register(wasm::REGISTRY, ()),
+    };
     let token = e.register_stellar_asset_contract_v2(Address::generate(&e)).address();
 
     // The account runs a rule's policies in address order. Whichever runs
     // first names the refusal, so the payee check gets the lower address.
     let (a, b) = (Address::generate(&e), Address::generate(&e));
     let (cooloff, spending_limit) = if a < b { (a, b) } else { (b, a) };
-    e.register_at(&cooloff, PayeeCooloff, ());
+    match build {
+        Build::Source => e.register_at(&cooloff, PayeeCooloff, ()),
+        Build::Compiled => e.register_at(&cooloff, wasm::COOLOFF, ()),
+    };
     e.register_at(&spending_limit, wasm::SPENDING_LIMIT, ());
 
     let no_policies: Map<Address, Val> = Map::new(&e);
@@ -130,7 +147,12 @@ fn line_with(veto: Option<bool>) -> Line {
 }
 
 fn line() -> Line {
-    line_with(Some(false))
+    line_with(Build::Source, Some(false))
+}
+
+/// The same account on our source and on our compiled contracts.
+fn both_builds(veto: bool) -> [Line; 2] {
+    [Build::Source, Build::Compiled].map(|build| line_with(build, Some(veto)))
 }
 
 fn signer(e: &Env, verifier: &Address, key: &SigningKey) -> Signer {
@@ -233,7 +255,7 @@ impl Line {
                 _ => None,
             })
         });
-        codes.next_back().expect("a typed contract error")
+        codes.next().expect("a typed contract error")
     }
 
     fn pay(&self, payee: &Address, amount: i128) -> Result<(), Refusal> {
@@ -276,60 +298,65 @@ impl Line {
 
 #[test]
 fn the_phone_key_pays_a_known_payee() {
-    let l = line();
-    assert_eq!(l.pay(&l.mama, 5 * XLM), Ok(()));
-    assert_eq!(l.balance(&l.mama), 5 * XLM);
+    for l in both_builds(false) {
+        assert_eq!(l.pay(&l.mama, 5 * XLM), Ok(()));
+        assert_eq!(l.balance(&l.mama), 5 * XLM);
+    }
 }
 
 #[test]
 fn a_new_payee_is_refused_during_the_hold_and_paid_after() {
-    let l = line();
-    assert_eq!(l.propose(&l.kevin), Ok(()));
+    for l in both_builds(false) {
+        assert_eq!(l.propose(&l.kevin), Ok(()));
 
-    assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeStillHolding as u32));
-    l.pass(DELAY - 1);
-    assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeStillHolding as u32));
-    assert_eq!(l.balance(&l.kevin), 0);
+        assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeStillHolding as u32));
+        l.pass(DELAY - 1);
+        assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeStillHolding as u32));
+        assert_eq!(l.balance(&l.kevin), 0);
 
-    l.pass(1);
-    assert_eq!(l.pay(&l.kevin, XLM), Ok(()));
-    assert_eq!(l.balance(&l.kevin), XLM);
+        l.pass(1);
+        assert_eq!(l.pay(&l.kevin, XLM), Ok(()));
+        assert_eq!(l.balance(&l.kevin), XLM);
+    }
 }
 
 #[test]
 fn the_guardian_cancels_a_payee_and_the_hold_ending_does_not_help_it() {
-    let l = line();
-    assert_eq!(l.propose(&l.kevin), Ok(()));
-    let args: Vec<Val> = (l.account.clone(), l.kevin.clone()).into_val(&l.e);
-    assert_eq!(l.call(&[&l.owner], OWNER, &l.registry, "cancel_payee", args), Ok(()));
+    for l in both_builds(false) {
+        assert_eq!(l.propose(&l.kevin), Ok(()));
+        let args: Vec<Val> = (l.account.clone(), l.kevin.clone()).into_val(&l.e);
+        assert_eq!(l.call(&[&l.owner], OWNER, &l.registry, "cancel_payee", args), Ok(()));
 
-    l.pass(DELAY);
-    assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeNotActive as u32));
-    assert_eq!(l.propose(&l.kevin), Err(RegistryError::InCooldown as u32));
-    assert_eq!(l.balance(&l.kevin), 0);
+        l.pass(DELAY);
+        assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeNotActive as u32));
+        assert_eq!(l.propose(&l.kevin), Err(RegistryError::InCooldown as u32));
+        assert_eq!(l.balance(&l.kevin), 0);
+    }
 }
 
 #[test]
 fn in_approval_mode_only_the_guardian_releases_a_payee() {
-    let l = line_with(Some(true));
-    assert_eq!(l.propose(&l.kevin), Ok(()));
-    assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeAwaitingApproval as u32));
-    l.pass(DELAY * 3);
-    assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeAwaitingApproval as u32));
+    for l in both_builds(true) {
+        assert_eq!(l.propose(&l.kevin), Ok(()));
+        assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeAwaitingApproval as u32));
+        l.pass(DELAY * 3);
+        assert_eq!(l.pay(&l.kevin, XLM), Err(CooloffError::PayeeAwaitingApproval as u32));
 
-    let args: Vec<Val> = (l.account.clone(), l.kevin.clone()).into_val(&l.e);
-    assert_eq!(l.call(&[&l.owner], OWNER, &l.registry, "approve_payee", args), Ok(()));
-    assert_eq!(l.pay(&l.kevin, XLM), Ok(()));
+        let args: Vec<Val> = (l.account.clone(), l.kevin.clone()).into_val(&l.e);
+        assert_eq!(l.call(&[&l.owner], OWNER, &l.registry, "approve_payee", args), Ok(()));
+        assert_eq!(l.pay(&l.kevin, XLM), Ok(()));
+    }
 }
 
 #[test]
 fn a_known_payee_can_still_not_be_paid_past_the_cap() {
-    let l = line();
-    let over = SpendingLimitError::SpendingLimitExceeded as u32;
-    assert_eq!(l.pay(&l.mama, CAP + 1), Err(over));
-    assert_eq!(l.pay(&l.mama, CAP), Ok(()));
-    l.pass(1);
-    assert_eq!(l.pay(&l.mama, 1), Err(over));
+    for l in both_builds(false) {
+        let over = SpendingLimitError::SpendingLimitExceeded as u32;
+        assert_eq!(l.pay(&l.mama, CAP + 1), Err(over));
+        assert_eq!(l.pay(&l.mama, CAP), Ok(()));
+        l.pass(1);
+        assert_eq!(l.pay(&l.mama, 1), Err(over));
+    }
 }
 
 // ---- What a stolen phone key can try ----
@@ -386,7 +413,7 @@ fn the_phone_key_cannot_do_the_guardians_job_under_any_rule() {
 }
 
 /// Reads the function list out of the compiled registry, so a function added
-/// later is covered without anyone remembering to add it here.
+/// later is covered once the WASM is rebuilt.
 #[test]
 fn the_propose_rule_refuses_every_other_registry_function() {
     let l = line();
@@ -497,9 +524,14 @@ fn malformed_calls_are_refused() {
 
 #[test]
 fn an_account_without_a_book_can_pay_nobody() {
-    let l = line_with(None);
-    assert_eq!(l.pay(&l.mama, XLM), Err(CooloffError::BookNotInitialised as u32));
-    assert_eq!(l.propose(&l.kevin), Err(RegistryError::BookNotInitialised as u32));
+    let l = line_with(Build::Source, None);
+    // The registry raises it first, and the policy turns it into its own.
+    let missing = RegistryError::BookNotInitialised as u32;
+    assert_eq!(l.pay(&l.mama, XLM), Err(missing));
+    let args = (l.account.clone(), l.mama.clone(), XLM).into_val(&l.e);
+    let code = l.enforce(PAY, &l.token, "transfer", args);
+    assert_eq!(code, CooloffError::BookNotInitialised as u32);
+    assert_eq!(l.propose(&l.kevin), Err(missing));
 }
 
 #[contract]
@@ -522,7 +554,7 @@ fn a_registry_that_answers_nonsense_is_a_refusal() {
 // ---- Installing ----
 
 #[test]
-fn installs_are_public_and_removing_a_rule_removes_its_install() {
+fn installs_are_public_and_removing_the_rules_ends_the_phone_key() {
     let l = line();
     let pay = Install {
         rule_id: PAY,
@@ -538,10 +570,18 @@ fn installs_are_public_and_removing_a_rule_removes_its_install() {
     };
     assert_eq!(l.policy().installed(&l.account), vec![&l.e, pay, propose.clone()]);
 
-    l.account().remove_context_rule(&PAY);
+    let remove = |rule: u32| {
+        let args = (rule,).into_val(&l.e);
+        l.call(&[&l.owner], OWNER, &l.account, "remove_context_rule", args)
+    };
+    assert_eq!(remove(PAY), Ok(()));
     assert_eq!(l.policy().installed(&l.account), vec![&l.e, propose]);
-    l.account().remove_context_rule(&PROPOSE);
+    assert_eq!(remove(PROPOSE), Ok(()));
     assert!(l.policy().installed(&l.account).is_empty());
+
+    let gone = SmartAccountError::ContextRuleNotFound as u32;
+    assert_eq!(l.pay(&l.mama, XLM), Err(gone));
+    assert_eq!(l.propose(&l.kevin), Err(gone));
 }
 
 #[test]

@@ -8,9 +8,10 @@ stellar contract build --locked --optimize --out-dir contracts/wasm
 ```
 
 `openzeppelin/` holds OpenZeppelin's [stellar-contracts](https://github.com/OpenZeppelin/stellar-contracts)
-(MIT), downloaded unchanged from testnet with `stellar contract fetch`. The tests run against these files, and
-their hashes match the
-[Smart Account Kit deployment list](https://github.com/stellar/smart-account-kit/blob/main/docs/deployments-stellar-accounts-0.8-2026-10-25.md).
+(MIT), downloaded unchanged from testnet with `stellar contract fetch`. The contract tests run the smart account,
+the spending limit and the Ed25519 verifier. Nothing uses the WebAuthn verifier (passkeys) yet. All four hashes are in the
+[Smart Account Kit deployment list](https://github.com/stellar/smart-account-kit/blob/main/docs/deployments-stellar-accounts-0.8-2026-10-25.md),
+the verifiers in its v0.7.3 table.
 
 | File | Version | Testnet contract |
 |---|---|---|

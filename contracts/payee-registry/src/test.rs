@@ -209,21 +209,34 @@ fn switching_approval_on_twice_releases_nobody() {
 }
 
 #[test]
-fn switching_approval_off_gives_the_decision_back_to_the_clock() {
+fn switching_approval_off_starts_a_full_hold_and_releases_nobody_at_once() {
     let f = setup(true);
-    let activates_at = f.book.propose_payee(&f.account, &f.kevin);
-    f.pass(2);
-    f.book.set_veto(&f.account, &false);
-    assert_eq!(f.status(&f.kevin), PayeeStatus::Holding(activates_at));
+    f.book.propose_payee(&f.account, &f.kevin);
+    f.pass(DELAY * 50);
 
+    f.book.set_veto(&f.account, &false);
+    let activates_at = f.e.ledger().sequence() + DELAY;
+    assert_eq!(f.status(&f.kevin), PayeeStatus::Holding(activates_at));
+    assert_eq!(f.book.get_pending(&f.account).get_unchecked(0).activates_at, activates_at);
+
+    // Off and on again on one ledger does not slip anyone through either.
     f.book.set_veto(&f.account, &true);
     assert_eq!(f.status(&f.kevin), PayeeStatus::AwaitingApproval);
-
     f.book.set_veto(&f.account, &false);
+
     f.pass(DELAY);
     assert_eq!(f.status(&f.kevin), PayeeStatus::Active);
     f.book.set_veto(&f.account, &true);
     assert_eq!(f.status(&f.kevin), PayeeStatus::Active);
+}
+
+#[test]
+fn switching_approval_off_never_shortens_a_hold() {
+    let f = setup(true);
+    let activates_at = f.book.propose_payee(&f.account, &f.kevin);
+    f.book.set_delay(&f.account, &1);
+    f.book.set_veto(&f.account, &false);
+    assert_eq!(f.status(&f.kevin), PayeeStatus::Holding(activates_at));
 }
 
 #[test]
@@ -272,20 +285,25 @@ fn clearing_cancels_waiting_payees_and_leaves_released_ones() {
 }
 
 #[test]
-fn clearing_a_full_book_fits_in_one_transaction() {
+fn a_full_book_can_be_switched_and_cleared_in_one_transaction_each() {
     let f = setup(false);
     let big = Address::generate(&f.e);
     f.book.init_book(&big, &DELAY, &MAX_PENDING_LIMIT, &COOLDOWN, &true);
     for _ in 0..MAX_PENDING_LIMIT {
         f.book.propose_payee(&big, &Address::generate(&f.e));
     }
+    // The network allows 200 writes and 132,096 written bytes per transaction.
+    // Beyond one entry per payee and the index, `other` counts the book, where
+    // it changes, and the test's own auth nonce.
+    let fits = |other: u32| {
+        let used = f.e.cost_estimate().resources();
+        assert_eq!(used.write_entries, MAX_PENDING_LIMIT + 1 + other);
+        assert!(used.write_bytes < 132_096 / 4, "{} bytes", used.write_bytes);
+    };
+    f.book.set_veto(&big, &false);
+    fits(2);
     assert_eq!(f.book.clear_pending(&big), MAX_PENDING_LIMIT);
-
-    // One tombstone per payee, the index, and the test's own auth nonce. The
-    // network allows 200 writes and 132,096 written bytes per transaction.
-    let used = f.e.cost_estimate().resources();
-    assert_eq!(used.write_entries, MAX_PENDING_LIMIT + 2);
-    assert!(used.write_bytes < 132_096 / 4, "{} bytes", used.write_bytes);
+    fits(1);
 }
 
 // ---- Setup and limits ----
@@ -370,6 +388,8 @@ fn every_change_needs_the_accounts_authorization_and_no_view_does() {
         assert_eq!((contract, name), (&f.book.address, &Symbol::new(&f.e, fn_name)));
     };
 
+    // First, as `setup` left it: the call that created the book.
+    check("init_book");
     f.book.propose_payee(a, k);
     check("propose_payee");
     f.book.approve_payee(a, k);
@@ -397,6 +417,9 @@ fn every_change_needs_the_accounts_authorization_and_no_view_does() {
 fn without_authorization_nothing_changes() {
     let f = setup(false);
     f.e.set_auths(&[]);
+    let new = Address::generate(&f.e);
+    assert!(f.book.try_init_book(&new, &1, &1, &1, &false).is_err());
+    assert!(f.book.try_get_book(&new).is_err());
     assert!(f.book.try_propose_payee(&f.account, &f.kevin).is_err());
     assert!(f.book.try_add_payee(&f.account, &f.kevin).is_err());
     assert!(f.book.try_set_veto(&f.account, &true).is_err());
@@ -592,7 +615,10 @@ proptest! {
                     book.set_veto(&account, &on);
                     m.approval_mode = on;
                     for p in &mut m.payees {
-                        if let Told::Waiting { held, .. } = p {
+                        if let Told::Waiting { at, held } = p {
+                            if *held && !on {
+                                *at = (*at).max(m.now + m.delay);
+                            }
                             *held = on;
                         }
                     }

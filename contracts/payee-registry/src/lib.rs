@@ -41,8 +41,9 @@ pub const DAY_IN_LEDGERS: u32 = 17_280;
 /// Longest hold or cooldown. Kept well under [`storage::TTL_EXTEND_TO`], so an
 /// entry always outlives the wait it records.
 pub const MAX_WAIT_LEDGERS: u32 = 30 * DAY_IN_LEDGERS;
-/// Most payees that may be waiting at once. `clear_pending` writes one
-/// tombstone per waiting payee, so this also bounds its transaction size.
+/// Most payees that may be waiting at once. `clear_pending` and switching
+/// approval mode off write one entry per waiting payee, so this also bounds
+/// their transaction size.
 pub const MAX_PENDING_LIMIT: u32 = 32;
 
 #[contracterror]
@@ -69,7 +70,7 @@ pub enum RegistryError {
     TooManyPending = 4108,
     /// The payee is neither active nor waiting.
     NotListed = 4109,
-    /// The payee is not waiting for approval.
+    /// The payee was not proposed, or the guardian has already decided on it.
     NotPending = 4110,
 }
 
@@ -193,7 +194,8 @@ impl PayeeRegistry {
     }
 
     /// Releases a waiting payee early. In approval mode, the only way to
-    /// release one.
+    /// release one. Approving a payee the clock already released is allowed and
+    /// changes nothing a payer can see.
     pub fn approve_payee(e: Env, account: Address, payee: Address) {
         account.require_auth();
         storage::get_book(&e, &account);
@@ -256,8 +258,11 @@ impl PayeeRegistry {
     ///
     /// On: every payee still inside its hold now waits for the guardian, and so
     /// does every later proposal. A payee whose hold had already passed stays
-    /// payable. Switching it on twice changes nothing. Off: the clock decides
-    /// again.
+    /// payable. Switching it on twice changes nothing.
+    ///
+    /// Off: the clock decides again, and every waiting payee starts a full hold
+    /// from now. Without that, proposals the guardian ignored because they
+    /// could not go anywhere would all become payable at the switch.
     pub fn set_veto(e: Env, account: Address, on: bool) {
         account.require_auth();
         let mut book = storage::get_book(&e, &account);
@@ -266,7 +271,12 @@ impl PayeeRegistry {
             return;
         }
 
-        book.veto_since = on.then(|| e.ledger().sequence());
+        if on {
+            book.veto_since = Some(e.ledger().sequence());
+        } else {
+            restart_holds(&e, &account, &book);
+            book.veto_since = None;
+        }
         storage::set_book(&e, &account, &book);
         VetoSet { account, on }.publish(&e);
     }
@@ -326,6 +336,9 @@ impl PayeeRegistry {
     }
 
     /// Every payee that is still waiting, for the guardian to review.
+    ///
+    /// A payee the clock released is no longer listed here and can still be
+    /// cancelled by address. `PayeeProposed` events are the record of those.
     pub fn get_pending(e: Env, account: Address) -> Vec<PendingPayee> {
         let book = storage::get_book(&e, &account);
         still_waiting(&e, &account, &book)
@@ -363,6 +376,18 @@ fn still_waiting(e: &Env, account: &Address, book: &Book) -> Vec<PendingPayee> {
         }
     }
     waiting
+}
+
+/// Gives every waiting payee a full hold from this ledger. Never shortens one.
+fn restart_holds(e: &Env, account: &Address, book: &Book) {
+    let from_now = e.ledger().sequence() + book.delay_ledgers;
+    let mut index = Vec::new(e);
+    for PendingPayee { payee, activates_at } in still_waiting(e, account, book).iter() {
+        let activates_at = activates_at.max(from_now);
+        storage::set_entry(e, account, &payee, &Entry::Pending(activates_at));
+        index.push_back(PendingPayee { payee, activates_at });
+    }
+    storage::set_index(e, account, &index);
 }
 
 fn require_wait(e: &Env, ledgers: u32, error: RegistryError) {

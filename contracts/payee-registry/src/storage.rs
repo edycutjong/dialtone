@@ -62,8 +62,8 @@ pub fn has_book(e: &Env, account: &Address) -> bool {
     e.storage().persistent().has(&Key::Book(account.clone()))
 }
 
-/// Every registry function goes through here first, so an account without a
-/// book is refused by all of them.
+/// Every registry function except `init_book` goes through here first, so an
+/// account without a book is refused by all of them.
 pub fn get_book(e: &Env, account: &Address) -> Book {
     read(e, &Key::Book(account.clone()))
         .unwrap_or_else(|| panic_with_error!(e, RegistryError::BookNotInitialised))
