@@ -142,7 +142,7 @@ pnpm i && pnpm verify
 
 | Measure | Result | How to check |
 | --- | --- | --- |
-| Contract tests | 52 passed (last run 26 December 2026, contract code unchanged since) | `cargo test` |
+| Contract tests | 52 passed, 26 December 2026 (UTC); format check and Clippy clean, warnings denied | [`evidence/cargo-test.txt`](evidence/cargo-test.txt), `cargo test` |
 | TypeScript tests | 105 passed, 0 failed | `pnpm test` |
 | Recorded proof | 24 of 24 transactions match the record | `pnpm verify` |
 | Attack run | 9 refusals as failed transactions; 31 calls simulated with the phone key, 29 refused | `pnpm attack` |
@@ -187,6 +187,12 @@ A property test also runs random histories of the registry against a simple mode
 
 Node 22.18 or later and pnpm 10. No keys, no wallet, no `.env`. Rust is only needed for `cargo test`.
 
+### In the browser, with nothing to install
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/edycutjong/dialtone?quickstart=1)
+
+A codespace with Node 22 and Rust, packages installed. Run `pnpm demo` in its terminal. The button works once the repository is public, and it has not been tried yet.
+
 ### Installation
 
 ```sh
@@ -197,16 +203,18 @@ pnpm attack              # you get the phone key and try to steal, under 2 minut
 
 `pnpm attack GABC…` uses your own testnet address as the thief. [`DEMO.md`](DEMO.md) shows what to look for. If the network is slow and the hold ends early, run `pnpm demo --hold 24`.
 
-## 🧪 Testing
+## 🧪 Testing & CI
 
 ```sh
 pnpm test                # 105 TypeScript tests, offline
-pnpm typecheck
+pnpm lint && pnpm typecheck
 cargo test               # contract tests; the pinned toolchain installs itself through rustup
 pnpm verify              # recorded transactions against testnet
 pnpm web                 # the web app, locally
 scripts/verify_fresh_clone.sh   # clone, install, test, demo twice, attack
 ```
+
+[CI](.github/workflows/ci.yml) runs lint, types, tests, the web build, a dependency audit, the Rust format check, Clippy, the contract tests, the WASM checksums and a secret scan over the whole history. [CodeQL](.github/workflows/codeql.yml) reads the TypeScript, the Rust and the workflows. Both are skipped while the repository is private and have not yet run on GitHub; the same checks, CodeQL aside, were run by hand. Security reports: [`SECURITY.md`](SECURITY.md).
 
 To rebuild the contract binaries, see [`contracts/wasm/README.md`](contracts/wasm/README.md).
 

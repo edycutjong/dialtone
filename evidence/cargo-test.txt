@@ -1,0 +1,73 @@
+# cargo test --workspace, 2026-12-26T21:56Z, rustc 1.97.1, commit 577ac71 (contracts unchanged since)
+# 52 tests. cargo fmt --check and cargo clippy --all-targets -- -D warnings were clean on the same tree.
+    Finished `test` profile [unoptimized] target(s) in 40.38s
+     Running unittests src/lib.rs (target/debug/deps/payee_book_interface-1d80230e2625eb35)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/payee_cooloff-98cb369a10486d92)
+
+running 22 tests
+test test::a_call_nobody_signed_is_refused ... ok
+test test::a_rule_the_policy_is_not_on_is_refused ... ok
+test test::a_registry_that_answers_nonsense_is_a_refusal ... ok
+test test::a_mode_that_does_not_fit_the_rule_is_refused ... ok
+test test::a_stranger_is_refused_as_a_stranger_even_past_the_cap ... ok
+test test::a_known_payee_under_a_muxed_address_is_refused ... ok
+test test::a_payee_nobody_listed_is_refused ... ok
+test test::a_rule_takes_the_policy_once_and_an_account_eight_times ... ok
+test test::an_account_without_a_book_can_pay_nobody ... ok
+test test::installs_are_public_and_removing_the_rules_ends_the_phone_key ... ok
+test test::another_key_is_refused ... ok
+test test::malformed_calls_are_refused ... ok
+test test::only_the_account_can_install_or_remove_the_policy ... ok
+test test::the_phone_key_cannot_change_the_account ... ok
+test test::a_known_payee_can_still_not_be_paid_past_the_cap ... ok
+test test::a_new_payee_is_refused_during_the_hold_and_paid_after ... ok
+test test::the_phone_key_cannot_grant_an_allowance ... ok
+test test::the_phone_key_cannot_do_the_guardians_job_under_any_rule ... ok
+test test::the_propose_rule_refuses_every_other_registry_function ... ok
+test test::the_guardian_cancels_a_payee_and_the_hold_ending_does_not_help_it ... ok
+test test::in_approval_mode_only_the_guardian_releases_a_payee ... ok
+test test::the_phone_key_pays_a_known_payee ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.81s
+
+     Running unittests src/lib.rs (target/debug/deps/payee_registry-6bfc5c810652f865)
+
+running 30 tests
+test test::a_book_cannot_be_created_twice ... ok
+test test::a_proposal_announces_itself ... ok
+test test::a_new_payee_is_held_until_the_exact_ledger_its_hold_ends ... ok
+test test::adding_a_waiting_payee_frees_its_pending_slot ... ok
+test test::a_payee_released_on_the_switch_ledger_stays_released ... ok
+test test::an_account_cannot_be_its_own_payee ... ok
+test test::a_cancelled_payee_stays_out_after_its_hold_would_have_ended ... ok
+test test::a_cancelled_payee_cannot_be_proposed_until_the_cooldown_ends ... ok
+test test::a_tombstone_survives_its_storage_lifetime ... ok
+test test::a_shorter_delay_does_not_release_a_payee_already_waiting ... ok
+test test::an_active_payee_can_be_cancelled_and_only_a_listed_one ... ok
+test test::in_approval_mode_time_releases_nobody ... ok
+test test::only_a_waiting_payee_can_be_approved ... ok
+test test::books_are_separate ... ok
+test test::clearing_cancels_waiting_payees_and_leaves_released_ones ... ok
+test test::proposing_again_does_not_restart_or_shorten_the_hold ... ok
+test test::every_change_needs_the_accounts_authorization_and_no_view_does ... ok
+test test::reading_a_payee_keeps_it_alive_and_reading_a_stranger_writes_nothing ... ok
+test test::proposals_stop_at_the_limit_until_a_slot_frees ... ok
+test test::settings_out_of_range_are_refused ... ok
+test test::switching_approval_off_never_shortens_a_hold ... ok
+test test::the_guardian_can_add_a_payee_with_no_hold ... ok
+test test::without_a_book_every_function_refuses ... ok
+test test::switching_approval_on_twice_releases_nobody ... ok
+test test::switching_approval_on_holds_waiting_payees_and_not_released_ones ... ok
+test test::without_authorization_nothing_changes ... ok
+test test::the_guardian_can_overrule_a_cooldown ... ok
+test test::switching_approval_off_starts_a_full_hold_and_releases_nobody_at_once ... ok
+test test::a_full_book_can_be_switched_and_cleared_in_one_transaction_each ... ok
+test test::any_history_matches_the_model ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.07s
+
