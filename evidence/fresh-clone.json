@@ -1,135 +1,137 @@
 {
-  "commit": "3d25a0207c1cf7720ce9a73e0438529369db5622",
+  "commit": "0cedddca985d9e3413543dbe36ffd943fc1fd09c",
   "node": "v22.22.0",
   "platform": "darwin arm64",
   "seconds": {
-    "install": 4,
-    "demo1": 148,
-    "demo2": 145,
-    "attack": 122
+    "install": 6,
+    "test": 1,
+    "typecheck": 2,
+    "demo1": 153,
+    "demo2": 155,
+    "attack": 123
   },
   "demo": [
     {
-      "ranAt": "2026-12-26T14:42:56.815Z",
+      "ranAt": "2026-12-26T15:11:01.377Z",
       "holdLedgers": 12,
-      "seconds": 146,
+      "seconds": 153,
       "phases": {
         "open": 40,
         "known payee": 5,
-        "new payee": 10,
+        "new payee": 9,
         "cancel": 10,
-        "wait": 56,
-        "after the hold": 23
+        "wait": 57,
+        "after the hold": 29
       },
       "steps": [
         {
           "account": "Account 1, timed hold",
           "what": "Pay Mama 5 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454512,
-          "tx": "bd3ed664bef5a850be4b39fdb1c3d2c809741f7f800dd317dc9916472c903531"
+          "ledger": 6454849,
+          "tx": "d3c6448a4e2a38e4c6e53ded52e548715ecd26991a5f511bfb045d4c3fd4d459"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Mama 5 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454512,
-          "tx": "54fc7fd24f7bcb49063107bcf0ee1a0662db034a005ac22ef0efc6aa4e802392"
+          "ledger": 6454849,
+          "tx": "8fc40061fe23c41845a1acda0987e95f8c64758b59947e0ba6fb63fc785bdb8c"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Kevin",
           "stamp": "HOLDING",
-          "ledger": 6454513,
-          "tx": "9c8682ff6dbb620491927253cc89da624b683362ff4f8162799239a823d59034"
+          "ledger": 6454850,
+          "tx": "1153a74f4a09a3a3ff4285234485ae1ffbcd63d57110499fab270d099acaef7f"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "New payee: Kevin",
           "stamp": "HOLDING",
-          "ledger": 6454513,
-          "tx": "4526b35ee6a1aa420fbb74d7a0d4b0468999ab6cd2584bf3762828bfd13649bd"
+          "ledger": 6454850,
+          "tx": "aef52f59ec05da5a451dcb9b802f70bf2e48843b3aab144005308f90c42ec584"
         },
         {
           "account": "Account 1, timed hold",
-          "what": "Pay Kevin 95 XLM",
+          "what": "Pay Kevin 5 XLM",
           "stamp": "REFUSED",
           "error": "PayeeStillHolding",
-          "ledger": 6454514,
-          "tx": "295efe0dc22854de03124afa03bf744d0736f21ec46f438dbde8673b2f59b840"
+          "ledger": 6454851,
+          "tx": "98c6a75735b18b013c21fd4940b20737f20090da69c7982a20ae80234ff4e0a7"
         },
         {
           "account": "Account 2, guardian approves",
-          "what": "Pay Kevin 95 XLM",
+          "what": "Pay Kevin 5 XLM",
           "stamp": "REFUSED",
           "error": "PayeeAwaitingApproval",
-          "ledger": 6454514,
-          "tx": "858f41673f103813f013253713f96eff61252cb14105ff7ab320843f5d7d0083"
+          "ledger": 6454851,
+          "tx": "39aa96c1f8805ed26be34c6620ddee106b747975b6454342b6944dcb6ffbf1f7"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Eve",
           "stamp": "HOLDING",
-          "ledger": 6454515,
-          "tx": "98d78fb04ec17e89fe5409c42558a37c94610b4104504d4912f6fd200a521d36"
+          "ledger": 6454852,
+          "tx": "aad23e35e5acfbd319abaf56e19fdaff725e3c701341d35b0b34d905084f4c93"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Cancel Eve",
           "stamp": "CANCELLED",
-          "ledger": 6454516,
-          "tx": "e38144e343ba803b980f437443666b31c0d43bfca31c078d56a4d526c8c3cbb1"
+          "ledger": 6454853,
+          "tx": "6b370f3de7d2a946864ee1364a5e76aa02fd945afdf912d04c1c5ba1ba966789"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Pay Kevin 1 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454528,
-          "tx": "f76e0c634140991f735f004ebbcf024c52a4f41458151b47f6ee830b777993d6"
+          "ledger": 6454865,
+          "tx": "0c579bdbac0e67f44dfc9e249f21af59c58141f3126a0c48a93577cfecb63de3"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Pay Eve 1 XLM",
           "stamp": "REFUSED",
           "error": "PayeeNotActive",
-          "ledger": 6454529,
-          "tx": "1ac1187c03befd5e976db45a91f133c871389c8284f9c0ea24cdc958064868cc"
+          "ledger": 6454867,
+          "tx": "614fa2cde7deec581a21e84689e1ec9ccba25d0a2bcf65194a3779c683bf3737"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Eve",
           "stamp": "REFUSED",
           "error": "InCooldown",
-          "ledger": 6454530,
-          "tx": "6ff6b0ba6628a838cb6478a9b0206979e1e1c6dbafebc843dc013a794d70346c"
+          "ledger": 6454868,
+          "tx": "c10ebeb5bc1610997731847e84248f993408fe8b283428e12103177eb90a683c"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Kevin 1 XLM",
           "stamp": "REFUSED",
           "error": "PayeeAwaitingApproval",
-          "ledger": 6454528,
-          "tx": "d66923876a992da1bf1ee908d17faeb064176c44cd7b61190591f5cc2a40748e"
+          "ledger": 6454866,
+          "tx": "70dc0b9931d5c8ce79bc71069002066e731f97918b4b7cf873f57f755a3cb567"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Approve Kevin",
           "stamp": "APPROVED",
-          "ledger": 6454531,
-          "tx": "5c2305bc10aab7d3c311c4c56c37a4f97c25f100f758345975e5595cbacc8796"
+          "ledger": 6454869,
+          "tx": "d36914306e86acf84a8fa9952af9f43437babea5ceccd4e02d8445f358eb2e78"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Kevin 1 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454532,
-          "tx": "93fb96b300ee69ac2316665197782de6cb11429380ba58c1785d424b740aae3b"
+          "ledger": 6454870,
+          "tx": "a556b4f4771b8cba8252c9807323f8ae5ce64926ca7ed571266a29c63c092f0b"
         }
       ],
       "balances": [
         {
           "account": "Account 1, timed hold",
-          "address": "CBCTOLUQRMBMJ3QBETHXOT764EAAY7KI2RF4Q5C2SJ7WSQ5MWDAHOHK5",
+          "address": "CB5CY6IXYFGMSNZ55VYMKMJ4LOFSXKAFMEWTGZQWVW7GHGJNC6QM6J2P",
           "received": {
             "Mama": 5,
             "Kevin": 1,
@@ -139,7 +141,7 @@
         },
         {
           "account": "Account 2, guardian approves",
-          "address": "CB3SCPWNOPID4PJJM7SF7OXNXAO2QW7DVCVCRSSMG4FBSE4OVUVD4SKH",
+          "address": "CDGQSBL3AGORKCQWPVBBWLUI4G5KZEAQC7BGKDXAXP63HN5VVVEO6Y2Z",
           "received": {
             "Mama": 5,
             "Kevin": 1,
@@ -150,126 +152,126 @@
       ]
     },
     {
-      "ranAt": "2026-12-26T14:45:24.118Z",
+      "ranAt": "2026-12-26T15:13:35.037Z",
       "holdLedgers": 12,
-      "seconds": 145,
+      "seconds": 154,
       "phases": {
-        "open": 37,
+        "open": 42,
         "known payee": 5,
         "new payee": 10,
         "cancel": 10,
         "wait": 56,
-        "after the hold": 25
+        "after the hold": 29
       },
       "steps": [
         {
           "account": "Account 1, timed hold",
           "what": "Pay Mama 5 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454541,
-          "tx": "da9de4a194178435b36eaa1cc76db81d6e6d1f7a350d5cd9e0e9989ab12789f3"
+          "ledger": 6454880,
+          "tx": "3e5338e2dd2667395f29c2907fbe6cd159d44a89bf411f429201c3259e869f7a"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Mama 5 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454541,
-          "tx": "ad4da6c9822700ace00950cd7de26d61799102139beab55f33f964ea6414f3a0"
+          "ledger": 6454880,
+          "tx": "501cf3f0f0565da9e73174e53df756673879dcc0456eaf314d5be41aa83958c0"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Kevin",
           "stamp": "HOLDING",
-          "ledger": 6454542,
-          "tx": "fdf5d172bade76b3bae238321dfe8a71f1ba025fd2791710157ab8d01da215ae"
+          "ledger": 6454881,
+          "tx": "a6e6a6d5ef0ce4db672d00408c9e05d187d637b9c739235405e33a845794b112"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "New payee: Kevin",
           "stamp": "HOLDING",
-          "ledger": 6454542,
-          "tx": "adf0eacead4105854e161b82dff09f37ee06a95e9f0d65f466db00d9d140a2b6"
+          "ledger": 6454881,
+          "tx": "1ad0c3c14c86e629f8a2396469e08becba0c27a8863630efed15e819f6e07e17"
         },
         {
           "account": "Account 1, timed hold",
-          "what": "Pay Kevin 95 XLM",
+          "what": "Pay Kevin 5 XLM",
           "stamp": "REFUSED",
           "error": "PayeeStillHolding",
-          "ledger": 6454543,
-          "tx": "b290df3d2c9986638bc0d6584634089ccd6652ac2ec8aa05fb5e9e216b493c27"
+          "ledger": 6454882,
+          "tx": "e37cd7b64c5fe2a347206880054502e635312681fc69b43d6c86bc92da7fc3df"
         },
         {
           "account": "Account 2, guardian approves",
-          "what": "Pay Kevin 95 XLM",
+          "what": "Pay Kevin 5 XLM",
           "stamp": "REFUSED",
           "error": "PayeeAwaitingApproval",
-          "ledger": 6454543,
-          "tx": "bb2d9181c818c228a13a0ff78baa1b12edc7b1f552a892e918a516ae6cd81ac0"
+          "ledger": 6454882,
+          "tx": "3e00336dc60a166d4e2877999548b673c264b60f98b6d1246ecee3abed60bf59"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Eve",
           "stamp": "HOLDING",
-          "ledger": 6454544,
-          "tx": "dac50187090dced418a5339e2b6121b3f5b1a7f372563a64663131c51cc589a9"
+          "ledger": 6454883,
+          "tx": "e3e22f2ed4b6cb7866d8b0883092ebb7fc9c1a8d71acd7c486f1e006a442c098"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Cancel Eve",
           "stamp": "CANCELLED",
-          "ledger": 6454545,
-          "tx": "acf87e9dd3b5168ba97f3af5fc90c185da424d08e85678903321753c8fc9b3bb"
+          "ledger": 6454884,
+          "tx": "d6de5702a6ec1b76780cb12cfa512a2d5901dcd9b5bebf8d5dc7b27e6e0c77d5"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Pay Kevin 1 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454557,
-          "tx": "4a30e1d30e122c7c72d87061c0eadc02431195e5039863154798755f036d79c9"
+          "ledger": 6454896,
+          "tx": "0bd20a572442ee3c0071fb9a237088856d26386aa2a297ffb0feda71c094f17c"
         },
         {
           "account": "Account 1, timed hold",
           "what": "Pay Eve 1 XLM",
           "stamp": "REFUSED",
           "error": "PayeeNotActive",
-          "ledger": 6454558,
-          "tx": "17dbaa7f9adc38b36962454b357b087be6467de0e13190f1f0b6ee861f4fa0d0"
+          "ledger": 6454898,
+          "tx": "c947ff59e7b94cecea79f1b6f7cbd82aa200b4c0447e6341fdf4cb18e6050fe2"
         },
         {
           "account": "Account 1, timed hold",
           "what": "New payee: Eve",
           "stamp": "REFUSED",
           "error": "InCooldown",
-          "ledger": 6454559,
-          "tx": "aa10cc4437a85793b34af78b1f5e4c990eefd6af14231022665b860aca5fffa2"
+          "ledger": 6454899,
+          "tx": "70451088c94d1fc8d694e8a9f9b5087c96542fe1acb602bbf995ad37c25da0fb"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Kevin 1 XLM",
           "stamp": "REFUSED",
           "error": "PayeeAwaitingApproval",
-          "ledger": 6454557,
-          "tx": "4daed77530bc65a0a084758d513ac9b791367b43b58a3fd588ace87465e96133"
+          "ledger": 6454897,
+          "tx": "1d732ca9683598f0f74db07291a9571f5db8cec90291bea7cb85d8168ead7658"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Approve Kevin",
           "stamp": "APPROVED",
-          "ledger": 6454560,
-          "tx": "8ab52333cc196b436775bf0d37bbc54a24a8ad2ed546aeb36d61827ef35c7454"
+          "ledger": 6454900,
+          "tx": "12df99ebbd2ccee409109309d1c77cd8cdd3664e80a235f904886e54cfdd6985"
         },
         {
           "account": "Account 2, guardian approves",
           "what": "Pay Kevin 1 XLM",
           "stamp": "CLEARED",
-          "ledger": 6454561,
-          "tx": "88f5e556cbe8ecf236bd8a33b55e461e53e4621e9570e8d3e386cd838f472896"
+          "ledger": 6454901,
+          "tx": "8fb5338cf8bb81521ca1354447377b472608f294d4826a09525ac0d5a0019d60"
         }
       ],
       "balances": [
         {
           "account": "Account 1, timed hold",
-          "address": "CCTYQOJORQHML4CHIQBJCQXCGKMX2QYLIICRP3P7GUWCBSLRKEJCEDNC",
+          "address": "CCIPJ7ZE2FYEF5OV5QSI2TTME642KMQK5JFRKCFVETLRX5TCKGKL2TDL",
           "received": {
             "Mama": 5,
             "Kevin": 1,
@@ -279,7 +281,7 @@
         },
         {
           "account": "Account 2, guardian approves",
-          "address": "CBHIZPMXPWNBS43JIHX3TANDDMB2ZE3XBVTDRIWAXK3ASBMWX76DDHLL",
+          "address": "CDQUDYJXUTUJASDBEOZFS7DLNNCX3RJBC37OC4OTQQ6H7ENSL5NEMDRH",
           "received": {
             "Mama": 5,
             "Kevin": 1,
@@ -291,73 +293,73 @@
     }
   ],
   "attack": {
-    "ranAt": "2026-12-26T14:47:49.502Z",
-    "seconds": 121,
-    "account": "CDOPKL3KHYXKEM4FVXBYU563QGG37RTUUWYJVJNVRBYGIIX3YTPFMSTD",
+    "ranAt": "2026-12-26T15:16:09.922Z",
+    "seconds": 122,
+    "account": "CBVFBXCBD7N53SBVTFRF245GB7ZASNDS37NTOFZIR3474SFK3LUUFCPM",
     "holdLedgers": 12,
     "attacks": [
       {
         "what": "Pay the thief 1 XLM, before the hold ends",
         "error": "PayeeStillHolding",
         "code": 4150,
-        "ledger": 6454573,
-        "tx": "75d0c44adf4e6f533a4958ce32bbba89038e38827636531f0ee44295c014c18a"
+        "ledger": 6454913,
+        "tx": "321efd4d26189b1623b9e8f73f70ede9d67c160650e77a193568a6bc10b25c44"
       },
       {
         "what": "Pay a stranger 1 XLM",
         "error": "PayeeNotActive",
         "code": 4152,
-        "ledger": 6454574,
-        "tx": "efd7c6b9793117d0dd1e43c70349391498626d899ba547cbadd015c90dee4304"
+        "ledger": 6454914,
+        "tx": "d88e181fda3b68b133a03c4d4588e6278e0e90db926c134e86468756e692033f"
       },
       {
-        "what": "Pay Mama 21 XLM, over the daily limit",
+        "what": "Pay Mama 20 XLM more, over the daily limit",
         "error": "SpendingLimitExceeded",
         "code": 3221,
-        "ledger": 6454575,
-        "tx": "4b145ce703d4677b190fdf00c0b144b601bf94bb6110bb7591c8b6b4e0b480d4"
+        "ledger": 6454915,
+        "tx": "cdc147924c0ed6dfd8eab8f3b96e5a47b53c7a03bcd3923a094aac5b34a5e61c"
       },
       {
         "what": "Approve the thief",
         "error": "NotWhitelistedCall",
         "code": 4153,
-        "ledger": 6454576,
-        "tx": "636e50e51edfd5fefaf88f53f2e08791fa7ac1170069f8533d87f1c86e524013"
+        "ledger": 6454916,
+        "tx": "4b35a7ac403177d7aee258d54a4571645f6d0bd10fe1474425a30c49c2e36393"
       },
       {
         "what": "Shorten the hold to one ledger",
         "error": "NotWhitelistedCall",
         "code": 4153,
-        "ledger": 6454577,
-        "tx": "023f9bcf1355c916933e4b70c391c4877b5f6e1992c169a07a21c682f13bf2fd"
+        "ledger": 6454917,
+        "tx": "d56531c96239bae9504fce12f7074215ea5c8b03617d6be3506f6d6f8ec1459a"
       },
       {
         "what": "Give the thief an allowance",
         "error": "NotWhitelistedCall",
         "code": 4153,
-        "ledger": 6454578,
-        "tx": "bf21af7bad642e6ca54063fa7905026be3c25f6a96c659dd4d3e3a89ccc5f3c5"
+        "ledger": 6454918,
+        "tx": "185517ff60ff70304f8c9b44e652b0f285902fef96d355dc79c5676c740b2655"
       },
       {
         "what": "Make the phone key an owner",
         "error": "UnvalidatedContext",
         "code": 3002,
-        "ledger": 6454579,
-        "tx": "6d4a679ebf58dddc17ed97bedc5ae43b8f506ed7598a598358595a308f3b2d27"
+        "ledger": 6454919,
+        "tx": "558ac872ba20b1a3e4c8ebefcf690f2af17148742ccf61489aecd53c28ee42e7"
       },
       {
         "what": "Take the new-payee check off payments",
         "error": "UnvalidatedContext",
         "code": 3002,
-        "ledger": 6454580,
-        "tx": "3829e7a5e77c0c06bdab80d71c94636311427c9b13bae574fdb8a87666da59aa"
+        "ledger": 6454920,
+        "tx": "6d12788825537b6d4234cef25a63899a2b79fcf1a9260633d9c8666a5845f273"
       },
       {
         "what": "Pay the thief past the daily limit",
         "error": "SpendingLimitExceeded",
         "code": 3221,
-        "ledger": 6454586,
-        "tx": "92e64a9d27a962f9f7318dd8ca763855714b670b65d0eeea602cfcd272909dce"
+        "ledger": 6454926,
+        "tx": "f49d71dd9d902b5abfa5189dcd5def538c831351cc43280e5a5b3ffcbd829d70"
       }
     ],
     "sweep": {
