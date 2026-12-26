@@ -152,7 +152,7 @@ async function onBoth(call: (home: Household) => Promise<Done>, expected: Stamp,
 
 async function openAccounts() {
   const progress = new Progress();
-  const setupSteps = 9;
+  const setupSteps = 8;
   const opened = [0, 0];
   const show = () => progress.show(`Opening two accounts on testnet: ${opened[0]! + opened[1]!} of ${setupSteps * 2} steps`);
   progress.show("Opening two accounts on testnet. This takes about 40 seconds.", true);
@@ -176,7 +176,8 @@ async function run() {
 
   await phase("open", "Two families open an account", openAccounts);
   print(`  Each has ${SANDBOX.depositXlm} test XLM and may send ${SANDBOX.capXlm} a day. The guardian has added Mama.`);
-  print(`  New payees wait ${HOLD} ledgers here, about ${HOLD * 5} seconds. A real account would use about a day.`);
+  print(`  On account 1 a new payee waits ${HOLD} ledgers, about ${HOLD * 5} seconds. A real account would use about a day.`);
+  print("  On account 2 a new payee waits until the guardian says yes.");
 
   await phase("known payee", "1. Pay someone the guardian knows", () =>
     onBoth((home) => home.confirm("Send five lumens to Mama"), "CLEARED"),
@@ -197,6 +198,7 @@ async function run() {
 
   await phase("cancel", "3. The guardian sees a name they do not like", async () => {
     const asked = await timed.add("Eve");
+    print(`  ${dim(timed.title)}`);
     timed.show(asked, "HOLDING");
     if (asked.outcome.accepted) released = Math.max(released, asked.outcome.until ?? 0);
     timed.guardian("Cancel Eve", "CANCELLED", await timed.sandbox.line.cancel(timed.people.Eve));

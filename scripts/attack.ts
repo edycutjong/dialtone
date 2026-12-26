@@ -6,7 +6,7 @@
  *
  *   pnpm attack GABC...
  *
- *   --all              list every contract function that was tried
+ *   --all              list every contract function, tried or left out
  *   --record <file>    save the run as JSON, without the key
  */
 import { writeFileSync } from "node:fs";
@@ -104,7 +104,7 @@ async function run(thief: string) {
   print("  and every token call a holder can sign. Simulated on testnet, not sent.");
   const { tried, skipped } = await sweep(box, mama, thief);
   const open = tried.filter(({ phone }) => phone === "allowed").map(({ fn }) => fn);
-  if (options.all) showSweep(tried);
+  if (options.all) showSweep(tried, skipped);
   const expected = ["propose_payee", "transfer to Mama"];
   if (String(open.sort()) !== String(expected)) throw new Error(`The phone key can also use: ${open.join(", ")}`);
   const closed = tried.length - open.length;
@@ -112,7 +112,7 @@ async function run(thief: string) {
   print(`  ${closed} refused, ${open.length} allowed: ask for a new payee, and pay Mama within the limit.`);
   print(`  The guardian's key can do ${guardians} of the ${closed}, so there the key was the problem, not the call.`);
   print(dim(`  Left out: ${skipped.length} functions that change nothing or that only the network may call, and the`));
-  print(dim("  signature verifier, which holds no state. See the whole list with: pnpm attack --all"));
+  print(dim(`  signature verifier, which holds no state.${options.all ? "" : " See every name with: pnpm attack --all"}`));
 
   heading("What the hold does not stop");
   await countDown((target, onLedger) => chain.waitForLedger(target, onLedger), released, "the hold ends");
@@ -135,13 +135,15 @@ async function run(thief: string) {
   return { account: line.account, holdLedgers: SANDBOX.holdLedgers, attacks: landed, sweep: { tried, skipped } };
 }
 
-function showSweep(tried: Tried[]) {
+function showSweep(tried: Tried[], skipped: string[]) {
   for (const contract of new Set(tried.map((one) => one.contract))) {
     print(`  ${bold(contract)}`);
     for (const { fn, phone, guardian } of tried.filter((one) => one.contract === contract)) {
       print(`    ${fn.padEnd(32)} phone: ${phone.padEnd(27)} ${dim(`guardian: ${guardian}`)}`);
     }
   }
+  print(`  ${bold("left out")}`);
+  for (const name of skipped) print(`    ${name}`);
 }
 
 try {
