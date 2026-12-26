@@ -56,7 +56,11 @@ const load = async () => {
 };
 let loading: ReturnType<typeof load> | undefined;
 /** The one object that talks to Stellar. */
-export const session = () => (loading ??= load());
+export const session = () => (loading ??= load().catch((error: unknown) => {
+  // Not kept: the next try asks again.
+  loading = undefined;
+  throw error;
+}));
 
 /** Runs an action on the session, and shows what went wrong instead of throwing. */
 export async function act(work: (one: Awaited<ReturnType<typeof load>>) => Promise<unknown>): Promise<void> {
@@ -80,6 +84,8 @@ export function explain(error: unknown): string {
   if (name === "Unconfirmed" || /result is unknown/.test(message)) {
     return "It was sent, but the network did not say what became of it. Look at the feed before you try again.";
   }
+  // Chrome, Firefox and Safari each word this their own way.
+  if (/dynamically imported module|importing a module script failed/i.test(message)) return "Part of this page did not load. Reload the page, and try again.";
   if (/fetch|network|timed? ?out|socket|\b50[234]\b/i.test(message)) return "Stellar testnet did not answer. Wait a moment, and try again.";
   return `That did not work. Try again. (${message})`;
 }

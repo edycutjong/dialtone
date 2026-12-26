@@ -6,7 +6,9 @@
  *   3. a guardian who turns down the second passkey prompt, and then finishes;
  *   4. a reload while the network does not answer;
  *   5. the thief gets away with it, and the visitor plays it again as the guardian;
- *   6. two windows that arrive at the same time, and may open only one account.
+ *   6. two windows that arrive at the same time, and may open only one account;
+ *   7. a saved account that no page can draw, which must not leave a blank screen;
+ *   8. a part of the page that never arrives, which is not the network's ledger failing.
  *
  *   node e2e/edges.ts [url]
  */
@@ -112,6 +114,25 @@ try {
   for (const digit of "2468") await one.keyboard.press(digit);
   await one.locator(".pad > li", { hasText: "CLEARED" }).waitFor(SLOW);
   pass("two windows at once share one account, and it pays");
+
+  const broken = await (await browser.newContext()).newPage();
+  await broken.addInitScript(() => {
+    if (sessionStorage.getItem("spoilt")) return;
+    sessionStorage.setItem("spoilt", "yes");
+    localStorage.setItem("dialtone.account", JSON.stringify({ version: 1 }));
+  });
+  await broken.goto(`${url}/call`);
+  await broken.getByRole("heading", { name: "Bad line." }).waitFor();
+  await broken.getByRole("button", { name: /start again/ }).click();
+  await broken.getByRole("button", { name: "Pick up the phone" }).waitFor(SLOW);
+  pass("a saved account that cannot be drawn says so, and can be left behind");
+
+  const cut = await (await browser.newContext()).newPage();
+  await cut.route(/\/assets\/session-[^/]*\.js$/, (route) => route.abort());
+  await cut.goto(`${url}/call`);
+  await cut.getByRole("button", { name: "Pick up the phone" }).click();
+  await cut.getByText("Part of this page did not load").first().waitFor(SLOW);
+  pass("a part of the page that does not arrive is called that");
 } catch (error) {
   await page.screenshot({ path: "failed-edges.png", fullPage: true });
   throw error;

@@ -5,6 +5,7 @@ import { Call } from "./pages/Call.tsx";
 import { Guardian } from "./pages/Guardian.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Watch } from "./pages/Watch.tsx";
+import { Fallback } from "./parts/Fallback.tsx";
 import { HandsetIcon, KeyIcon, ShieldIcon } from "./parts/icons.tsx";
 import { ROUTES } from "./routes.ts";
 import { Link, usePath } from "./router.tsx";
@@ -63,7 +64,9 @@ export function App({ path: initial }: { path: string }) {
         <Ticker />
       </header>
       <div id="main" key={path} className="turn">
-        <Page />
+        <Fallback>
+          <Page />
+        </Fallback>
       </div>
       <footer className="source">
         <a href={SOURCE} target="_blank" rel="noreferrer">Source, Apache-2.0</a>
