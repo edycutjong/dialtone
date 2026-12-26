@@ -90,7 +90,7 @@ test("a refusal is the first contract error, and the contract that raised it", (
   assert.equal(findRefusal(events.slice(0, 1)), undefined);
 });
 
-test("a signature is good for one call, under one rule, until one ledger", () => {
+test("a signature is good for one call, under one rule, until one ledger", async () => {
   const key = Keypair.random();
   const account = OPENZEPPELIN.spendingLimit;
   const call: Call = {
@@ -98,14 +98,14 @@ test("a signature is good for one call, under one rule, until one ledger", () =>
     fn: "transfer",
     args: [sc.u32(1)],
   };
-  const signed = authorize(call, { account, ruleId: 1, keys: [key] }, 500);
+  const signed = await authorize(call, { account, ruleId: 1, keys: [key] }, 500);
   assert.ok(signed.credentials.type === "sorobanCredentialsAddress");
   const { nonce, signature } = signed.credentials.address;
   const bytes = signatureBytes(signature);
 
   /** Is the signature valid for the same call with these changes? */
-  const validFor = (change: Partial<Call>, ruleId = 1, expiresAt = 500) => {
-    const entry = authorize({ ...call, ...change }, { account, ruleId, keys: [] }, expiresAt);
+  const validFor = async (change: Partial<Call>, ruleId = 1, expiresAt = 500) => {
+    const entry = await authorize({ ...call, ...change }, { account, ruleId, keys: [] }, expiresAt);
     assert.ok(entry.credentials.type === "sorobanCredentialsAddress");
     const { address, signature: unsigned } = entry.credentials.address;
     const sameNonce = new xdr.SorobanAuthorizationEntry({
@@ -129,12 +129,12 @@ test("a signature is good for one call, under one rule, until one ledger", () =>
     return key.verify(authDigest, bytes);
   };
 
-  assert.ok(validFor({}));
-  assert.ok(!validFor({ args: [sc.u32(2)] }));
-  assert.ok(!validFor({ fn: "approve" }));
-  assert.ok(!validFor({ contract: OPENZEPPELIN.spendingLimit }));
-  assert.ok(!validFor({}, 2));
-  assert.ok(!validFor({}, 1, 501));
+  assert.ok(await validFor({}));
+  assert.ok(!(await validFor({ args: [sc.u32(2)] })));
+  assert.ok(!(await validFor({ fn: "approve" })));
+  assert.ok(!(await validFor({ contract: OPENZEPPELIN.spendingLimit })));
+  assert.ok(!(await validFor({}, 2)));
+  assert.ok(!(await validFor({}, 1, 501)));
 });
 
 function signatureBytes(payload: xdr.ScVal): Uint8Array {
@@ -146,7 +146,7 @@ function signatureBytes(payload: xdr.ScVal): Uint8Array {
   return signature.bytes.toBytes();
 }
 
-test("a transaction reads back as the call that was planned", () => {
+test("a transaction reads back as the call that was planned", async () => {
   const [payer, phone] = [Keypair.random(), Keypair.random()];
   const account = OPENZEPPELIN.spendingLimit;
   const contract = OPENZEPPELIN.ed25519Verifier;
@@ -163,7 +163,7 @@ test("a transaction reads back as the call that was planned", () => {
           contract,
           function: call.fn,
           args,
-          auth: [authorize(call, as, 500)],
+          auth: [await authorize(call, as, 500)],
         }),
       )
       .setTimeout(0)

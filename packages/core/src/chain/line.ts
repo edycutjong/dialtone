@@ -2,14 +2,13 @@
 import {
   Address,
   hash,
-  type Keypair,
   Operation,
   scValToNative,
   StrKey,
   xdr,
 } from "@stellar/stellar-sdk";
 import { type Chain, contractDataKey, type Receipt } from "./chain.ts";
-import { type Call, type SignAs, signerOf } from "./keys.ts";
+import { type AccountKey, type Call, type Passkey, type SignAs, signerOf } from "./keys.ts";
 import { OPENZEPPELIN, PASSPHRASE, STROOPS_PER_XLM } from "./network.ts";
 import * as sc from "./scval.ts";
 
@@ -23,8 +22,8 @@ export interface Contracts {
 }
 
 export interface LineSettings {
-  owner: Keypair;
-  phone: Keypair;
+  owner: AccountKey;
+  phone: AccountKey;
   /** Hold for a new payee, in ledgers (about 5 seconds each). */
   holdLedgers: number;
   /** Most new payees that may wait at once. */
@@ -46,24 +45,31 @@ export type PayeeStatus =
   | { state: "Absent" | "AwaitingApproval" | "Active" }
   | { state: "Holding" | "Cancelled"; until: number };
 
+/** What the guardian decided about new payees. */
+export interface Book {
+  holdLedgers: number;
+  approvalMode: boolean;
+}
+
 export class Line {
   readonly chain: Chain;
   readonly contracts: Contracts;
   readonly account: string;
-  private readonly owner: Keypair;
-  private readonly phone: Keypair;
+  /** All of them have to sign. More than one only during {@link handOver}. */
+  owners: readonly AccountKey[];
+  private readonly phone: AccountKey;
 
-  constructor(chain: Chain, contracts: Contracts, account: string, owner: Keypair, phone: Keypair) {
+  constructor(chain: Chain, contracts: Contracts, account: string, owners: readonly AccountKey[], phone: AccountKey) {
     this.chain = chain;
     this.contracts = contracts;
     this.account = account;
-    this.owner = owner;
+    this.owners = owners;
     this.phone = phone;
   }
 
   /** The guardian's signature. */
   get asOwner(): SignAs {
-    return { account: this.account, ruleId: RULE.owner, keys: [this.owner] };
+    return { account: this.account, ruleId: RULE.owner, keys: this.owners };
   }
   /** The phone key's signature, under the rule that covers what it wants to do. */
   asPhone(rule: "pay" | "propose" | "owner"): SignAs {
@@ -76,6 +82,10 @@ export class Line {
   }
   book(fn: string, ...args: xdr.ScVal[]): Call {
     return { contract: this.contracts.registry, fn, args: [sc.address(this.account), ...args] };
+  }
+  /** A call to the account about itself. */
+  self(fn: string, ...args: xdr.ScVal[]): Call {
+    return { contract: this.account, fn, args };
   }
 
   proposal(payee: string): Call {
@@ -97,6 +107,43 @@ export class Line {
   }
   approve(payee: string): Promise<Receipt> {
     return this.chain.call(this.book("approve_payee", sc.address(payee)), this.asOwner);
+  }
+
+  /** Sets how long payees asked for from now on will wait. */
+  setHold(ledgers: number): Promise<Receipt> {
+    return this.chain.call(this.book("set_delay", sc.u32(ledgers)), this.asOwner);
+  }
+
+  /**
+   * Makes a passkey the guardian's only key. The old key adds the passkey, and
+   * then both have to sign the old key away. So if the passkey does not work,
+   * or the guardian changes their mind, nobody is locked out.
+   */
+  async handOver(passkey: Passkey, onStep: (step: string, receipt: Receipt) => void = () => {}): Promise<void> {
+    const old = this.owners[0]!;
+    const rule = sc.u32(RULE.owner);
+    if (this.owners.length === 1) {
+      const added = await this.chain.call(this.self("add_signer", rule, signerOf(passkey)), this.asOwner);
+      this.owners = [old, passkey];
+      onStep("add the passkey", added);
+    }
+    const id = await this.chain.read(this.self("get_signer_id", signerOf(old)));
+    const removed = await this.chain.call(this.self("remove_signer", rule, id), this.asOwner);
+    this.owners = [passkey];
+    onStep("remove the old key", removed);
+  }
+
+  async rules(): Promise<Book> {
+    const { delay_ledgers, veto_since } = scValToNative(await this.chain.read(this.book("get_book")));
+    return { holdLedgers: delay_ledgers, approvalMode: veto_since !== undefined && veto_since !== null };
+  }
+
+  /** What the phone key has spent in the current window, in stroops. */
+  async spent(): Promise<bigint> {
+    const args = [sc.u32(RULE.pay), sc.address(this.account)];
+    const contract = OPENZEPPELIN.spendingLimit;
+    const { cached_total_spent } = scValToNative(await this.chain.read({ contract, fn: "get_spending_limit_data", args }));
+    return cached_total_spent;
   }
 
   async status(payee: string): Promise<PayeeStatus> {
@@ -129,24 +176,28 @@ export async function openLine(
   const deployed = await deployContract(chain, OPENZEPPELIN.accountWasmHash, ownerOnly);
   onStep("open the account", deployed);
 
-  const line = new Line(chain, contracts, deployed.contract, owner, phone);
+  const line = new Line(chain, contracts, deployed.contract, [owner], phone);
   const step = async (name: string, call: Call) => onStep(name, await chain.call(call, line.asOwner));
 
   // The book comes first: until the phone rules exist, only the guardian can
   // do anything with this account.
-  await step(
-    "create the payee book",
-    line.book(
-      "init_book",
-      sc.u32(settings.holdLedgers),
-      sc.u32(settings.maxPending),
-      sc.u32(settings.cooldownLedgers),
-      sc.bool(settings.approvalMode),
+  const { deposit } = settings;
+  await Promise.all([
+    step(
+      "create the payee book",
+      line.book(
+        "init_book",
+        sc.u32(settings.holdLedgers),
+        sc.u32(settings.maxPending),
+        sc.u32(settings.cooldownLedgers),
+        sc.bool(settings.approvalMode),
+      ),
     ),
-  );
-  for (const payee of settings.payees) {
-    await step("add a known payee", line.book("add_payee", sc.address(payee)));
-  }
+    deposit && chain.submit("transfer", (payer) => {
+      const args = [sc.address(payer), sc.address(line.account), sc.i128(deposit)];
+      return Operation.invokeContractFunction({ contract: contracts.token, function: "transfer", args });
+    }).then((put) => onStep(`put ${deposit / STROOPS_PER_XLM} test XLM in`, put)),
+  ]);
 
   const cooloff = (mode: "Pay" | "Propose"): [xdr.ScVal, xdr.ScVal] => [
     sc.address(contracts.cooloff),
@@ -159,31 +210,28 @@ export async function openLine(
       spending_limit: sc.i128(settings.cap),
     }),
   ];
-  const addRule = (name: string, target: string, policies: [xdr.ScVal, xdr.ScVal][]): Call => ({
-    contract: line.account,
-    fn: "add_context_rule",
-    args: [
+  const addRule = (name: string, target: string, policies: [xdr.ScVal, xdr.ScVal][]): Call =>
+    line.self(
+      "add_context_rule",
       sc.variant("CallContract", sc.address(target)),
       sc.string(name),
       sc.none(),
       sc.vec(signerOf(phone)),
       sc.map(policies),
-    ],
-  });
-  await step("let the phone key pay", addRule("pay", contracts.token, [cooloff("Pay"), cap]));
+    );
+  await Promise.all([
+    step("let the phone key pay", addRule("pay", contracts.token, [cooloff("Pay"), cap])),
+    ...settings.payees.map((payee) => step("add a known payee", line.book("add_payee", sc.address(payee)))),
+  ]);
+  // After the other rule, so that it gets the number in RULE.
   await step("let the phone key propose", addRule("propose", contracts.registry, [cooloff("Propose")]));
-  if (settings.deposit) {
-    const args = [sc.address(chain.payer.publicKey()), sc.address(line.account), sc.i128(settings.deposit)];
-    const put = await chain.call({ contract: contracts.token, fn: "transfer", args });
-    onStep(`put ${settings.deposit / STROOPS_PER_XLM} test XLM in`, put);
-  }
   return line;
 }
 
 const randomSalt = () => crypto.getRandomValues(new Uint8Array(32));
 
 export async function uploadWasm(chain: Chain, wasm: Uint8Array): Promise<Receipt> {
-  return chain.submit("upload", Operation.uploadContractWasm({ wasm }));
+  return chain.submit("upload", () => Operation.uploadContractWasm({ wasm }));
 }
 
 export async function deployContract(
@@ -192,16 +240,17 @@ export async function deployContract(
   constructorArgs: xdr.ScVal[] = [],
   salt: Uint8Array = randomSalt(),
 ): Promise<Receipt & { contract: string }> {
-  const receipt = await chain.submit(
-    "deploy",
-    Operation.createCustomContract({
-      address: new Address(chain.payer.publicKey()),
+  let contract = "";
+  const receipt = await chain.submit("deploy", (payer) => {
+    contract = contractIdFor(payer, salt);
+    return Operation.createCustomContract({
+      address: new Address(payer),
       wasmHash: Buffer.from(wasmHash, "hex"),
       salt,
       constructorArgs,
-    }),
-  );
-  return { ...receipt, contract: contractIdFor(chain.payer.publicKey(), salt) };
+    });
+  });
+  return { ...receipt, contract };
 }
 
 /**

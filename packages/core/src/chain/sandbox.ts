@@ -38,11 +38,14 @@ export async function openSandbox(
   onStep: (what: string) => void = () => {},
 ): Promise<Sandbox> {
   const chain = await Chain.open();
+  void chain.addPayer();
   onStep("fund a fee payer");
-  const exist = await Promise.all(people.map((who) => chain.exists(who)));
-  const missing = people.filter((_, i) => !exist[i]);
-  if (missing.length) await chain.createAccounts(missing);
-  onStep("create the people to pay");
+  const createPeople = async () => {
+    const exist = await Promise.all(people.map((who) => chain.exists(who)));
+    const missing = people.filter((_, i) => !exist[i]);
+    if (missing.length) await chain.createAccounts(missing);
+    onStep("create the people to pay");
+  };
 
   const [guardian, phone] = [Keypair.random(), Keypair.random()];
   const setup: Sandbox["setup"] = [];
@@ -58,9 +61,10 @@ export async function openSandbox(
     payees: known,
     deposit: BigInt(SANDBOX.depositXlm) * STROOPS_PER_XLM,
   };
-  const line = await openLine(chain, contracts, settings, (what, receipt) => {
+  const opening = openLine(chain, contracts, settings, (what, receipt) => {
     setup.push({ what, receipt });
     onStep(what);
   });
+  const [line] = await Promise.all([opening, createPeople()]);
   return { line, phone, guardian, setup };
 }

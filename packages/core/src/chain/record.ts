@@ -2,11 +2,10 @@
 import {
   Address,
   scValToNative,
-  StrKey,
   TransactionBuilder,
   type xdr,
 } from "@stellar/stellar-sdk";
-import type { Call, SignAs } from "./keys.ts";
+import { type Call, nameOfKey, type SignAs } from "./keys.ts";
 import { PASSPHRASE } from "./network.ts";
 
 export interface CallRecord {
@@ -17,7 +16,7 @@ export interface CallRecord {
   account: string;
   /** The context rule it was signed under. */
   ruleId: number;
-  /** Public keys that signed. */
+  /** Public keys that signed. See {@link nameOfKey}. */
   signers: string[];
 }
 
@@ -27,7 +26,7 @@ export const recordCall = (call: Call, as: SignAs): CallRecord => ({
   args: call.args.map(plain),
   account: as.account,
   ruleId: as.ruleId,
-  signers: as.keys.map((key) => key.publicKey()).sort(),
+  signers: as.keys.map((key) => nameOfKey("keyData" in key ? key.keyData : key.rawPublicKey())).sort(),
 });
 
 /** Reads the call out of a transaction, and the hash that names exactly that transaction. */
@@ -65,7 +64,7 @@ function field(payload: xdr.ScVal, name: string): xdr.ScVal {
 function signerKeys(signers: xdr.ScVal): string[] {
   const entries = signers.type === "scvMap" ? (signers.map ?? []) : [];
   return entries
-    .map(({ key }) => StrKey.encodeEd25519PublicKey((scValToNative(key) as Uint8Array[])[2]!))
+    .map(({ key }) => nameOfKey((scValToNative(key) as Uint8Array[])[2]!))
     .sort();
 }
 

@@ -13,16 +13,10 @@ import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import {
-  type Call,
+  attacksOn,
   explorer,
   openSandbox,
-  OPENZEPPELIN,
-  type Receipt,
-  RULE,
   SANDBOX,
-  sc,
-  type SignAs,
-  signerOf,
   STROOPS_PER_XLM,
 } from "@dialtone/core/chain";
 import { contracts } from "./deployment.ts";
@@ -35,16 +29,6 @@ const { values: options, positionals } = parseArgs({
 });
 const xlm = (n: number) => BigInt(n) * STROOPS_PER_XLM;
 const total = new Stopwatch();
-
-interface Attack {
-  what: string;
-  call: Call;
-  as: SignAs;
-  /** The error that has to stop it. */
-  error: string;
-  /** An allowed call under the same rule. See `Chain.attempt`. */
-  like: Receipt;
-}
 
 async function run(thief: string) {
   print(bold("DIALTONE: the phone key is stolen"));
@@ -73,26 +57,13 @@ async function run(thief: string) {
 
   heading("What the thief tries");
   const another = Keypair.random().publicKey();
-  const [me, them] = [sc.address(line.account), sc.address(thief)];
-  const [pay, propose, owner] = [line.asPhone("pay"), line.asPhone("propose"), line.asPhone("owner")];
-  const admin = setup.find(({ what }) => what === "let the phone key propose")!.receipt;
-  const later = sc.u32((await chain.ledger()) + 1_000);
-  const token = (fn: string, ...args: Call["args"]): Call => ({ contract: contracts.token, fn, args });
-  const self = (fn: string, ...args: Call["args"]): Call => ({ contract: line.account, fn, args });
-
-  const attacks: Attack[] = [
-    { what: "Pay the thief 1 XLM, before the hold ends", call: line.transfer(thief, xlm(1)), as: pay, error: "PayeeStillHolding", like: paid },
-    { what: "Pay a stranger 1 XLM", call: line.transfer(another, xlm(1)), as: pay, error: "PayeeNotActive", like: paid },
-    { what: `Pay Mama ${SANDBOX.capXlm} XLM more, over the daily limit`, call: line.transfer(mama, xlm(SANDBOX.capXlm)), as: pay, error: "SpendingLimitExceeded", like: paid },
-    { what: "Approve the thief", call: line.book("approve_payee", them), as: propose, error: "NotWhitelistedCall", like: asked },
-    { what: "Shorten the hold to one ledger", call: line.book("set_delay", sc.u32(1)), as: propose, error: "NotWhitelistedCall", like: asked },
-    { what: "Give the thief an allowance", call: token("approve", me, them, sc.i128(xlm(50)), later), as: pay, error: "NotWhitelistedCall", like: paid },
-    { what: "Make the phone key an owner", call: self("add_signer", sc.u32(RULE.owner), signerOf(phone)), as: owner, error: "UnvalidatedContext", like: admin },
-    { what: "Take the new-payee check off payments", call: self("remove_policy", sc.u32(RULE.pay), sc.u32(0)), as: owner, error: "UnvalidatedContext", like: admin },
-  ];
+  const templates = { pay: paid, propose: asked, owner: setup.find(({ what }) => what === "let the phone key propose")!.receipt };
+  const later = (await chain.ledger()) + 1_000;
   const landed = [];
-  for (const { what, call, as, error, like } of attacks) {
-    const refusal = await chain.attempt(call, as, like, [thief, another].map((who) => line.payeeEntry(who)));
+  for (const attack of attacksOn(line, { phone, known: mama, thief, stranger: another, later })) {
+    const { what, rule, call, error } = attack;
+    const payees = [thief, another].map((who) => line.payeeEntry(who));
+    const refusal = await chain.attempt(call, line.asPhone(rule), templates[rule], payees);
     slip(what, "REFUSED", typed(refusal.code), refusal);
     if (refusal.name !== error) throw new Error(`${what}: expected ${error}, got ${refusal.name}`);
     if (error === "PayeeStillHolding" && refusal.ledger >= released) throw new Error("The hold ended too early");
@@ -120,7 +91,7 @@ async function run(thief: string) {
   const loot = xlm(SANDBOX.capXlm - 1);
   print("  Nobody cancelled the thief, so now they can be paid like anyone else.");
   slip(`Pay the thief ${SANDBOX.capXlm - 1} XLM, all that is left of the daily limit`, "CLEARED", "", await line.pay(thief, loot));
-  const more = await chain.attempt(line.transfer(thief, xlm(1)), pay, paid, [line.payeeEntry(thief)]);
+  const more = await chain.attempt(line.transfer(thief, xlm(1)), line.asPhone("pay"), paid, [line.payeeEntry(thief)]);
   slip("Pay the thief 1 XLM more", "REFUSED", typed(more.code), more);
   if (more.name !== "SpendingLimitExceeded") throw new Error(`Expected SpendingLimitExceeded, got ${more.name}`);
   const stolen = (await line.balanceOf(thief)) - before;
@@ -131,7 +102,7 @@ async function run(thief: string) {
   print(`A stolen phone key cannot pay a stranger while the hold lasts, and never more than ${SANDBOX.capXlm} XLM a day.`);
   print("The hold is time for the guardian to cancel. If nobody looks, the limit is all that is left.");
   print("In approval mode, waiting does not help the thief either: see account 2 in pnpm demo.");
-  print(dim("Add your own attack to the list in scripts/attack.ts and run this again."));
+  print(dim("Add your own attack to the list in packages/core/src/chain/attacks.ts and run this again."));
   return { account: line.account, holdLedgers: SANDBOX.holdLedgers, attacks: landed, sweep: { tried, skipped } };
 }
 

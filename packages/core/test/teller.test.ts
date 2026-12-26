@@ -18,7 +18,7 @@ function tellerWith(calls: (object | Error)[], attempts: (object | Error)[] = []
     return answer;
   };
   const chain = { call: next(calls), attempt: next(attempts) } as unknown as Chain;
-  return new PhoneTeller(new Line(chain, contracts, registry, Keypair.random(), Keypair.random()));
+  return new PhoneTeller(new Line(chain, contracts, registry, [Keypair.random()], Keypair.random()));
 }
 
 test("a request for a new payee says when the hold ends", async () => {
@@ -35,6 +35,21 @@ test("a refusal goes on the ledger once an allowed payment has shown the way", a
   assert.deepEqual(await teller.pay(payee, 1n), refused, "no hash is claimed when nothing was sent");
   await teller.pay(payee, 1n);
   assert.deepEqual(await teller.pay(payee, 1n), { ...refused, hash: "bb", ledger: 9 });
+});
+
+test("without an earlier payment, an allowed one is rehearsed to show the way", async () => {
+  const rehearsed: string[] = [];
+  const chain = {
+    call: async () => {
+      throw new CallRefused("transfer", holding, "");
+    },
+    rehearse: async (call: { args: xdr.ScVal[] }) => (rehearsed.push(String(call.args[1])), { resources: {} }),
+    attempt: async () => ({ ...holding, hash: "dd", ledger: 9 }),
+  } as unknown as Chain;
+  const known = Keypair.random().publicKey();
+  const teller = new PhoneTeller(new Line(chain, contracts, registry, [Keypair.random()], Keypair.random()), { known });
+  for (let i = 0; i < 2; i++) assert.equal((await teller.pay(payee, 1n)).hash, "dd");
+  assert.equal(rehearsed.length, 1, "and kept for the next time");
 });
 
 test("a payment that lands because the hold just ended is reported as paid", async () => {
