@@ -131,13 +131,37 @@ test("three wrong PINs end the call with nothing sent", async () => {
 test("a PIN is not taken by voice, and no is no", async () => {
   const { call, sent } = dial();
   await call.say("send five to Mama");
-  assert.equal((await call.say("two four six eight")).line, "Please do not say your PIN. Use the keypad.");
+  for (const agreed of ["two four six eight", "my PIN is 2468", "yes", "um"]) {
+    const { line, next } = await call.say(agreed);
+    assert.match(line, /do not say your PIN out loud\. Five lumens, to Mama\. Enter your PIN/, agreed);
+    assert.equal(next, "pin");
+  }
   for (const no of ["no", "No, stop", "nope", "cancel that", "don't", "um, never mind", "wait, no"]) {
     await call.say("send five to Mama");
     assert.equal((await call.say(no)).line, "All right. Nothing was sent.", no);
     await call.press("2468");
   }
   assert.deepEqual(sent, []);
+});
+
+test("anything but yes and the PIN calls the payment off", async () => {
+  const second = ["actually make it ten", "sorry, no", "that's wrong", "not Mama, Kevin", "I said nine", "ten", "dont send it",
+    "I changed my mind", "goodbye", "send five to Kevin instead", "what's my balance", "add Kevin", "pay Kevin"];
+  for (const sentence of second) {
+    const { call, sent } = dial();
+    await call.say("send five to Mama");
+    assert.notEqual((await call.say(sentence)).next, "pin", sentence);
+    await call.press("2468");
+    assert.deepEqual(sent, [], sentence);
+  }
+});
+
+test("a new sentence replaces the payment, and is read back again", async () => {
+  const { call, sent } = dial();
+  await call.say("send five to Mama");
+  assert.equal((await call.say("send ten to Mama")).line, "Ten lumens, to Mama. Enter your PIN to confirm.");
+  await call.press("2468");
+  assert.deepEqual(sent, [["pay", MAMA, lumens(10)]]);
 });
 
 test("a name without an address never reaches the network", async () => {

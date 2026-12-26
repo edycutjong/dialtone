@@ -7,7 +7,7 @@
  * them.
  */
 import { type Directory, isWellFormed } from "./directory.ts";
-import { type Amount, type Heard, type Intent, isNo, parse, readMoney, readName, toWords } from "./grammar.ts";
+import { type Amount, type Heard, type Intent, isNo, isSpokenPin, parse, readMoney, readName, toWords } from "./grammar.ts";
 import type { Label, Labels } from "./labels.ts";
 import { readBackPayment, readBackRequest, say, sayRefusal } from "./phrases.ts";
 
@@ -26,8 +26,8 @@ export interface Teller {
 /** Thrown by a teller when a request was sent and its result is unknown. */
 export class Unconfirmed extends Error {
   readonly hash: string;
-  constructor(hash: string) {
-    super(`${hash} was sent, and its result is unknown`);
+  constructor(hash: string, cause?: unknown) {
+    super(`${hash} was sent, and its result is unknown`, { cause });
     this.hash = hash;
   }
 }
@@ -55,7 +55,7 @@ type Waiting =
   | { for: "amount"; payee: string }
   | { for: "name" }
   | { for: "code"; name: string }
-  | { for: "pin"; act: () => Promise<Reply> }
+  | { for: "pin"; readBack: string; act: () => Promise<Reply> }
   | { for: "nothing" };
 
 const TRIES = 3;
@@ -82,9 +82,16 @@ export class PhoneCall {
     if (waiting.for === "nothing") return this.ask(say.ended, waiting);
     const words = toWords(sentence);
     if (waiting.for !== "request" && isNo(words)) return this.ask(say.stopped, { for: "request" });
-    if (waiting.for === "pin") return this.ask(say.useKeypad, waiting);
+    if (waiting.for === "pin" && isSpokenPin(words)) {
+      return this.ask(`${say.useKeypad} ${waiting.readBack}`, waiting);
+    }
 
     const heard = this.complete(waiting, words) ?? parse(sentence);
+    if (waiting.for === "pin") {
+      // Whatever else they say, they did not agree. The payment is off.
+      this.waiting = { for: "request" };
+      if ("unclear" in heard) return { ...this.ask(say.stopped, this.waiting), heard };
+    }
     if ("unclear" in heard) return { ...this.notUnderstood(heard.unclear), heard };
     this.unclear = 0;
     return { ...(await this.follow(heard)), heard };
@@ -146,8 +153,10 @@ export class PhoneCall {
     const everything = asked === "everything";
     const amount = everything ? await this.teller.balance() : asked;
     if (!amount) return this.ask(say.nothingToSend, { for: "request" });
-    return this.ask(readBackPayment(payee, amount, everything), {
+    const readBack = readBackPayment(payee, amount, everything);
+    return this.ask(readBack, {
       for: "pin",
+      readBack,
       act: async () => {
         const outcome = await this.teller.pay(payee.address, amount);
         if (outcome.accepted) payee.unproven = false;
@@ -163,8 +172,10 @@ export class PhoneCall {
     const listing = isWellFormed(code) ? this.directory.find(code) : undefined;
     if (!listing) return this.ask(isWellFormed(code) ? say.noSuchCode : say.badCode, { for: "code", name });
     const payee: Label = { name, address: listing.address, unproven: true };
-    return this.ask(readBackRequest(name), {
+    const readBack = readBackRequest(name);
+    return this.ask(readBack, {
       for: "pin",
+      readBack,
       act: async () => {
         const outcome = await this.teller.propose(payee.address);
         if (outcome.accepted) this.labels.add(payee);

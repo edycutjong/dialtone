@@ -215,8 +215,9 @@ export class Chain {
   private async land(tx: Transaction) {
     tx.sign(this.payer);
     const hash = Buffer.from(tx.hash()).toString("hex");
+    let cause: unknown;
     try {
-      await this.send(tx, hash);
+      await this.send(tx);
       // Longer than the transaction is valid for.
       for (let tries = 0; tries < 70; tries++) {
         const result = await retried(() => this.rpc.getTransaction(hash));
@@ -225,25 +226,27 @@ export class Chain {
       }
     } catch (error) {
       if (error instanceof NotTaken) throw error;
+      cause = error;
     }
-    throw new Unconfirmed(hash);
+    throw new Unconfirmed(hash, cause);
   }
 
   /**
    * Returns once the network has the transaction, or may have it. If a reply is
    * lost, the next answer proves nothing: only the ledger can tell.
    */
-  private async send(tx: Transaction, hash: string): Promise<void> {
+  private async send(tx: Transaction): Promise<void> {
     let mayBeIn = false;
     let answer = "";
+    let reason = "";
     for (let tries = 0; tries < 6 && answer !== "ERROR"; tries++) {
       if (tries) await sleep(1_000 * tries);
       const sent = await retried(() => this.rpc.sendTransaction(tx), () => (mayBeIn = true));
       if (sent.status === "PENDING" || sent.status === "DUPLICATE") return;
       answer = sent.status;
-      if (sent.errorResult) hash += `: ${sent.errorResult.result.type}`;
+      reason = sent.errorResult?.result.type ?? answer;
     }
-    if (!mayBeIn) throw new NotTaken(`The network did not take ${hash} (${answer})`);
+    if (!mayBeIn) throw new NotTaken(`The network did not take the transaction (${reason})`);
   }
 }
 

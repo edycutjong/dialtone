@@ -12,7 +12,7 @@ export const say = {
   twoMeanings: "I heard two different amounts. Please say the amount and the name again.",
   otherMoney: "This account sends lumens. Please say how many lumens.",
   askGuardian: "I still do not understand. Please ask your guardian for help. Goodbye.",
-  useKeypad: "Please do not say your PIN. Use the keypad.",
+  useKeypad: "Please use the keypad, and do not say your PIN out loud.",
   wrongPin: "That PIN is not right. Please try again.",
   locked: "That PIN is not right. Nothing was sent. Goodbye.",
   stopped: "All right. Nothing was sent.",

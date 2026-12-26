@@ -42,14 +42,19 @@ const NEW_PAYEE = new Set([
 ]);
 
 const OPENERS =
-  /^((can|could|would|will) you( kindly)?|i want to|i would like to|i'd like to|i need to|let's|let me) /;
-const CLOSERS = /( (thank you( very much| so much)?|right now|now|today|as well))+$/;
+  /^((can|could|would|will) you|i want to|i would like to|i'd like to|i need to|let's|let me) /;
+const COURTESIES = /\b(thank you( very much| so much)?|right now|as well)\b/g;
 /** How people take something back. */
 const NO = /^(no|nope|nah|stop|cancel|don't|do not|never ?mind|wait|hold on|wrong|forget it)( |$)/;
 const FILLERS = new Set([
   "um", "uh", "er", "erm", "ah", "oh", "well", "so", "okay", "ok", "hello", "hi", "hey",
-  "please", "thanks", "just", "my",
+  "please", "kindly", "thanks", "just", "now", "today", "my",
 ]);
+
+const YES = new Set(["yes", "yeah", "yep", "correct", "right", "confirm", "pin", "is", "it's"]);
+const DIGITS = new Map(
+  ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"].map((word, i) => [word, String(i)]),
+);
 
 /** Words that are never part of a name. */
 const NOT_A_NAME = new Set([
@@ -130,6 +135,7 @@ export function toWords(sentence: string): string[] {
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
+    .replace(COURTESIES, " ")
     .replace(/[$€£]/g, " dollars ")
     .replace(/(?<=\d),(?=\d{3}(\D|$))/g, "")
     .replace(/(?<=\d)(?=(xlm|lumens?)\b)/g, " ");
@@ -138,7 +144,13 @@ export function toWords(sentence: string): string[] {
     .map((word) => word.replace(/^[,!?;:"()]+|[.,!?;:"()]+$/g, ""))
     .flatMap((word) => (word.split("-").every((part) => NUMBER_WORDS.has(part)) ? word.split("-") : [word]))
     .filter((word) => word && !FILLERS.has(word));
-  return words.join(" ").replace(OPENERS, "").replace(CLOSERS, "").split(" ").filter(Boolean);
+  return words.join(" ").replace(OPENERS, "").split(" ").filter(Boolean);
+}
+
+/** "Yes", or a PIN said out loud: the caller agrees, but on the wrong channel. */
+export function isSpokenPin(words: Words): boolean {
+  const rest = words.filter((word) => !YES.has(word)).map((word) => DIGITS.get(word) ?? word).join("");
+  return rest === "" || /^\d{3,}$/.test(rest);
 }
 
 export const isNo = (words: Words): boolean => NO.test(words.join(" "));
