@@ -2,15 +2,27 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Keypair, StrKey, xdr } from "@stellar/stellar-sdk";
+import {
+  Account,
+  Keypair,
+  Networks,
+  Operation,
+  StrKey,
+  TransactionBuilder,
+  xdr,
+} from "@stellar/stellar-sdk";
+import { computeEntryAuthDigest } from "smart-account-kit";
 import {
   authorize,
+  type Call,
+  contractIdFor,
   errorName,
   findRefusal,
   OPENZEPPELIN,
+  readTransaction,
+  recordCall,
   saltForRunningFirst,
   sc,
-  signerOf,
 } from "../src/chain/index.ts";
 
 const root = new URL("../../../", import.meta.url);
@@ -25,7 +37,7 @@ test("every contract error has the name the contract gives it", () => {
   }
 });
 
-test("the deployed contracts are the ones in contracts/wasm", () => {
+test("the recorded WASM hashes are the ones of the files in contracts/wasm", () => {
   const { contracts, openzeppelin } = JSON.parse(read("deployments/testnet.json").toString());
   const sha256 = (file: string) =>
     createHash("sha256").update(read(`contracts/wasm/${file}`)).digest("hex");
@@ -41,7 +53,12 @@ test("the deployed policy runs before the spending limit", () => {
     StrKey.decodeContract(id),
   );
   assert.ok(Buffer.compare(policy!, limit!) < 0);
-  assert.equal(saltForRunningFirst(Keypair.random().publicKey()).length, 32);
+
+  const deployer = Keypair.random().publicKey();
+  for (let i = 0; i < 5; i++) {
+    const id = StrKey.decodeContract(contractIdFor(deployer, saltForRunningFirst(deployer)));
+    assert.ok(Buffer.compare(id, limit!) < 0);
+  }
 });
 
 const event = (contractId: string | null, ...topics: xdr.ScVal[]) =>
@@ -73,20 +90,87 @@ test("a refusal is the first contract error, and the contract that raised it", (
   assert.equal(findRefusal(events.slice(0, 1)), undefined);
 });
 
-test("a signature names one call, one rule and one signer", () => {
+test("a signature is good for one call, under one rule, until one ledger", () => {
   const key = Keypair.random();
   const account = OPENZEPPELIN.spendingLimit;
-  const call = { contract: OPENZEPPELIN.ed25519Verifier, fn: "transfer", args: [sc.u32(1)] };
-  const entry = authorize(call, { account, ruleId: 1, keys: [key] }, 500);
+  const call: Call = {
+    contract: OPENZEPPELIN.ed25519Verifier,
+    fn: "transfer",
+    args: [sc.u32(1)],
+  };
+  const signed = authorize(call, { account, ruleId: 1, keys: [key] }, 500);
+  assert.ok(signed.credentials.type === "sorobanCredentialsAddress");
+  const { nonce, signature } = signed.credentials.address;
+  const bytes = signatureBytes(signature);
 
-  assert.equal(entry.rootInvocation.subInvocations.length, 0);
-  assert.ok(entry.credentials.type === "sorobanCredentialsAddress");
-  const { signature, signatureExpirationLedger } = entry.credentials.address;
-  assert.equal(signatureExpirationLedger, 500);
-  assert.ok(signature.type === "scvMap" && signature.map);
-  const [rules, signers] = signature.map;
-  assert.equal(rules?.val.toXdr("base64"), sc.vec(sc.u32(1)).toXdr("base64"));
-  assert.ok(signers?.val.type === "scvMap" && signers.val.map);
-  assert.equal(signers.val.map.length, 1);
-  assert.equal(signers.val.map[0]?.key.toXdr("base64"), signerOf(key).toXdr("base64"));
+  /** Is the signature valid for the same call with these changes? */
+  const validFor = (change: Partial<Call>, ruleId = 1, expiresAt = 500) => {
+    const entry = authorize({ ...call, ...change }, { account, ruleId, keys: [] }, expiresAt);
+    assert.ok(entry.credentials.type === "sorobanCredentialsAddress");
+    const { address, signature: unsigned } = entry.credentials.address;
+    const sameNonce = new xdr.SorobanAuthorizationEntry({
+      rootInvocation: entry.rootInvocation,
+      credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
+        new xdr.SorobanAddressCredentials({
+          address,
+          nonce,
+          signatureExpirationLedger: expiresAt,
+          signature: unsigned,
+        }),
+      ),
+    });
+    const { authDigest } = computeEntryAuthDigest(
+      Networks.TESTNET,
+      sameNonce,
+      expiresAt,
+      [ruleId],
+      "preimage-v1",
+    );
+    return key.verify(authDigest, bytes);
+  };
+
+  assert.ok(validFor({}));
+  assert.ok(!validFor({ args: [sc.u32(2)] }));
+  assert.ok(!validFor({ fn: "approve" }));
+  assert.ok(!validFor({ contract: OPENZEPPELIN.spendingLimit }));
+  assert.ok(!validFor({}, 2));
+  assert.ok(!validFor({}, 1, 501));
+});
+
+function signatureBytes(payload: xdr.ScVal): Uint8Array {
+  assert.ok(payload.type === "scvMap");
+  const signers = payload.map?.[1]?.val;
+  assert.ok(signers?.type === "scvMap");
+  const signature = signers.map?.[0]?.val;
+  assert.ok(signature?.type === "scvBytes");
+  return signature.bytes.toBytes();
+}
+
+test("a transaction reads back as the call that was planned", () => {
+  const [payer, phone] = [Keypair.random(), Keypair.random()];
+  const account = OPENZEPPELIN.spendingLimit;
+  const contract = OPENZEPPELIN.ed25519Verifier;
+  const args = [sc.address(account), sc.address(payer.publicKey()), sc.i128(50_000_000n)];
+  const call = { contract, fn: "transfer", args };
+  for (const keys of [[phone], []]) {
+    const as = { account, ruleId: 1, keys };
+    const tx = new TransactionBuilder(new Account(payer.publicKey(), "1"), {
+      fee: "100",
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(
+        Operation.invokeContractFunction({
+          contract,
+          function: call.fn,
+          args,
+          auth: [authorize(call, as, 500)],
+        }),
+      )
+      .setTimeout(0)
+      .build();
+    const read = readTransaction(tx.toXdr());
+    assert.equal(read.hash, Buffer.from(tx.hash()).toString("hex"));
+    assert.deepEqual(read.call, recordCall(call, as));
+    assert.deepEqual(read.call.args, [account, payer.publicKey(), "50000000"]);
+  }
 });

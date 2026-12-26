@@ -1,89 +1,89 @@
 {
-  "ranAt": "2026-12-26T13:51:00.696Z",
+  "ranAt": "2026-12-26T14:05:31.589Z",
   "holdLedgers": 12,
   "medianGapLedgers": 1,
   "maxGapLedgers": 1,
-  "secondsPerLedger": 5.01,
+  "secondsPerLedger": 4.99,
   "pairs": [
     {
-      "proposedAt": 6453881,
-      "refusedAt": 6453882,
+      "proposedAt": 6454055,
+      "refusedAt": 6454056,
       "ledgers": 1,
-      "seconds": 9.466,
-      "proposeTx": "8bda1f5c5e139368f0b48789e09fda0baaf843a8e1a59c316823712214c16b3b",
-      "refusedTx": "a85f165bdb0f17ff515d366ee5884759ce9281d9616d5ddd55448e8918fc8595"
+      "seconds": 9.153,
+      "proposeTx": "f0cb0b2da6947025a44af8f0770965643ec116a29d9be07fddffd99b0e62c5f2",
+      "refusedTx": "b799f74984ecb209c81eacaecb1d6b990fa66ff9a6b40181f0cf01c622d3f6b3"
     },
     {
-      "proposedAt": 6453883,
-      "refusedAt": 6453884,
+      "proposedAt": 6454057,
+      "refusedAt": 6454058,
       "ledgers": 1,
-      "seconds": 9.494,
-      "proposeTx": "55aedfb34405181ac207c06e6b762a03c3ec3629d7fc3280657982153c315d50",
-      "refusedTx": "a38f16c52185b5ef579c6bc3661220f4479838a60f428800fad87959ecf5b178"
+      "seconds": 9.261,
+      "proposeTx": "2a7ba6a8eae835ea1841eba8f8a1ea09e675c73d0678fe4eee08c0364ac669cb",
+      "refusedTx": "3e81c8ddd183b9cfa677afec66f7b80573a91b9351f9e07426b23138ddede267"
     },
     {
-      "proposedAt": 6453885,
-      "refusedAt": 6453886,
+      "proposedAt": 6454059,
+      "refusedAt": 6454060,
       "ledgers": 1,
-      "seconds": 10.461,
-      "proposeTx": "e57e681750b7ef15d52d055db76ffe75eccfafd38d0a48ac4f598412f68f6266",
-      "refusedTx": "dadec810aa648b7c3e35ff0b69dd6cd84e34b7bc3c13abe49a5cb701b8ae0ddd"
+      "seconds": 10.447,
+      "proposeTx": "b98d88ccdc8da46d83c5f069ac9ca95b8fd21caa79957656c4ae9eaf10fec30a",
+      "refusedTx": "4c3c6c21e0173373d945c975abcf99d30ef8fe99425df5351aad41969c091e3b"
     },
     {
-      "proposedAt": 6453887,
-      "refusedAt": 6453888,
+      "proposedAt": 6454061,
+      "refusedAt": 6454062,
       "ledgers": 1,
-      "seconds": 10.27,
-      "proposeTx": "74dc0f6f271582f9c07cc7d6af7a27e4bd30be757849a33c06f5e14fafac38bb",
-      "refusedTx": "d34e56d14a4bd915f1f55ffbd629938d01a59c6babcb092a20208ca7428358e2"
+      "seconds": 9.449,
+      "proposeTx": "2d4d66528159b706c1558caa53eff10f85d0dae8e209b9bd8427036c91d8e30e",
+      "refusedTx": "d8543f4e963196c488179c452e0e53d88b777ee978a56657c16b25dd60ccb4e6"
     },
     {
-      "proposedAt": 6453889,
-      "refusedAt": 6453890,
+      "proposedAt": 6454063,
+      "refusedAt": 6454064,
       "ledgers": 1,
-      "seconds": 9.278,
-      "proposeTx": "add938aac14e0c9a8c24636a093ea91e9df6d61aca56aff67de715ee5e0872be",
-      "refusedTx": "b29c8c3d19d1a39e83de8debaaee49382cb3f044fac5e8ad2789a5860f3aa196"
+      "seconds": 10.724,
+      "proposeTx": "628721508bb539ba14ec5054288d9e65f0658bf0fd86db46fcceef7574541e57",
+      "refusedTx": "04874aeb26eda558e03fb4897c180ea742962c89ae6d7510cefa80b8d21fc619"
     },
     {
-      "proposedAt": 6453891,
-      "refusedAt": 6453892,
+      "proposedAt": 6454065,
+      "refusedAt": 6454066,
       "ledgers": 1,
-      "seconds": 10.395,
-      "proposeTx": "6137fcfb0a309805c99194f1132116b94f5b4a70f8bc62617be0741a89bb05b1",
-      "refusedTx": "cbd929990a08c10862c19b7f2ff4e637b8b32df33fe80f493cabe0f34627fef2"
+      "seconds": 10.439,
+      "proposeTx": "508548e93dfe01d4e99927e4cfac30c21ceef4dc783b4c5e8f661f482359411b",
+      "refusedTx": "76d99d82509bfbb9be00e80b1e62f6cbd09a965e19b4f4cfd043c8ddc047a235"
     },
     {
-      "proposedAt": 6453893,
-      "refusedAt": 6453894,
+      "proposedAt": 6454067,
+      "refusedAt": 6454068,
       "ledgers": 1,
-      "seconds": 10.612,
-      "proposeTx": "2b73860029067abeca023650225f6d508e290900f4aebbc0b5b67675c24c6637",
-      "refusedTx": "3a35f3faafe98c5e5d212a75c08d4748978e21b8cacfab647c2a5a08e06f944c"
+      "seconds": 9.442,
+      "proposeTx": "83300d7a150977c3d25654b57c3d240be3df004270eb26459d4b010546faf83f",
+      "refusedTx": "ebfd353f5a6c00b16c7bf0b4f3b7360f143ecac28aa0f4a07f7277c8f183c604"
     },
     {
-      "proposedAt": 6453895,
-      "refusedAt": 6453896,
+      "proposedAt": 6454069,
+      "refusedAt": 6454070,
       "ledgers": 1,
-      "seconds": 9.428,
-      "proposeTx": "beb9d595379ffc5fb772b007422c5832ab394e982d848b7eaf381e10e2106aff",
-      "refusedTx": "de18b32bb3309c901760c8fce429778459962af279eb5349ccaa5c8c4a9431cb"
+      "seconds": 9.408,
+      "proposeTx": "0b48120270495dac09ff18ebf1f03542e4a72945b4958654df59460fced36f98",
+      "refusedTx": "82f81a665132f798cd9f14027e66827b6f50986178029b14a144a1154ca7b657"
     },
     {
-      "proposedAt": 6453897,
-      "refusedAt": 6453898,
+      "proposedAt": 6454071,
+      "refusedAt": 6454072,
       "ledgers": 1,
-      "seconds": 10.377,
-      "proposeTx": "cf7cc3eecb70ac7d43a2d221b5e6332ac92ae755e42b3ba109d520d0354b1dee",
-      "refusedTx": "691000575c81c9d7c4ad2dc9ec4f3ac2f072c32abe37936154132258541c6fa6"
+      "seconds": 10.174,
+      "proposeTx": "53b5bb83a656d8fc283859f91df5c0d4076b6a85c63a445adfe42eeb0d86b750",
+      "refusedTx": "e01f56a98de321a99d6fdb71835ebd05a5a897477f76924cf47d93baa03bb124"
     },
     {
-      "proposedAt": 6453899,
-      "refusedAt": 6453900,
+      "proposedAt": 6454073,
+      "refusedAt": 6454074,
       "ledgers": 1,
-      "seconds": 9.424,
-      "proposeTx": "df40684e0e1cfa090b8ad6150f1c22cec3a153543a2a5b7df30960e7274d5e35",
-      "refusedTx": "465178fa2643cc90db79e6db6f47395ec2e25cbc2712b82399ce122897b29e09"
+      "seconds": 10.528,
+      "proposeTx": "225663cf0ead7b64762bfcc2e36863cce18215bfc75d344a17cdd965a9fa1328",
+      "refusedTx": "e032fd4cab4e6a072ec7d396a810a5d9d1b3c6536603894df13303d99f9c7048"
     }
   ]
 }

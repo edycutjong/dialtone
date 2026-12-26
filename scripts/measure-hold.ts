@@ -3,28 +3,22 @@
  * paying them? The demo's hold has to be comfortably longer than that.
  * Writes evidence/hold-timing.json.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { Keypair } from "@stellar/stellar-sdk";
 import { Chain, openLine, STROOPS_PER_XLM } from "@dialtone/core/chain";
+import { contracts } from "./deployment.ts";
 
 const PAIRS = 10;
 const HOLD_LEDGERS = 12;
 
-const deployment = JSON.parse(
-  readFileSync(new URL("../deployments/testnet.json", import.meta.url), "utf8"),
-);
 const chain = await Chain.open();
 const mama = Keypair.random().publicKey();
 await chain.createAccounts([mama]);
-const contracts = {
-  registry: deployment.contracts.payeeRegistry.id,
-  cooloff: deployment.contracts.payeeCooloff.id,
-  token: deployment.token.id,
-};
 const line = await openLine(chain, contracts, {
   owner: Keypair.random(),
   phone: Keypair.random(),
   holdLedgers: HOLD_LEDGERS,
+  maxPending: 20,
   cooldownLedgers: 500,
   approvalMode: false,
   cap: 20n * STROOPS_PER_XLM,

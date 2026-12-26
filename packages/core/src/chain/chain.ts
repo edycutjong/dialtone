@@ -30,6 +30,7 @@ export interface Receipt {
 export interface Refused extends Refusal {
   ledger: number;
   hash: string;
+  diagnostics: xdr.DiagnosticEvent[];
 }
 
 export class CallRefused extends Error {
@@ -123,10 +124,10 @@ export class Chain {
    *
    * Simulation stops a refused call before it is sent, and without a simulation
    * there is no list of what the transaction will read. `like` supplies it: a
-   * receipt for an allowed call under the same rule. `reads` adds the entries
-   * only this call touches.
+   * receipt for an allowed call under the same rule. `touches` adds the entries
+   * only this call uses.
    */
-  async attempt(call: Call, as: SignAs, like: Receipt, reads: xdr.LedgerKey[] = []): Promise<Refused> {
+  async attempt(call: Call, as: SignAs, like: Receipt, touches: xdr.LedgerKey[] = []): Promise<Refused> {
     const at = await this.ledger();
     const auth = authorize(call, as, at + SIGNATURE_LEDGERS);
     const source = await this.rpc.getAccount(this.payer.publicKey());
@@ -143,17 +144,18 @@ export class Chain {
     if (!rpc.Api.isSimulationError(recorded)) {
       footprints.push(recorded.transactionData.build().resources.footprint);
     }
-    const data = widen(like.resources, footprints, [nonceKey(auth), ...reads]);
+    const data = widen(like.resources, footprints, [nonceKey(auth), ...touches]);
     const tx = this.build(source, invoke(call, [auth]), data);
     const { hash, result } = await this.land(tx);
     if (result.status !== "FAILED") throw new Error(`${call.fn} was expected to be refused: ${hash}`);
 
-    const refusal = findRefusal(result.diagnosticEventsXdr ?? []);
+    const diagnostics = result.diagnosticEventsXdr ?? [];
+    const refusal = findRefusal(diagnostics);
     if (!refusal || refusal.code !== expected?.code) {
       const got = refusal?.name ?? "no contract error";
       throw new Error(`${call.fn}: simulation said ${expected?.name}, the ledger said ${got} in ${hash}`);
     }
-    return { ...refusal, hash, ledger: result.ledger };
+    return { ...refusal, hash, ledger: result.ledger, diagnostics };
   }
 
   private build(

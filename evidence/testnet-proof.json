@@ -1,311 +1,687 @@
 {
-  "ranAt": "2026-12-26T13:46:15.410Z",
+  "ranAt": "2026-12-26T14:01:01.844Z",
   "holdLedgers": 24,
   "capXlm": 20,
   "accounts": {
-    "timed hold": "CBRJMZEXUQWBVCCHQMKWRAGFJEXGCGVNM3TEXMC4HUGJ37HWEL65GWRM",
-    "approval mode": "CB5C2CWYEOOEMEGQY2HK5NN2EEO27CFUFLCLM4Z67ZOPXZ6CYZA2APVD"
+    "timed hold": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+    "approval mode": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L"
   },
   "setup": [
     {
       "account": "timed hold",
       "what": "open the account",
-      "ledger": 6453826,
-      "tx": "4456f629e1530816317f3c4c506ae16d04179ba4f48ed9a053af811fd116f381"
+      "ledger": 6454003,
+      "tx": "fd969335ab49254c50b4ce8f3363be14bd38d5bbf4bb40e5211b1b02075e1906"
     },
     {
       "account": "approval mode",
       "what": "open the account",
-      "ledger": 6453826,
-      "tx": "c6bf9a437c05894e7c763724018ce5ab9f298d765bdf477afbed555a97aa7a15"
-    },
-    {
-      "account": "timed hold",
-      "what": "create the payee book",
-      "ledger": 6453827,
-      "tx": "8bdf5519b08637b047e74e1bd03b969a4b4f2c098e4d6b302bd95753ff9f6b64"
+      "ledger": 6454003,
+      "tx": "1a940ed122de43b0bd8e937620cd244db6e58b8c61e47b7743278925efef4d3c"
     },
     {
       "account": "approval mode",
       "what": "create the payee book",
-      "ledger": 6453827,
-      "tx": "113390431f89b15bb193f04db60474747c085b774c24d469edd986e89a035645"
+      "ledger": 6454004,
+      "tx": "b9352e2e442bbeee761765b5b2bc2b9c368df637f7979cfdd2398b2204bcca7a"
     },
     {
       "account": "timed hold",
-      "what": "add a known payee",
-      "ledger": 6453828,
-      "tx": "7def92be5a12ff16c4861c175a128c8659c6c80286cbfdbb932df55d3f48048c"
+      "what": "create the payee book",
+      "ledger": 6454004,
+      "tx": "10c771d74ef958376bffd65f4a64f06917b083bf4695b16c2b2a589c322a9346"
     },
     {
       "account": "approval mode",
       "what": "add a known payee",
-      "ledger": 6453828,
-      "tx": "2e4b5f12e19482a73a3a19a0070dc176a3e17584b3dd621eaa31415cf3b7f7fa"
+      "ledger": 6454005,
+      "tx": "44f1902db4c1744d9fd0c07d9767f21fb77a9bb3d6382fd2d3bd77da4d3754f1"
+    },
+    {
+      "account": "timed hold",
+      "what": "add a known payee",
+      "ledger": 6454005,
+      "tx": "cdfe76c881f354ac346f8127d24370282d2aeedaf85750a11e459cf97860cb7c"
     },
     {
       "account": "timed hold",
       "what": "let the phone key pay",
-      "ledger": 6453829,
-      "tx": "478a27f919e07dc08011ec215f8b889e778c2133efd4392526ca9882b687c794"
+      "ledger": 6454006,
+      "tx": "df97d6607d8f81554c3936dbb688766e85fa939c56e2bca14ce12fcda7bb049a"
     },
     {
       "account": "approval mode",
       "what": "let the phone key pay",
-      "ledger": 6453829,
-      "tx": "339975f05b1d658a57d90f1ba13127fcf7b6ef698f368b80d683e3c8d1a55cf0"
+      "ledger": 6454006,
+      "tx": "60ee224ca57e882de78d42b964a13bad66e44fa5482a5d7e6390a1905aaedceb"
     },
     {
       "account": "timed hold",
       "what": "let the phone key propose",
-      "ledger": 6453830,
-      "tx": "9c0b79be5371ad2158b24f4c7c047a9e733d41156ee23525961d285063bfc4a1"
+      "ledger": 6454007,
+      "tx": "bd96b43103fd5628a7747652881593178a9547e751ec65fa93cce1f4f1732972"
     },
     {
       "account": "approval mode",
       "what": "let the phone key propose",
-      "ledger": 6453830,
-      "tx": "455dd9bf19b7442dcdff46d373422636350764a60e49f152bad677e5d315f92c"
+      "ledger": 6454007,
+      "tx": "a6141bc4ea61c0debb4ed6f5f1d10459f2163843f0872eb8f754fcab3c599acc"
     },
     {
       "account": "timed hold",
       "what": "put 100 test XLM in",
-      "ledger": 6453831,
-      "tx": "6a5ca06b33e6fb0668a5a664cabc05611eb35a55808cdfb23387435400f15c04"
+      "ledger": 6454008,
+      "tx": "c34012e7cab0ef7d123244232db1f78fb14039c2b99caec9902dd9a1eed46dfe"
     },
     {
       "account": "approval mode",
       "what": "put 100 test XLM in",
-      "ledger": 6453831,
-      "tx": "44bd9467d7bd54c27cde6b0fa8df851cfd8132168999a0bd0a670f101a8ec1de"
+      "ledger": 6454008,
+      "tx": "f4e9426ff98fde5f8038f9c431cf758854a196ba68c51cd98565be5a1f5bc700"
     }
   ],
   "steps": [
     {
-      "account": "approval mode",
-      "what": "Pay Mama 5 XLM",
-      "signedBy": "phone key",
-      "outcome": "accepted",
-      "ledger": 6453832,
-      "tx": "de8926e48d7ca6a34577957a6ca887e52b5cda9cb8b83d364fbd13a67b42c638"
-    },
-    {
       "account": "timed hold",
       "what": "Pay Mama 5 XLM",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GD2ZU7UPIDEBS3ZAOV2D2BRMAO4MDMB5RC5N6ZE6TIRXXI2GACYVVANW",
+          "50000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453832,
-      "tx": "405a7a96e17dd66ec3d5e7e20e23792bb98fa55cb714ab1b8a628f7a297f6db0"
+      "ledger": 6454009,
+      "tx": "bea9a8f648c674f3dc247da50b3761092db7663b9faa357d01ad8f3cea0f4289"
     },
     {
       "account": "approval mode",
-      "what": "Ask for a new payee: Kevin",
+      "what": "Pay Mama 5 XLM",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GDBVD3OZDSMEL2BBQVP7RN5TIVEVZK7IJ3DAVXHBK2FULLUUW6CCGARM",
+          "50000000"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 1,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453833,
-      "tx": "202adebc5fad20214728ec757207641a2fab61f784d0d2e0ac1b10b635b0ee57"
+      "ledger": 6454009,
+      "tx": "6bd7ab5f7a210448a29acf8a6fa523df8cadbc9959725f6e2c10e2a960936e16"
     },
     {
       "account": "timed hold",
       "what": "Pay Mama 16 XLM more (cap: 20 XLM)",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GD2ZU7UPIDEBS3ZAOV2D2BRMAO4MDMB5RC5N6ZE6TIRXXI2GACYVVANW",
+          "160000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "SpendingLimitExceeded",
-      "code": 3221,
-      "raisedBy": "OpenZeppelin spending limit",
-      "ledger": 6453833,
-      "tx": "a9767718e7dbd36a905f220b1ddb2a5597fdf6e52e0515d26d6f48d0860c4654"
+      "refusal": {
+        "error": "SpendingLimitExceeded",
+        "code": 3221,
+        "raisedBy": "CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5"
+      },
+      "ledger": 6454010,
+      "tx": "78f105b477892d556ed214d49d8620e04b0c50405f891895a4622533878d5513"
     },
     {
       "account": "approval mode",
-      "what": "Pay Kevin 1 XLM before approval",
+      "what": "Ask for a new payee: Kevin",
       "signedBy": "phone key",
-      "outcome": "refused",
-      "error": "PayeeAwaitingApproval",
-      "code": 4151,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453834,
-      "tx": "8b0c6835f8504d8642f67d00f288e6063c0211702c8d72afc3054fc34e08c2b7"
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GATNRTFINJNMXI5243M2HOHBLVG3MISA6LASLGVVLOADX5OC3KWTKI5G"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 2,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
+      "outcome": "accepted",
+      "ledger": 6454010,
+      "tx": "8e013780dd5f293ddb9f5618a6984331b798c9fbb8f43714fc836129e18aab03"
     },
     {
       "account": "timed hold",
       "what": "Pay a stranger 1 XLM",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBLWU7WP5UIK4VNZ6Z5J46RQKRFKRVC2UIF53A3XIZEBNFP64XBC2C6W",
+          "10000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "PayeeNotActive",
-      "code": 4152,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453834,
-      "tx": "31699302465fc92fa8e7d4bd91fe9f9292c43031bf5de7554e91c9e7b97a9b91"
+      "refusal": {
+        "error": "PayeeNotActive",
+        "code": 4152,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454011,
+      "tx": "add9a4368019fc0c3c2bf92fc8e11b71fbc17f90e8f17bb807cfd9ad26f6f847"
+    },
+    {
+      "account": "approval mode",
+      "what": "Ask for a new payee: Eve",
+      "signedBy": "phone key",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GCL4WPQIL2UGCBIEAF6F2K5HFRYNKYYZWVQM5DA2CRWKGYG6AOOKI72O"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 2,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
+      "outcome": "accepted",
+      "ledger": 6454011,
+      "tx": "97f167fd0e47cc775e0f947bef54c8082ee18483a0664d467e4018a7773274c0"
     },
     {
       "account": "timed hold",
       "what": "Ask for a new payee: Kevin",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBBNUFB4J5ZV3MWS5EGNLGWULKQHMN3GSUYS2IW45ODGCSPUWL43JVOH"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 2,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453836,
-      "tx": "50bf684c6f3c187e7ca1c237444ee207c0626b4150932c7ea7d1c2af6d00fea1"
+      "ledger": 6454012,
+      "tx": "2bd8891f5a68516a7439bfd81f497d605821c15f4dfaafc6deb18147a380f9c8"
+    },
+    {
+      "account": "approval mode",
+      "what": "Pay Kevin 1 XLM before approval",
+      "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GATNRTFINJNMXI5243M2HOHBLVG3MISA6LASLGVVLOADX5OC3KWTKI5G",
+          "10000000"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 1,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
+      "outcome": "refused",
+      "refusal": {
+        "error": "PayeeAwaitingApproval",
+        "code": 4151,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454012,
+      "tx": "992f311485b77bd251e71a97e55289632162b6c881f225618adf3f3af62dd767"
     },
     {
       "account": "timed hold",
-      "what": "Pay Kevin 1 XLM during the hold (ends at ledger 6453860)",
+      "what": "Pay Kevin 1 XLM during the hold (ends at ledger 6454036)",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBBNUFB4J5ZV3MWS5EGNLGWULKQHMN3GSUYS2IW45ODGCSPUWL43JVOH",
+          "10000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "PayeeStillHolding",
-      "code": 4150,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453837,
-      "tx": "235847e6874f6a298b923ebcec369958a33a468552e467f1f30e053a64f20d09"
+      "refusal": {
+        "error": "PayeeStillHolding",
+        "code": 4150,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454013,
+      "tx": "9eefb270cb090646f654d5a85d2ee9b115813db4bd1c48ec832f84ab2b3250bf"
     },
     {
       "account": "timed hold",
       "what": "Ask for a new payee: Eve",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GCSVP47MJCMS6LQPNU5FM7FK3HQK7KXMYNY2TERKQAGNZV5ZKYSCOD2X"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 2,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453838,
-      "tx": "0b7a1c8ad41a54a5bb17715f228a1330f89f3118376fb63f7876f3e7c17c45b8"
+      "ledger": 6454014,
+      "tx": "d0da0f7b94d22174228b7a3f737f62b53abe3007724e6ac0c8c9db893ad9f52c"
     },
     {
       "account": "timed hold",
       "what": "Cancel Eve",
       "signedBy": "guardian",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "cancel_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GCSVP47MJCMS6LQPNU5FM7FK3HQK7KXMYNY2TERKQAGNZV5ZKYSCOD2X"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 0,
+        "signers": [
+          "GBWTF3L2RNR4BFU2HKTLYSUTFUKLNKDQ3HWEXGRELEHJNMGKK5TEG3HI"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453839,
-      "tx": "5fbd48d7cd7889840bc6779db5b318f703ed237b5920ef005dfa4fe1acc1415d"
+      "ledger": 6454015,
+      "tx": "d33c14e0a22daf09abbe06e83523c9af129e6b1bedd56744ac29e71bdc51b669"
     },
     {
       "account": "timed hold",
       "what": "Approve Kevin with the phone key",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "approve_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBBNUFB4J5ZV3MWS5EGNLGWULKQHMN3GSUYS2IW45ODGCSPUWL43JVOH"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 2,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "NotWhitelistedCall",
-      "code": 4153,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453840,
-      "tx": "c069cb653cdb302f4a192f0e95cd11c380aa1d8c124f74ec129a91cdc2c40bfa"
+      "refusal": {
+        "error": "NotWhitelistedCall",
+        "code": 4153,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454016,
+      "tx": "9728ba40334b4bc908dc32d3b3ae1f7dd651bfa0566118c6b222e9bbc451b83d"
     },
     {
       "account": "timed hold",
       "what": "Give a stranger an allowance instead",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "approve",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBLWU7WP5UIK4VNZ6Z5J46RQKRFKRVC2UIF53A3XIZEBNFP64XBC2C6W",
+          "50000000",
+          "6455016"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "NotWhitelistedCall",
-      "code": 4153,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453841,
-      "tx": "65ea7e7f9365ffa2173ee2f60746d94c23f62355a389c41f4ff0c32ae2ccab6e"
+      "refusal": {
+        "error": "NotWhitelistedCall",
+        "code": 4153,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454017,
+      "tx": "d4c0d021840221111d93dcb8f0afb6cf1082b45d078c40ed6b83a5410ffd493a"
     },
     {
       "account": "timed hold",
       "what": "Remove the phone key's payment rule",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "fn": "remove_context_rule",
+        "args": [
+          "1"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 0,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "UnvalidatedContext",
-      "code": 3002,
-      "raisedBy": "smart account",
-      "ledger": 6453842,
-      "tx": "666954d2b24b328ddbf55fc32e212ce36728d1ce8c9145471a1ca01a43fb39f6"
+      "refusal": {
+        "error": "UnvalidatedContext",
+        "code": 3002,
+        "raisedBy": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7"
+      },
+      "ledger": 6454018,
+      "tx": "935b555ca4cfafb8008096fe6cbb79715191a3b812e22b6587e308a9c973f1eb"
     },
     {
       "account": "timed hold",
       "what": "Ask for a payee with no signature at all",
       "signedBy": "nobody",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBLWU7WP5UIK4VNZ6Z5J46RQKRFKRVC2UIF53A3XIZEBNFP64XBC2C6W"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 2,
+        "signers": []
+      },
       "outcome": "refused",
-      "error": "NoSigner",
-      "code": 4155,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453843,
-      "tx": "8ddc7130b90a5b4fff9825ee1c4ea943a3d2bebec4c19317ccfc8c1e3606ed76"
+      "refusal": {
+        "error": "NoSigner",
+        "code": 4155,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454019,
+      "tx": "24f68cbbcce12ed7855763bfa8a21e109c873327bc2d566405ab7ee51e3dde60"
     },
     {
       "account": "timed hold",
       "what": "Pay Mama 1 XLM with a different key",
       "signedBy": "another key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GD2ZU7UPIDEBS3ZAOV2D2BRMAO4MDMB5RC5N6ZE6TIRXXI2GACYVVANW",
+          "10000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GDYDYAOFZ2GIGOY2GN4W664QGD6LOXAI3BJJO6FHMOSGLUJ3VYN42AYE"
+        ]
+      },
       "outcome": "refused",
-      "error": "UnauthorizedSigner",
-      "code": 3016,
-      "raisedBy": "smart account",
-      "ledger": 6453844,
-      "tx": "d3558f6d0186f3d3255502dc69cf786739f297241fa7944d8c1daf38209ed307"
+      "refusal": {
+        "error": "UnauthorizedSigner",
+        "code": 3016,
+        "raisedBy": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7"
+      },
+      "ledger": 6454020,
+      "tx": "6a93799053682b7875ef818452f3c01941027323bcf155c01db60baa737d3b0d"
     },
     {
       "account": "approval mode",
       "what": "Pay Kevin 1 XLM after the hold, still not approved",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GATNRTFINJNMXI5243M2HOHBLVG3MISA6LASLGVVLOADX5OC3KWTKI5G",
+          "10000000"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 1,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
       "outcome": "refused",
-      "error": "PayeeAwaitingApproval",
-      "code": 4151,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453858,
-      "tx": "5485d4b4cd3cb1bba626120b95ddb6d72dbfa939c40cb4a2f022ec7340dfa96f"
+      "refusal": {
+        "error": "PayeeAwaitingApproval",
+        "code": 4151,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454036,
+      "tx": "9db8b2d4f8268d75702322fc7d3e71a11c41de03f72b0b1af93cf0bbc4c0ef4a"
     },
     {
       "account": "approval mode",
       "what": "Approve Kevin",
       "signedBy": "guardian",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "approve_payee",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GATNRTFINJNMXI5243M2HOHBLVG3MISA6LASLGVVLOADX5OC3KWTKI5G"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 0,
+        "signers": [
+          "GA4TGFADIGMHTFRIH3JLORWQGULXMNIYBZ3WY7ND5A6UWNXFNQYMXKAN"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453859,
-      "tx": "4fdd5893057dcd173ce916056335cdaebb696bc48d5f163f49aba716563723ca"
-    },
-    {
-      "account": "approval mode",
-      "what": "Pay Kevin 1 XLM",
-      "signedBy": "phone key",
-      "outcome": "accepted",
-      "ledger": 6453860,
-      "tx": "d6697f109a94406305a31376d40da8845514ff2599f445d537c45021a654e76d"
+      "ledger": 6454037,
+      "tx": "7b4db9a1a91d5b3412d01d8aa86f5a35e0d011363fde4e6bd6efdf1f7af16f0e"
     },
     {
       "account": "timed hold",
       "what": "Pay Kevin 1 XLM after the hold",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GBBNUFB4J5ZV3MWS5EGNLGWULKQHMN3GSUYS2IW45ODGCSPUWL43JVOH",
+          "10000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "accepted",
-      "ledger": 6453861,
-      "tx": "37ba9981469982dbeebbef27bcf92cb014c2022ae6afc548c54f414f28e4c032"
+      "ledger": 6454037,
+      "tx": "fcac07d175de3de35269249bb81bc858cfa790f12e1f5ec9bff9964b7d954654"
+    },
+    {
+      "account": "approval mode",
+      "what": "Pay Kevin 1 XLM",
+      "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GATNRTFINJNMXI5243M2HOHBLVG3MISA6LASLGVVLOADX5OC3KWTKI5G",
+          "10000000"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 1,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
+      "outcome": "accepted",
+      "ledger": 6454038,
+      "tx": "a22cb0c1d12498e9f3daec626f92b44fbeb5421b63504a2c78c120afab0d7c4d"
+    },
+    {
+      "account": "approval mode",
+      "what": "Switch approval mode off",
+      "signedBy": "guardian",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "set_veto",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "false"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 0,
+        "signers": [
+          "GA4TGFADIGMHTFRIH3JLORWQGULXMNIYBZ3WY7ND5A6UWNXFNQYMXKAN"
+        ]
+      },
+      "outcome": "accepted",
+      "ledger": 6454039,
+      "tx": "f3dffd1a783ea84841ef5ca566f625b088a4bb65c0ccbcd6882a4b3e9176af98"
     },
     {
       "account": "timed hold",
       "what": "Pay Eve 1 XLM after her hold would have ended",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GCSVP47MJCMS6LQPNU5FM7FK3HQK7KXMYNY2TERKQAGNZV5ZKYSCOD2X",
+          "10000000"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 1,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "PayeeNotActive",
-      "code": 4152,
-      "raisedBy": "payee-cooloff",
-      "ledger": 6453864,
-      "tx": "5a1ffebf8c98ffe29dfc4998b6af6a26a6a5f4f8adba9a90b0f4eeb1fbda01be"
+      "refusal": {
+        "error": "PayeeNotActive",
+        "code": 4152,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454040,
+      "tx": "370b98d3fe460027504f0bae09e3f8849c61ccfdf17280089be683e8ca5aea92"
+    },
+    {
+      "account": "approval mode",
+      "what": "Pay Eve 1 XLM: switching off started a new hold for her",
+      "signedBy": "phone key",
+      "call": {
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "fn": "transfer",
+        "args": [
+          "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+          "GCL4WPQIL2UGCBIEAF6F2K5HFRYNKYYZWVQM5DA2CRWKGYG6AOOKI72O",
+          "10000000"
+        ],
+        "account": "CA3JB4YXWOWCBORVSHNDVWJ7XAS7M4IWB2OLFBRWONZRCRJRP3PUTD2L",
+        "ruleId": 1,
+        "signers": [
+          "GBQJH6DJ3NPYAI4T2FWFSL5SDNYKPAA4A4FTEVDXEZZU4PXXGB6TRJTC"
+        ]
+      },
+      "outcome": "refused",
+      "refusal": {
+        "error": "PayeeStillHolding",
+        "code": 4150,
+        "raisedBy": "CBJKQXGZCNV65N6UQDWDRRAS23JSZEPGYRA4732KBZ4GJNJLPVFKFZ4M"
+      },
+      "ledger": 6454040,
+      "tx": "cc24cacbfdda8f4539d8450c3b301d08925579c75191540de76224423d7729bb"
     },
     {
       "account": "timed hold",
       "what": "Ask for Eve again",
       "signedBy": "phone key",
+      "call": {
+        "contract": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X",
+        "fn": "propose_payee",
+        "args": [
+          "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+          "GCSVP47MJCMS6LQPNU5FM7FK3HQK7KXMYNY2TERKQAGNZV5ZKYSCOD2X"
+        ],
+        "account": "CAI436HCQDC6YUQ3RPSKVOU7JYXVQRNSIN2AJ5W6BAM365YGBPX7OAO7",
+        "ruleId": 2,
+        "signers": [
+          "GB5ORN2WJOUQ6ZFKILXZWIOTDLRBMWKFETCPIJGJ75YLTWRNWSVY22WA"
+        ]
+      },
       "outcome": "refused",
-      "error": "InCooldown",
-      "code": 4107,
-      "raisedBy": "payee-registry",
-      "ledger": 6453865,
-      "tx": "960a2993368eb3b55cecffe7e3cda2b50c87db31f0a895d116b320153a58e97f"
+      "refusal": {
+        "error": "InCooldown",
+        "code": 4107,
+        "raisedBy": "CCRAE3DO4CJUDNNRKRK2Q5Q6SJFQZ5EIOG6E64VB6A624OJXJV2XDB3X"
+      },
+      "ledger": 6454041,
+      "tx": "84d8d8b7b4f6a6c1f78637289d6733a867becce44421f6474d3eb54bd64799a7"
     }
   ],
   "balances": [
     {
       "who": "Mama",
-      "beforeXlm": "2",
-      "afterXlm": "7"
+      "beforeXlm": 2,
+      "afterXlm": 7
     },
     {
       "who": "Kevin",
-      "beforeXlm": "2",
-      "afterXlm": "3"
+      "beforeXlm": 2,
+      "afterXlm": 3
     },
     {
       "who": "Eve",
-      "beforeXlm": "2",
-      "afterXlm": "2"
+      "beforeXlm": 2,
+      "afterXlm": 2
     },
     {
       "who": "A stranger",
-      "beforeXlm": "2",
-      "afterXlm": "2"
+      "beforeXlm": 2,
+      "afterXlm": 2
     }
   ]
 }

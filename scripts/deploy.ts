@@ -29,9 +29,8 @@ for (const [name, file, salt] of [
   contracts[name] = {
     id: deploy.contract,
     wasmHash,
-    uploadTx: upload.hash,
-    deployTx: deploy.hash,
-    ledger: deploy.ledger,
+    upload: { tx: upload.hash, ledger: upload.ledger },
+    deploy: { tx: deploy.hash, ledger: deploy.ledger },
   };
   console.log(`${name}  ${explorer.contract(deploy.contract)}`);
 }

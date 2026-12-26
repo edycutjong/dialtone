@@ -28,6 +28,8 @@ export interface LineSettings {
   phone: Keypair;
   /** Hold for a new payee, in ledgers (about 5 seconds each). */
   holdLedgers: number;
+  /** Most new payees that may wait at once. */
+  maxPending: number;
   /** How long a cancelled payee cannot be proposed again. */
   cooldownLedgers: number;
   /** Start in approval mode: only the guardian releases a new payee. */
@@ -85,6 +87,9 @@ export class Line {
   cancel(payee: string): Promise<Receipt> {
     return this.chain.call(this.book("cancel_payee", sc.address(payee)), this.asOwner);
   }
+  setApprovalMode(on: boolean): Promise<Receipt> {
+    return this.chain.call(this.book("set_veto", sc.bool(on)), this.asOwner);
+  }
   approve(payee: string): Promise<Receipt> {
     return this.chain.call(this.book("approve_payee", sc.address(payee)), this.asOwner);
   }
@@ -129,7 +134,7 @@ export async function openLine(
     line.book(
       "init_book",
       sc.u32(settings.holdLedgers),
-      sc.u32(8),
+      sc.u32(settings.maxPending),
       sc.u32(settings.cooldownLedgers),
       sc.bool(settings.approvalMode),
     ),
@@ -203,7 +208,8 @@ export function saltForRunningFirst(deployer: string): Uint8Array {
   }
 }
 
-function contractIdFor(deployer: string, salt: Uint8Array): string {
+/** The address a deployment gets, known before it happens. */
+export function contractIdFor(deployer: string, salt: Uint8Array): string {
   const preimage = xdr.HashIdPreimage.envelopeTypeContractId(
     new xdr.HashIdPreimageContractId({
       networkId: hash(Buffer.from(PASSPHRASE)),
