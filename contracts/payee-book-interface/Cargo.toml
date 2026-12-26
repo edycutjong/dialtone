@@ -1,0 +1,13 @@
+[package]
+name = "payee-book-interface"
+description = "The one question a payment policy asks a payee book, and the answers it can get."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
