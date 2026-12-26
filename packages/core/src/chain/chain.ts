@@ -129,6 +129,30 @@ export class Chain {
     return (await retried(() => this.rpc.getLedgerEntries(key))).entries.length > 0;
   }
 
+  /** The last ledger each entry is live in. Zero if it is not there. */
+  async liveUntil(keys: xdr.LedgerKey[]): Promise<number[]> {
+    const { entries } = await retried(() => this.rpc.getLedgerEntries(...keys));
+    const seen = new Map(entries.map((entry) => [entry.key.toXdr("base64"), entry.liveUntilLedgerSeq]));
+    return keys.map((key) => seen.get(key.toXdr("base64")) ?? 0);
+  }
+
+  /**
+   * Keeps entries live for this many ledgers from now. Anyone may pay for that,
+   * so it needs no key of the contract's.
+   */
+  keepAlive(keys: xdr.LedgerKey[], ledgers: number): Promise<{ hash: string; ledger: number }> {
+    return this.withPayer(async (payer) => {
+      const data = new SorobanDataBuilder().setReadOnly(keys).build();
+      const operation = Operation.extendFootprintTtl({ extendTo: ledgers });
+      const draft = this.build(await this.source(payer), operation, data);
+      const simulated = await this.simulate(draft);
+      if (rpc.Api.isSimulationError(simulated)) throw new Error(`Could not extend: ${simulated.error}`);
+      const { hash, result } = await this.land(rpc.assembleTransaction(draft, simulated).build(), payer);
+      if (result.status === "FAILED") throw new Error(`Could not extend: ${hash}`);
+      return { hash, ledger: result.ledger };
+    });
+  }
+
   /** Creates accounts with a little test XLM each, so they can be paid. */
   async createAccounts(addresses: readonly string[]): Promise<void> {
     const operations = addresses.map((destination) =>

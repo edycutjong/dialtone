@@ -12,6 +12,7 @@
     "prove": "node scripts/prove.ts",
     "measure:hold": "node scripts/measure-hold.ts",
     "verify": "node scripts/verify.ts",
+    "extend": "node scripts/extend.ts",
     "web": "pnpm --filter @dialtone/web dev",
     "web:build": "pnpm --filter @dialtone/web build",
     "test:web": "node apps/web/e2e/story.ts",
