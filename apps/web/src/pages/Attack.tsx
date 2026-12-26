@@ -136,6 +136,7 @@ function Wait({ held, until, took }: { held: string | undefined; until: number |
         <p>
           {held === "Holding" ? <>In <b className="typed">{spellSeconds(seconds)}</b> your hold ends, and you can be paid like anyone else, up to {DAILY_LIMIT} XLM a day.</> : <>In approval mode, waiting does not help you.</>}{" "}
           Unless the guardian looks first. <Link to="/guardian">Be the guardian, and cancel the thief</Link>.
+          {held === "Holding" && <> The wait here is short so you can watch it end. A family would set a day, on the guardian’s page.</>}
         </p>
       </aside>
     );

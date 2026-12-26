@@ -7,13 +7,20 @@ import type { Slip } from "./session/record.ts";
 export const explorer = {
   tx: (hash: string) => `https://stellar.expert/explorer/testnet/tx/${hash}`,
   contract: (id: string) => `https://stellar.expert/explorer/testnet/contract/${id}`,
+  /** Stellar Lab shows a failed transaction's call trace, with the contract's error. */
+  why: (hash: string) =>
+    `https://lab.stellar.org/transaction/dashboard?$=network$id=testnet;&txDashboard$transactionHash=${hash};;`,
 };
+/** Testnet's public RPC, which Lab reads, forgets a transaction after about this long. */
+export const RPC_KEEPS_MS = 6 * 86_400_000;
+export const SOURCE = "https://github.com/edycutjong/dialtone";
 export const HORIZON = "https://horizon-testnet.stellar.org";
 export const SECONDS_PER_LEDGER = 5;
 /** `SANDBOX.capXlm`, without loading the Stellar code that it lives in. */
 export const DAILY_LIMIT = 20;
 export { deployment };
 
+export const provedAt = Date.parse(proof.ranAt);
 export const provedOn = new Date(proof.ranAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
 
 function step(what: string) {

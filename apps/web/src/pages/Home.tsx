@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { deployment, explorer, HORIZON, provedOn, recorded, sweep } from "../facts.ts";
+import { deployment, explorer, HORIZON, provedAt, provedOn, recorded, RPC_KEEPS_MS, sweep } from "../facts.ts";
 import { Cord } from "../parts/Cord.tsx";
 import { HandsetIcon, KeyIcon, ShieldIcon } from "../parts/icons.tsx";
 import { Slip, Stamp } from "../parts/Slip.tsx";
@@ -112,7 +112,7 @@ function Call({ said, slip, tilt, children }: { said: string; slip: (typeof reco
     <li>
       <blockquote>“{said}”</blockquote>
       <p>{children}</p>
-      <Slip as="div" slip={slip} tilt={tilt} />
+      <Slip as="div" slip={slip} tilt={tilt} why={false} />
     </li>
   );
 }
@@ -121,6 +121,9 @@ function Call({ said, slip, tilt, children }: { said: string; slip: (typeof reco
 function Refusal() {
   const { held } = recorded;
   const [answer, setAnswer] = useState<"asking" | "refused" | "silent">("asking");
+  // Decided in the browser: the page is written out ahead of time, and this changes with the date.
+  const [readable, setReadable] = useState(false);
+  useEffect(() => setReadable(Date.now() - provedAt < RPC_KEEPS_MS), []);
   useEffect(() => {
     const asked = new AbortController();
     const typed = new Promise((resolve) => setTimeout(resolve, 1_100));
@@ -160,6 +163,7 @@ function Refusal() {
       <figcaption>
         {answer === "refused" ? "Your browser has just asked Stellar about this payment: it failed" : `A payment on testnet, refused on ${provedOn}`}, in{" "}
         <a href={explorer.tx(held.hash)} target="_blank" rel="noreferrer">ledger {held.ledger.toLocaleString("en-US")}</a>.
+        {readable && <> <a href={explorer.why(held.hash)} target="_blank" rel="noreferrer">See why, in Stellar Lab</a>.</>}
       </figcaption>
     </figure>
   );

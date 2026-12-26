@@ -103,6 +103,7 @@ async function run(thief: string) {
   print("The hold is time for the guardian to cancel. If nobody looks, the limit is all that is left.");
   print("In approval mode, waiting does not help the thief either: see account 2 in pnpm demo.");
   print(dim("Add your own attack to the list in packages/core/src/chain/attacks.ts and run this again."));
+  print(dim("To see why one failed, open https://lab.stellar.org/transaction/dashboard, choose Testnet, and paste its hash."));
   return { account: line.account, holdLedgers: SANDBOX.holdLedgers, attacks: landed, sweep: { tried, skipped } };
 }
 

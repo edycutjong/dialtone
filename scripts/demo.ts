@@ -230,6 +230,7 @@ async function run() {
   heading(`${count("CLEARED")} payments cleared and ${count("REFUSED")} requests refused in ${total.seconds} seconds.`);
   print("The new name could not be paid until the hold ended, or until the guardian said yes. The cancelled one never was.");
   print("Contracts on testnet refused each request, not this program. Every refusal is a failed transaction you can open.");
+  print(dim("To see why one failed, open https://lab.stellar.org/transaction/dashboard, choose Testnet, and paste its hash."));
   for (const home of both) print(dim(`${home.title}: ${explorer.contract(home.sandbox.line.account)}`));
   print(`Next: ${bold("pnpm attack")} hands you the phone key, and tries to steal with it.`);
   return balances;

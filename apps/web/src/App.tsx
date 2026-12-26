@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { HORIZON } from "./facts.ts";
+import { HORIZON, SOURCE } from "./facts.ts";
 import { Attack } from "./pages/Attack.tsx";
 import { Call } from "./pages/Call.tsx";
 import { Guardian } from "./pages/Guardian.tsx";
@@ -61,6 +61,10 @@ export function App({ path: initial }: { path: string }) {
       <div id="main" key={path} className="turn">
         <Page />
       </div>
+      <footer className="source">
+        <a href={SOURCE} target="_blank" rel="noreferrer">Source, Apache-2.0</a>
+        <a href={`${SOURCE}/blob/main/docs/PROOF.md`} target="_blank" rel="noreferrer">Proof on testnet, transaction by transaction</a>
+      </footer>
     </>
   );
 }

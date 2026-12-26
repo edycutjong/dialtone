@@ -33,6 +33,7 @@ export function Slip({
   tilt = 0,
   children,
   as: Tag = "li",
+  why = true,
 }: {
   slip: SlipData;
   stamp?: StampName | undefined;
@@ -40,6 +41,8 @@ export function Slip({
   tilt?: number;
   children?: ReactNode;
   as?: "li" | "div";
+  /** Offer the reason for a refusal. Off for old records, which Lab can no longer read. */
+  why?: boolean;
 }) {
   const Icon = ICON[slip.by];
   return (
@@ -73,6 +76,9 @@ export function Slip({
             </a>
           ) : (
             <span>{slip.stamp === "REFUSED" ? "Refused when tried out. Nothing was sent." : "Nothing on the ledger."}</span>
+          )}
+          {why && slip.stamp === "REFUSED" && slip.hash && (
+            <a href={explorer.why(slip.hash)} target="_blank" rel="noreferrer" className="hash">Why it failed, in Stellar Lab</a>
           )}
         </footer>
       </article>
