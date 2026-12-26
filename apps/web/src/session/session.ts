@@ -19,7 +19,7 @@ import {
 } from "@dialtone/core/chain";
 import { Directory, Labels, type Outcome, PhoneCall, type Reply, say, Unconfirmed } from "@dialtone/core/voice";
 import deployment from "../../../../deployments/testnet.json";
-import { type AccountRecord, onOtherWindow, PEOPLE, type Person, readRecord, type Slip, writeRecord } from "./record.ts";
+import { type AccountRecord, onOtherWindow, PEOPLE, type Person, readRecord, type Slip, UNNAMED, writeRecord } from "./record.ts";
 import { getState, setState } from "./store.ts";
 
 export const contracts: Contracts = {
@@ -44,6 +44,7 @@ export class Session {
   private call: PhoneCall | undefined;
   private labels = new Labels();
   private ticking = false;
+  private resuming: Promise<void> | undefined;
   /** Codes live in the record, so that another window knows them too. */
   private readonly directory = new Directory({
     get: (code) => readRecord()?.codes[code],
@@ -98,8 +99,12 @@ export class Session {
     }
   }
 
-  /** Picks up the account in the browser's storage. */
-  async resume(): Promise<void> {
+  /** Picks up the account in the browser's storage. If that fails, {@link tick} tries again. */
+  resume(): Promise<void> {
+    if (!this.ticking && readRecord()) void this.tick();
+    return (this.resuming ??= this.start().finally(() => void (this.resuming = undefined)));
+  }
+  private async start(): Promise<void> {
     const record = readRecord();
     if (!record || this.line) return;
     if (record.registry !== contracts.registry) return this.forget();
@@ -292,8 +297,11 @@ export class Session {
   /** Reads everything the pages show. */
   async look(): Promise<void> {
     const { line } = this;
-    const { record } = getState();
-    if (!line || !record) return;
+    if (!line || !getState().record) return;
+    // From the ledger, since a stolen key can ask for a payee from anywhere.
+    const strangers = (await line.pending()).filter((address) => this.record.names[address] === undefined);
+    if (strangers.length) this.change(({ names }) => strangers.forEach((address) => void (names[address] ??= UNNAMED)));
+    const { record } = this;
     const who = [...new Set([...Object.values(record.people), ...Object.keys(record.names)])];
     const [ledger, rules, balance, spent, thief, feed, ...states] = await Promise.all([
       line.chain.ledger(),
@@ -311,17 +319,24 @@ export class Session {
     setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.reverse(), payees });
   }
 
-  /** Follows the ledger while somebody waits for it. */
+  /** Follows the ledger, and notices when somebody starts to wait. */
   private async tick(): Promise<void> {
     this.ticking = true;
-    while (this.line) {
+    let lost = false;
+    while (getState().record) {
       await new Promise((resolve) => setTimeout(resolve, TICK_MS));
       if (document.hidden || getState().busy) continue;
-      const waiting = Object.values(getState().payees).some(({ state }) => state === "Holding");
+      const { payees, rules } = getState();
+      const waiting = Object.values(payees).some(({ state }) => state === "Holding" || state === "AwaitingApproval");
       try {
-        if (waiting) await this.look();
-        else if (this.line) setState({ ledger: await this.line.chain.ledger(), ledgerSeenAt: Date.now() });
+        lost ||= !this.line;
+        if (!this.line) await this.resume();
+        else if (waiting || !rules || (await this.line.pending()).length) await this.look();
+        else setState({ ledger: await this.line.chain.ledger(), ledgerSeenAt: Date.now() });
+        if (lost) setState({ problem: undefined });
+        lost = false;
       } catch (error) {
+        lost = true;
         console.warn("Could not read the ledger", error);
       }
     }
@@ -375,4 +390,4 @@ function slipFor({ did, payee, amount, outcome }: NonNullable<Reply["done"]>): O
 }
 
 const noteFor = (failure: Error) =>
-  failure instanceof Unconfirmed ? `Sent, but not confirmed: ${failure.hash}` : "The network could not be reached.";
+  failure instanceof Unconfirmed ? `Sent, but not confirmed: ${failure.hash}` : "The network did not take it.";

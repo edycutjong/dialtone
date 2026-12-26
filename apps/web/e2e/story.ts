@@ -117,6 +117,7 @@ try {
   console.log(`${openedIn} s  to open the account`);
   await type("Send five lumens to Mama");
   await page.getByText("Five lumens, to Mama. Enter your PIN to confirm.").waitFor(SLOW);
+  assert.ok(await page.getByText("Your PIN is").evaluate((note) => note.getBoundingClientRect().bottom < innerHeight), "the PIN is in view");
   await shoot("read-back");
   await slip("Pay Mama 5 XLM", "CLEARED", undefined, pin);
   await shoot("paid");
@@ -139,6 +140,7 @@ try {
   const handOver = stored.slips.filter((one: { by: string }) => one.by === "guardian").reverse();
   for (const { title, hash } of handOver) steps.push({ what: title, stamp: "DONE", tx: hash, at: seconds() });
   await decided("The passkey cancels Kevin", /guardian cancelled Kevin/, () => button("Cancel Kevin").click());
+  await page.getByRole("link", { name: "Try to pay Kevin from the phone" }).waitFor();
   await decided("The passkey turns approval mode on", /now wait for the guardian/, () => page.getByText("Wait for my OK").click());
   await shoot("passkey");
 
@@ -179,7 +181,7 @@ try {
   await page.getByText("Nobody stopped you.").waitFor({ timeout: 180_000 });
   await slip("Thief: take what the limit allows, after the hold", "CLEARED", undefined, () => button("Take what the limit allows").click());
   await page.waitForFunction(() => document.querySelector(".score__sum")?.textContent?.startsWith("14"), undefined, SLOW);
-  await slip("Thief: one more", "REFUSED", "SpendingLimitExceeded 3221", () => button("Take what the limit allows").click());
+  await slip("Thief: one more", "REFUSED", "SpendingLimitExceeded 3221", () => button("Try one more").click());
   await shoot("limit");
 
   assert.deepEqual(complaints, [], "nothing in the console");

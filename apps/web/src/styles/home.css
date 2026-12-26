@@ -84,9 +84,9 @@
   .hero { grid-template-columns: 1fr; gap: 2.4rem; }
   .hero__text { font-size: 1.25rem; }
   .hero__do .button { flex: 1 1 100%; }
-  .refusal { min-height: 0; padding-top: 112px; }
+  .refusal { min-height: 0; padding-top: 122px; }
   .refusal__front { width: 97%; }
-  .refusal__back .stamp { font-size: 1.15rem; right: 1.1rem; top: 4.4rem; }
+  .refusal__back .stamp { font-size: 1.15rem; right: 1rem; top: 3.75rem; }
   .refusal__front .slip { padding: 1.6rem 1.3rem 1.1rem; }
   .refusal__stamp { min-height: 10rem; }
   .story__calls, .roles__three, .why__two, .limits ul { grid-template-columns: 1fr; }

@@ -10,3 +10,4 @@ target/
 test_snapshots/
 dist-server/
 .vercel/
+failed-*.png

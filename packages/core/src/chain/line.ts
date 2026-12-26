@@ -152,6 +152,12 @@ export class Line {
     return (until === undefined ? { state } : { state, until }) as PayeeStatus;
   }
 
+  /** Every payee that cannot be paid yet, whoever asked for them, and from wherever. */
+  async pending(): Promise<string[]> {
+    const waiting = scValToNative(await this.chain.read(this.book("get_pending"))) as { payee: string }[];
+    return waiting.map(({ payee }) => payee);
+  }
+
   async balanceOf(who: string): Promise<bigint> {
     const args = [sc.address(who)];
     return scValToNative(await this.chain.read({ contract: this.contracts.token, fn: "balance", args }));

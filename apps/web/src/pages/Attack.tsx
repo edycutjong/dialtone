@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { AttackId } from "@dialtone/core/chain";
-import { sweep } from "../facts.ts";
+import { DAILY_LIMIT, sweep } from "../facts.ts";
 import { KeyIcon } from "../parts/icons.tsx";
 import { OpenAccount } from "../parts/OpenAccount.tsx";
 import { Busy, Problem } from "../parts/Problem.tsx";
 import { Pad, spellSeconds, useSecondsUntil, useStampLanding } from "../parts/Slip.tsx";
-import { Link } from "../router.tsx";
+import { go, Link } from "../router.tsx";
 import { act, useStore } from "../session/store.ts";
 
 const ATTACKS: { id: AttackId; title: string; text: string }[] = [
-  { id: "pay held", title: "Add yourself, and take 1 XLM", text: "You are a new payee. The hold has only just begun." },
+  { id: "pay held", title: "Add yourself, and take 1 XLM", text: "Ask to be a payee, and try to collect before the hold ends." },
   { id: "pay stranger", title: "Pay a stranger", text: "Skip the list. Send to an address nobody has heard of." },
   { id: "over limit", title: "Drain it through Mama", text: "She is allowed. Send her more than a day’s limit." },
   { id: "approve", title: "Approve yourself", text: "Say yes in the guardian’s place." },
@@ -38,7 +38,8 @@ export function Attack() {
     });
   useEffect(() => () => void (going.current = false), []);
 
-  const refused = slips.filter(({ stamp }) => stamp === "REFUSED").length;
+  const refusals = slips.filter(({ stamp }) => stamp === "REFUSED");
+  const onLedger = refusals.every(({ hash }) => hash);
   const took = stolen === undefined ? undefined : Number(stolen) / 1e7;
   const thief = record && payees[record.people.Thief];
 
@@ -78,19 +79,22 @@ export function Attack() {
                   </li>
                 ))}
               </ul>
-                  <Wait held={thief?.state} until={thief?.state === "Holding" ? thief.until : undefined} />
+              <Wait held={thief?.state} until={thief?.state === "Holding" ? thief.until : undefined} took={took} />
             </section>
             <section aria-label="What the account said">
               <div className="score">
                 <p className="label">In the thief’s pocket, read from the ledger</p>
                 <p className="score__sum" key={took}>{took ?? "…"} <small>XLM</small></p>
-                <p>{refused ? `${refused} ${refused === 1 ? "try" : "tries"} refused. Each is a failed transaction you can open.` : "You have not tried yet."}</p>
+                <p>
+                  {refusals.length ? `${refusals.length} ${refusals.length === 1 ? "try" : "tries"} refused, by the account’s contract. ` : "You have not tried yet."}
+                  {refusals.length > 0 && onLedger && "Each is a failed transaction you can open."}
+                </p>
               </div>
               <Pad slips={slips} empty={<p>What the account says to each try lands here.</p>} />
             </section>
           </div>
           <p className="small honest">
-            Eight is what fits on a page. <code className="typed">pnpm attack</code> also simulates {sweep.tried} contract calls with the stolen key: {sweep.refused} are refused,
+            Eight is what fits on a page. Our attack script, <code className="typed">pnpm attack</code>, opens an account of its own and simulates {sweep.tried} contract calls with its phone key: {sweep.refused} are refused,
             and {sweep.allowed} are what a phone is for: asking for a new payee, and paying Mama within the limit.
           </p>
         </>
@@ -108,7 +112,7 @@ function KeyTag({ secret }: { secret: string }) {
       <div>
         <p className="label">The phone’s secret key</p>
         <p className="tag__key typed">{secret}</p>
-        <p className="small">Real, and made for you a moment ago. It guards test money only, and nobody else has it.</p>
+        <p className="small">Real, and made in this browser. It guards test money only, and nobody else has it.</p>
       </div>
       <button
         type="button"
@@ -122,17 +126,42 @@ function KeyTag({ secret }: { secret: string }) {
 }
 
 /** What the hold does not stop, on the same page as what it does. */
-function Wait({ held, until }: { held: string | undefined; until: number | undefined }) {
-  const { busy } = useStore();
+function Wait({ held, until, took }: { held: string | undefined; until: number | undefined; took: number | undefined }) {
+  const { busy, spent, balance } = useStore();
   const seconds = useSecondsUntil(until);
   if (held === "Holding" || held === "AwaitingApproval") {
     return (
       <aside className="wait">
         <h3>Or you could just wait.</h3>
         <p>
-          {held === "Holding" ? <>In <b className="typed">{spellSeconds(seconds)}</b> your hold ends, and you can be paid like anyone else, up to 20 XLM a day.</> : <>In approval mode, waiting does not help you.</>}{" "}
+          {held === "Holding" ? <>In <b className="typed">{spellSeconds(seconds)}</b> your hold ends, and you can be paid like anyone else, up to {DAILY_LIMIT} XLM a day.</> : <>In approval mode, waiting does not help you.</>}{" "}
           Unless the guardian looks first. <Link to="/guardian">Be the guardian, and cancel the thief</Link>.
         </p>
+      </aside>
+    );
+  }
+  if (held === "Active" && took && spent !== undefined && Number(spent) >= DAILY_LIMIT * 1e7) {
+    return (
+      <aside className="wait wait--over">
+        <h3>You got away with {took} XLM.</h3>
+        <p>
+          That is all the daily limit had left. The other {Number(balance ?? 0n) / 1e7} XLM are out of your reach today. If the guardian had cancelled you
+          during the hold, or had chosen “Wait for my OK”, you would have nothing.
+        </p>
+        <div className="wait__do">
+          <button
+            type="button"
+            className="button button--main"
+            disabled={Boolean(busy)}
+            onClick={() => {
+              void act(async (one) => one.forget());
+              go("/guardian");
+            }}
+          >
+            Start over, and stop the thief
+          </button>
+          <button type="button" className="button button--quiet" disabled={Boolean(busy)} onClick={() => void act((one) => one.cashOut())}>Try one more</button>
+        </div>
       </aside>
     );
   }
@@ -140,7 +169,10 @@ function Wait({ held, until }: { held: string | undefined; until: number | undef
     return (
       <aside className="wait wait--over">
         <h3>Nobody stopped you.</h3>
-        <p>The hold is over, and the guardian did not look. Now only the daily limit is left. This is what Dialtone does not prevent, and why approval mode exists.</p>
+        <p>
+          You are on the list now: the hold ran out, or the guardian let you in. Only the daily limit is left. This is what Dialtone does not prevent,
+          and why “Wait for my OK” exists.
+        </p>
         <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cashOut())}>Take what the limit allows</button>
       </aside>
     );

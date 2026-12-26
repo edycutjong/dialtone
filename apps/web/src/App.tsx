@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HORIZON } from "./facts.ts";
 import { Attack } from "./pages/Attack.tsx";
 import { Call } from "./pages/Call.tsx";
@@ -28,8 +28,15 @@ export function App({ path: initial }: { path: string }) {
     const timer = setTimeout(() => void session().catch(() => {}), 1_500);
     return () => clearTimeout(timer);
   }, []);
+  const shown = useRef(path);
   useEffect(() => {
     document.title = (ROUTES[path as keyof typeof ROUTES] ?? ROUTES["/"]).title;
+    if (shown.current === path) return;
+    shown.current = path;
+    // The page changed without a reload, so say so to a screen reader.
+    const heading = document.querySelector("h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
   }, [path]);
 
   return (

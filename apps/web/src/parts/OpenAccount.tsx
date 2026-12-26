@@ -5,8 +5,8 @@ import { act, useStore } from "../session/store.ts";
 
 /** What each step is for. The words on the left are the ones the core reports. */
 export const STEPS: [string, string][] = [
-  ["fund a fee payer", "Get test money from the faucet"],
-  ["open the account", "Open a smart account"],
+  ["fund a fee payer", "Get test money"],
+  ["open the account", "Open an account that is a contract"],
   ["create the people to pay", "Create the people to pay"],
   ["put 100 test XLM in", "Put 100 test lumens in"],
   ["create the payee book", "Start its list of payees, and the hold"],
@@ -53,6 +53,7 @@ export function Opening() {
         <span className="typed">{seconds} s</span>
       </header>
       <p>For you alone, on Stellar testnet. It takes about half a minute.</p>
+      <p className="form__then"><b>What to look for:</b> Mama is paid at once. Someone new is not, even with the right key and the right PIN.</p>
       <ol>
         {STEPS.map(([what, why], i) => {
           const step = done.get(what);

@@ -28,6 +28,10 @@
           "value": "no-referrer"
         },
         {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self), publickey-credentials-create=(self), publickey-credentials-get=(self), camera=(), geolocation=(), payment=()"
+        },
+        {
           "key": "X-Frame-Options",
           "value": "DENY"
         },

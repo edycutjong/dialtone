@@ -26,6 +26,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; l
 h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); }
 h2 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); }
 h3 { font-size: 1.6rem; }
+h1:focus { outline: none; }
 p { text-wrap: pretty; }
 ol, ul { list-style: none; padding: 0; }
 fieldset { border: 0; padding: 0; min-width: 0; }
@@ -75,6 +76,12 @@ button:disabled { cursor: default; }
 .button--quiet { min-height: 56px; background: transparent; box-shadow: none; border-width: 2px; }
 .button--quiet:hover:not(:disabled) { box-shadow: none; transform: none; background: var(--face); }
 .button--quiet:active:not(:disabled) { transform: translateY(1px); }
+
+/* A box on a form: ticked with a typed X. */
+.tick { display: grid; place-items: center; flex: none; width: 1.8rem; height: 1.8rem; border: 2px solid currentColor; border-radius: 2px; font: 700 1.4rem/1 var(--typed); }
+.is-done > .tick { animation: ink-in 300ms; }
+.is-next > .tick { animation: listening-box 900ms ease-in-out infinite alternate; }
+@keyframes listening-box { to { background: rgb(126 67 5 / 0.3); } }
 
 /* The top of every page */
 .top {

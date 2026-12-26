@@ -62,6 +62,7 @@ export function Slip({
                 {slip.error} <span>{slip.code}</span>
               </p>
             )}
+            {slip.by === "phone" && slip.stamp === "REFUSED" && slip.hash && <p>Signed and sent. The account’s contract said no.</p>}
             {children ?? (slip.note && <p>{slip.note}</p>)}
           </div>
         </div>
@@ -122,6 +123,8 @@ export function LiveSlip({ slip, latest, fresh }: { slip: SlipData; latest: bool
   );
 }
 
+export const glide = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
 /** When a new slip lands: the sound of the stamp, and on a small screen, a look at it. */
 export function useStampLanding(newest: string | undefined): void {
   const last = useRef(newest);
@@ -134,7 +137,7 @@ export function useStampLanding(newest: string | undefined): void {
     if (!isNew) return;
     const timer = setTimeout(thump, 300);
     if (matchMedia("(max-width: 1000px)").matches) {
-      document.querySelector(".pad > li")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.querySelector(".pad > li")?.scrollIntoView({ behavior: glide(), block: "center" });
     }
     return () => clearTimeout(timer);
   }, [newest, ready]);
@@ -147,8 +150,12 @@ export function Pad({ slips, empty }: { slips: SlipData[]; empty: ReactNode }) {
   // Slips from before a reload do not land again.
   if (ready) seen.current ??= new Set(slips.map(({ id }) => id));
   const asked = new Set<string>();
-  if (!slips.length) return <div className="pad pad--empty">{empty}</div>;
+  const [top] = slips;
+  const news = top && seen.current?.has(top.id) === false ? `${top.stamp}: ${top.title}. ${top.error ?? ""}` : "";
   return (
+    <>
+    <p className="hidden" role="status">{news}</p>
+    {!slips.length && <div className="pad pad--empty">{empty}</div>}
     <ol className="pad">
       {slips.map((slip) => {
         const latest = Boolean(slip.address && slip.stamp === "HOLDING" && !asked.has(slip.address));
@@ -156,5 +163,6 @@ export function Pad({ slips, empty }: { slips: SlipData[]; empty: ReactNode }) {
         return <LiveSlip key={slip.id} slip={slip} latest={latest} fresh={seen.current?.has(slip.id) === false} />;
       })}
     </ol>
+    </>
   );
 }

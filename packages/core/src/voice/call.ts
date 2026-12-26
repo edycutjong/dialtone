@@ -162,7 +162,7 @@ export class PhoneCall {
         if (outcome.accepted) payee.unproven = false;
         // The account does not know this name any more, so neither do we.
         else if (outcome.error === "PayeeNotActive") this.labels.forget(payee.name);
-        const line = outcome.accepted ? say.paid(outcome.hash) : sayRefusal("pay", outcome.error, payee.name);
+        const line = outcome.accepted ? say.paid(payee.name, amount, outcome.hash) : sayRefusal("pay", outcome.error, payee.name);
         return { ...this.ask(line, { for: "request" }), done: { did: "pay", payee, amount, outcome } };
       },
     });

@@ -21,4 +21,9 @@ for (const [path, { title, description }] of Object.entries(ROUTES)) {
   const page = template.replace("<!--head-->", () => head).replace("<!--app-->", () => render(path));
   writeFileSync(at(`dist/${path === "/" ? "index" : path.slice(1)}.html`), page);
 }
+// Vercel shows this page for an address that does not exist. It needs no script.
+const lost = `<main class="page"><header class="page__head"><h1>Wrong number.</h1><p>Nobody answers at this address.</p></header><a class="button button--main" href="/">Hang up, and go home</a></main>`;
+const head = `<title>Wrong number, Dialtone</title>\n    <meta name="robots" content="noindex" />`;
+const page = template.replace("<!--head-->", head).replace("<!--app-->", lost).replace(/\s*<script[^>]*><\/script>|\s*<link rel="modulepreload"[^>]*>/g, "");
+writeFileSync(at("dist/404.html"), page);
 rmSync(at("dist-server"), { recursive: true });

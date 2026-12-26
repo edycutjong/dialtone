@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { canListen, listen } from "../listen.ts";
 import { act, useStore } from "../session/store.ts";
 import { STEPS } from "./OpenAccount.tsx";
+import { glide } from "./Slip.tsx";
 import { dialTone, hush, KEYS, keyTone, setMuted, speak } from "../sound.ts";
 import { MicIcon, MutedIcon, SoundIcon } from "./icons.tsx";
 
@@ -24,7 +25,8 @@ const Handset = ({ up }: { up: boolean }) => (
   </svg>
 );
 
-export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
+/** `next` is what the visitor could say now, to see the story. */
+export function Phone({ codes, next: hint }: { codes: { name: string; code: string }[]; next: string | undefined }) {
   const { call, busy, record, opening, ready } = useStore();
   const [typed, setTyped] = useState("");
   const [digits, setDigits] = useState("");
@@ -74,7 +76,7 @@ export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
   useEffect(() => {
     if (!wants) return;
     input.current?.blur();
-    if (matchMedia("(max-width: 760px)").matches) keypad.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (matchMedia("(max-width: 760px)").matches) keypad.current?.scrollIntoView({ behavior: glide(), block: "end" });
   }, [wants, call?.turn]);
 
   const talk = () => {
@@ -94,12 +96,11 @@ export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
     { label: heard?.do === "add" ? "New name" : "Pay", value: heard && "payee" in heard ? heard.payee : "" },
     { label: "Amount", value: amount === undefined ? "" : amount === "everything" ? "everything" : `${Number(amount) / 1e7} XLM` },
   ];
-  const known = record?.labels.some(({ name }) => name === "Kevin");
-  const ideas = [
-    "Send five lumens to Mama",
-    known ? "Pay Kevin one lumen" : "Add Kevin",
-    "How much do I have?",
-  ];
+  const known = (who: string) => record?.labels.some(({ name }) => name === who);
+  const about = (who: string) => (known(who) ? `Pay ${who} one lumen` : `Add ${who}`);
+  const ideas = ["Send five lumens to Mama", about("Kevin"), ...(known("Kevin") ? [about("Eve")] : []), "How much do I have?"];
+  const asked = heard && "payee" in heard ? heard.payee?.toLowerCase() : undefined;
+  const theirs = codes.find(({ name }) => name.toLowerCase() === asked) ?? codes[0];
 
   return (
     <div className="phone">
@@ -152,6 +153,14 @@ export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
           </button>
         )}
 
+        {wants === "pin" && <aside className="scrap" aria-label="A note by the phone"><p>Your PIN is <b className="typed">2468</b></p></aside>}
+        {wants === "code" && theirs && (
+          <aside className="scrap" aria-label="A note by the phone">
+            <p>{theirs.name}’s code is <b className="typed">{theirs.code.slice(0, 3)} {theirs.code.slice(3)}</b></p>
+            <button type="button" className="link" disabled={Boolean(busy)} onClick={() => void act((one) => one.press(theirs.code))}>Key it in for me</button>
+          </aside>
+        )}
+
         {call && next === "speech" && (
           <>
             <form
@@ -183,7 +192,7 @@ export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
             <ul className="ideas" aria-label="Things to say">
               {ideas.map((idea) => (
                 <li key={idea}>
-                  <button type="button" onClick={() => say(idea)} disabled={Boolean(busy)}>“{idea}”</button>
+                  <button type="button" className={idea === hint ? "is-next" : ""} onClick={() => say(idea)} disabled={Boolean(busy)}>“{idea}”</button>
                 </li>
               ))}
             </ul>
@@ -206,22 +215,6 @@ export function Phone({ codes }: { codes: { name: string; code: string }[] }) {
               </button>
             ))}
           </div>
-          <aside className="scrap" aria-label="A note by the phone">
-            {next !== "code" && <p>Your PIN is <b className="typed">2468</b></p>}
-            {next !== "pin" && codes.map(({ name, code }) => (
-              <p key={name}>
-                {name}’s code is <b className="typed">{code.slice(0, 3)} {code.slice(3)}</b>
-              </p>
-            ))}
-            {next === "code" && codes[0] && (
-              <button type="button" className="link" disabled={Boolean(busy)} onClick={() => {
-                const theirs = codes.find(({ name }) => heard && "payee" in heard && heard.payee?.toLowerCase() === name.toLowerCase()) ?? codes[0]!;
-                void act((one) => one.press(theirs.code));
-              }}>
-                Key it in for me
-              </button>
-            )}
-          </aside>
       </div>
       <button
         type="button"

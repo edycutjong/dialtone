@@ -10,6 +10,8 @@ export const explorer = {
 };
 export const HORIZON = "https://horizon-testnet.stellar.org";
 export const SECONDS_PER_LEDGER = 5;
+/** `SANDBOX.capXlm`, without loading the Stellar code that it lives in. */
+export const DAILY_LIMIT = 20;
 export { deployment };
 
 export const provedOn = new Date(proof.ranAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });

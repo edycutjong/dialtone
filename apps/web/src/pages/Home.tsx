@@ -12,7 +12,7 @@ export function Home() {
         <div>
           <h1>Mama gets paid. <em>A stranger has to wait.</em></h1>
           <p className="hero__text">
-            Dialtone lets an elderly parent pay by talking, on Stellar. The account holds every new name before it can be paid, so there is time
+            Dialtone lets an elderly parent pay by talking, on Stellar. The account holds every new name the phone asks for, so there is time
             to say no. Even if someone has the phone’s key.
           </p>
           <div className="hero__do">
@@ -28,11 +28,11 @@ export function Home() {
         <h2>Four requests, and what the account said</h2>
         <ol className="story__calls">
           <Call said="Send five to Mama." slip={recorded.mama} tilt={-1.2}>Her family added Mama to the account. She is paid at once.</Call>
-          <Call said="Add Kevin." slip={recorded.asked} tilt={0.8}>Nobody knows Kevin yet. The account takes his name, and starts the hold.</Call>
+          <Call said="Add Kevin." slip={recorded.asked} tilt={0.8}>Nobody knows Kevin yet. The account takes his address, and starts the hold.</Call>
           <Call said="Pay Kevin one." slip={recorded.held} tilt={-0.6}>The right key, and the right signature. It is still too soon.</Call>
           <Call said="Pay Eve one." slip={recorded.never} tilt={1.4}>The family cancelled Eve during her hold. It ended, and she still cannot be paid.</Call>
         </ol>
-        <p className="small">Recorded by our test script on {provedOn}, one testnet transaction each. Open any of them. The people are made up.</p>
+        <p className="small">Four testnet transactions, sent by our test script on {provedOn}. Open any of them. The words are what a caller would say, and the people are made up.</p>
       </section>
 
       <Cord />
@@ -43,19 +43,19 @@ export function Home() {
           <Link to="/call" className="role">
             <HandsetIcon />
             <h3>The parent</h3>
-            <p>Says “send five to Mama”, hears it read back, and presses a PIN. No app to learn, no address to copy.</p>
+            <p>Says “send five to Mama”, hears it read back, and presses a PIN. There is no address to copy.</p>
             <u>Pick up the phone</u>
           </Link>
           <Link to="/guardian" className="role">
             <ShieldIcon />
             <h3>The guardian</h3>
-            <p>A son or daughter with a passkey. Sees every new name, and can cancel it or let it in. Sets how long the wait is.</p>
+            <p>A son or daughter. Sees every new name the phone asks for, and can cancel it or let it in. Can lock all of that to a passkey.</p>
             <u>Be the guardian</u>
           </Link>
           <Link to="/attack" className="role">
             <KeyIcon />
             <h3>The thief</h3>
-            <p>Has the phone’s key and signs whatever they like. Of {sweep.tried} contract calls we simulated with it, {sweep.refused} were refused.</p>
+            <p>Has the phone’s key and signs whatever they like. Of {sweep.tried} contract calls we simulated with it, {sweep.refused} were refused. The other {sweep.allowed} are what a phone is for: asking for a new name, and paying Mama within the limit.</p>
             <u>Steal the key</u>
           </Link>
         </div>
@@ -76,7 +76,7 @@ export function Home() {
           </p>
         </div>
         <p className="why__so">
-          Banks buy time. Dialtone puts that time into the account itself, as a contract on Stellar. There is no switch for it on the phone, on this website or on a server of ours.
+          Banks buy time. Dialtone puts that time into a contract on Stellar. Only the guardian’s signature can cut it short. The phone’s key cannot, and we have no key at all.
         </p>
       </section>
 
@@ -85,7 +85,7 @@ export function Home() {
         <ul>
           <li><b>It cannot save someone nobody looks after.</b> If no one cancels during the hold, the new payee can be paid, up to the daily limit. In approval mode they wait for a yes instead.</li>
           <li><b>There is no phone number to call yet.</b> This website is the phone. It understands simple English sentences.</li>
-          <li><b>The PIN is checked by the page.</b> It stops slips of the tongue. The contracts stop thieves.</li>
+          <li><b>The PIN is checked by the page.</b> It stops slips of the tongue. The contracts are what limits a thief.</li>
           <li><b>It is a hackathon build.</b> Testnet only, with no audit and no real users yet.</li>
         </ul>
       </section>
@@ -131,7 +131,11 @@ function Refusal() {
         setAnswer(tx.successful === false && tx.ledger === held.ledger ? "refused" : "silent");
       })
       .catch(() => !asked.signal.aborted && setAnswer("silent"));
-    return () => asked.abort();
+    const patience = setTimeout(() => setAnswer((now) => (now === "asking" ? "silent" : now)), 6_000);
+    return () => {
+      clearTimeout(patience);
+      asked.abort();
+    };
   }, []);
   return (
     <figure className="refusal">

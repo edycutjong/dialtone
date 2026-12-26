@@ -71,11 +71,17 @@ export async function act(work: (one: Awaited<ReturnType<typeof load>>) => Promi
 
 function explain(error: unknown): string {
   const { name, message } = error as Error;
-  if (name === "NotAllowedError") return "Your device did not use the passkey. Nothing was changed.";
+  if (name === "NotAllowedError") {
+    const { secret, passkey } = getState().record?.guardian ?? {};
+    return secret && passkey
+      ? "Your device did not use the passkey. It is on the account now, next to the old key, and every decision needs both. To finish, press “Finish the switch”."
+      : "Your device did not use the passkey. Nothing was changed.";
+  }
   if (name === "Unconfirmed" || /result is unknown/.test(message)) {
     return "It was sent, but the network did not say what became of it. Look at the feed before you try again.";
   }
-  return `${message}. Nothing more was sent.`;
+  if (/fetch|network|timed? ?out|socket|50\d/i.test(message)) return "Stellar testnet did not answer. Wait a moment, and try again.";
+  return `That did not work, and nothing more was sent. Try again. (${message})`;
 }
 
 /** Picks up the account this browser had open, if any. */

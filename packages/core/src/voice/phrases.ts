@@ -29,9 +29,10 @@ export const say = {
   onlyGuardian: (name: string) => `Only your guardian can remove ${name}. Nothing was changed.`,
   balance: (amount: bigint) => `You have ${sayAmount(amount)}.`,
   nothingToSend: "Your account is empty. Nothing was sent.",
-  paid: (hash: string) => `Done. Your receipt ends in ${spell(hash.slice(-4))}.`,
+  paid: (name: string, amount: bigint, hash: string) =>
+    `Done. ${capital(sayAmount(amount))} went to ${name}. Your receipt ends in ${spell(hash.slice(-4))}.`,
   held: (name: string) => `I have asked for ${name}. New names have to wait before you can pay them.`,
-  offline: "I could not reach the network. Nothing was sent.",
+  offline: "Something went wrong on the line. Nothing was sent. Please try again.",
   unconfirmed: "I could not confirm that. Please check with your guardian before you try again.",
 };
 

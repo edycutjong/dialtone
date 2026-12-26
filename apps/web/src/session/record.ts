@@ -8,6 +8,9 @@ import type { Label, Listing } from "@dialtone/core/voice";
 export const PEOPLE = ["Mama", "Kevin", "Eve", "Thief"] as const;
 export type Person = (typeof PEOPLE)[number];
 
+/** For a payee who was asked for somewhere else: the account keeps addresses, not names. */
+export const UNNAMED = "someone new";
+
 export type Stamp = "CLEARED" | "HOLDING" | "REFUSED" | "CANCELLED" | "APPROVED" | "NOT SENT";
 
 /** One thing that was asked of the account, and what it said. */

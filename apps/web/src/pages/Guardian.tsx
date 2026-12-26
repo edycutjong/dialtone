@@ -4,21 +4,22 @@ import { OpenAccount } from "../parts/OpenAccount.tsx";
 import { Busy, Problem } from "../parts/Problem.tsx";
 import { spellSeconds, Stamp, useSecondsUntil } from "../parts/Slip.tsx";
 import { Link } from "../router.tsx";
-import type { AccountRecord } from "../session/record.ts";
+import { type AccountRecord, UNNAMED } from "../session/record.ts";
 import { act, useStore } from "../session/store.ts";
 
 export function Guardian() {
-  const { record, payees, rules, busy, ledger } = useStore();
+  const { record, payees, rules, busy } = useStore();
   const who = Object.entries(payees);
   const waiting = who.filter(([, { state }]) => state === "Holding" || state === "AwaitingApproval");
   const allowed = who.filter(([, { state }]) => state === "Active");
-  const refused = who.filter(([, { state }]) => state === "Cancelled");
+  const stopped = who.flatMap(([address, status]) => (status.state === "Cancelled" ? [{ address, until: status.until }] : []));
+  const newcomer = record && (["Kevin", "Eve"] as const).find((name) => payees[record.people[name]]?.state === "Absent");
 
   return (
     <main className="page page--guardian">
       <header className="page__head">
         <h1>{waiting.length ? "Someone is waiting." : "You decide who gets paid."}</h1>
-        <p>You are the guardian. When the phone asks for a new name, it shows up here, and the money waits.</p>
+        <p>You are the guardian. When the phone asks for a new name, it shows up here, and it cannot be paid yet.</p>
       </header>
       {!record && (
         <OpenAccount label="Open a test account">
@@ -31,14 +32,17 @@ export function Guardian() {
           <Busy />
 
           <section aria-label="Waiting for you">
-            {waiting.length === 0 && ledger > 0 && (
+            {!rules && <p className="calm">Reading the ledger…</p>}
+            {rules && waiting.length === 0 && (
               <p className="calm">
-                Nobody is waiting. <Link to="/call">Pick up the phone</Link> and say “Add Kevin”, then come back. You can keep both pages open, side by side.
+                Nobody is waiting.{" "}
+                {newcomer && <><Link to="/call">Pick up the phone</Link> and say “Add {newcomer}”, then come back. You can keep both pages open, side by side.</>}
               </p>
             )}
             {waiting.map(([address, status]) => (
               <Waiting key={address} record={record} address={address} until={status.state === "Holding" ? status.until : undefined} hold={rules?.holdLedgers ?? 24} />
             ))}
+            {stopped.map((one) => <Stopped key={one.address} record={record} {...one} />)}
           </section>
 
           <section>
@@ -51,11 +55,7 @@ export function Guardian() {
                   </button>
                 </Row>
               ))}
-              {refused.map(([address]) => (
-                <Row key={address} record={record} address={address}>
-                  <Stamp name="CANCELLED" />
-                </Row>
-              ))}
+              {rules && !allowed.length && <li>Nobody.</li>}
             </ul>
           </section>
 
@@ -93,7 +93,11 @@ function Waiting({ record, address, until, hold }: { record: AccountRecord; addr
         <div className="waiting__top">
           <div>
             <p className="waiting__name typed">{name}</p>
-            <p className="small">That is what the caller called them. Do you know who it is?</p>
+            <p className="small">
+              {nameIn(record, address) === UNNAMED
+                ? "Asked for with the phone’s key, but not from this browser. No name came with it."
+                : "That is what the caller called them. Do you know who it is?"}
+            </p>
           </div>
           <Stamp name="HOLDING" />
         </div>
@@ -110,6 +114,34 @@ function Waiting({ record, address, until, hold }: { record: AccountRecord; addr
           <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cancel(address))}>Cancel {name}</button>
           <button type="button" className="button" disabled={Boolean(busy)} onClick={() => void act((one) => one.approve(address))}>I know them, let them in</button>
         </div>
+      </article>
+    </div>
+  );
+}
+
+/** What a no is worth: the same phone, the same key, and still no payment. */
+function Stopped({ record, address, until }: { record: AccountRecord; address: string; until: number }) {
+  const seconds = useSecondsUntil(until);
+  const name = capital(nameIn(record, address));
+  const thief = address === record.people.Thief;
+  const known = record.labels.some((label) => label.address === address);
+  return (
+    <div className="slip-wrap waiting">
+      <article className="slip">
+        <header className="slip__head"><span>You said no</span></header>
+        <div className="waiting__top">
+          <p className="waiting__name typed">{name}</p>
+          <Stamp name="CANCELLED" land />
+        </div>
+        <p>
+          They cannot be paid: not with the PIN, and not with a stolen key.
+          {seconds > 0 && <> The phone cannot ask for them again for about {spellSeconds(seconds)}{seconds < 600 && " minutes"}.</>}
+        </p>
+        {(known || thief) && (
+          <p className="waiting__proof">
+            {thief ? <Link to="/attack">Be the thief again, and see</Link> : <Link to="/call">{`Try to pay ${name} from the phone`}</Link>}. The account will refuse.
+          </p>
+        )}
       </article>
     </div>
   );
@@ -160,7 +192,7 @@ function Settings() {
           </label>
         ))}
       </fieldset>
-      <p className="small">Both are written into the account. A new wait counts for names asked for from now on.</p>
+      <p className="small">Both are written on the ledger. A new wait counts for names asked for from now on.</p>
     </section>
   );
 }
@@ -179,13 +211,17 @@ function Passkey({ record }: { record: AccountRecord }) {
   }
   return (
     <section className="passkey">
-      <h2>Make it yours, with a passkey</h2>
-      <p>
-        Right now the guardian’s key sits in this browser, so that you can look around without signing up. Move it to a passkey, and only your
-        device can decide. It asks you twice: once to make the passkey, and once to sign the old key away.
-      </p>
+      <h2>{passkey ? "One step left" : "Make it yours, with a passkey"}</h2>
+      {passkey ? (
+        <p>The passkey is on the account, next to the key in this browser. Until the old key is signed away, every decision needs both.</p>
+      ) : (
+        <p>
+          Right now the guardian’s key sits in this browser, so that you can look around without signing up. Switch to a passkey, and only that
+          passkey can decide. Your device asks twice: once to make it, and once to sign the old key away.
+        </p>
+      )}
       <button type="button" className="button" disabled={Boolean(busy) || !can} onClick={() => void act((one) => one.takePasskey())}>
-        {passkey ? "Finish moving to the passkey" : "Use my passkey"}
+        {passkey ? "Finish the switch" : "Use my passkey"}
       </button>
       {!can && <p className="small">This browser has no passkeys. Everything else works with the key it has.</p>}
     </section>

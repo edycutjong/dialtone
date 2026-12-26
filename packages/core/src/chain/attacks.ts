@@ -45,9 +45,9 @@ export function attacksOn(line: Line, { phone, known, thief, stranger, later }: 
   const token = (fn: string, ...args: xdr.ScVal[]): Call => ({ contract: line.contracts.token, fn, args });
   const pay = (who: string, amount: number) => line.transfer(who, BigInt(amount) * STROOPS_PER_XLM);
   return [
-    { id: "pay held", what: "Pay the thief 1 XLM, before the hold ends", rule: "pay", call: pay(thief, 1), error: "PayeeStillHolding" },
+    { id: "pay held", what: "Pay the thief 1 XLM", rule: "pay", call: pay(thief, 1), error: "PayeeStillHolding" },
     { id: "pay stranger", what: "Pay a stranger 1 XLM", rule: "pay", call: pay(stranger, 1), error: "PayeeNotActive" },
-    { id: "over limit", what: `Pay Mama ${cap} XLM more, over the daily limit`, rule: "pay", call: pay(known, cap), error: "SpendingLimitExceeded" },
+    { id: "over limit", what: `Pay Mama ${cap + 1} XLM, over the daily limit`, rule: "pay", call: pay(known, cap + 1), error: "SpendingLimitExceeded" },
     { id: "approve", what: "Approve the thief", rule: "propose", call: line.book("approve_payee", them), error: "NotWhitelistedCall" },
     { id: "shorten hold", what: "Shorten the hold to one ledger", rule: "propose", call: line.book("set_delay", sc.u32(1)), error: "NotWhitelistedCall" },
     { id: "allowance", what: "Give the thief an allowance", rule: "pay", call: token("approve", me, them, xlm(50), sc.u32(later)), error: "NotWhitelistedCall" },

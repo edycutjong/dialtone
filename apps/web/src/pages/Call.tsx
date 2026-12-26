@@ -17,18 +17,19 @@ export function Call() {
     });
   }, [record?.account]);
 
+  const steps = useScript();
+  const next = steps.find(({ done }) => !done);
   useStampLanding(record?.slips.find(({ by }) => by !== "thief")?.id);
 
   return (
     <main className={`page page--call ${call ? "page--talking" : ""}`}>
       <header className="page__head">
         <h1>Pay by talking.</h1>
-        <p>
-          You are the parent. Pay Mama. Then add Kevin, someone new, and try to pay him straight away.
-        </p>
+        <p>You are the parent. Do these four things, and watch what the account says.</p>
       </header>
+      <Script steps={steps} />
       <div className="call">
-        <Phone codes={codes} />
+        <Phone codes={codes} next={next?.say} />
         <section aria-label="The message pad">
           <Problem />
           {opening ? <Opening /> : (
@@ -39,7 +40,7 @@ export function Call() {
                 slips={record?.slips.filter(({ by }) => by !== "thief") ?? []}
                 empty={
                   <>
-                    <p>Every request becomes a slip here, and the account stamps it.</p>
+                    <p>Each payment or new name you confirm becomes a slip here, stamped with the answer.</p>
                     {!record && !call && <p className="small">Picking up the phone opens an account with test money. Your browser makes the keys.</p>}
                   </>
                 }
@@ -50,9 +51,50 @@ export function Call() {
       </div>
       <p className="small honest">
         There is no real phone line yet: this page is the phone. The PIN is checked by this page, so it stops mistakes, not thieves.
-        The account’s contract is what stops thieves. If you use the microphone, your browser may send the sound to its maker to be written down.
+        The account’s contract is what limits a thief. If you use the microphone, your browser may send the sound to its maker to be written down.
       </p>
     </main>
+  );
+}
+
+interface Step {
+  text: string;
+  say?: string;
+  done: boolean;
+}
+
+/** The story, and how far this visitor is in it. Read from the slips and the ledger. */
+function useScript(): Step[] {
+  const { record, payees } = useStore();
+  const slips = record?.slips.filter(({ by }) => by === "phone") ?? [];
+  const has = (start: string, stamp?: string) => slips.some((slip) => slip.title.startsWith(start) && (!stamp || slip.stamp === stamp));
+  const kevin = record && payees[record.people.Kevin]?.state;
+  return [
+    { text: "Pay Mama", say: "Send five lumens to Mama", done: has("Pay Mama", "CLEARED") },
+    { text: "Add Kevin, someone new", say: "Add Kevin", done: has("New payee: Kevin") },
+    { text: kevin === "Active" ? "Pay him: his wait is over" : "Try to pay him straight away", say: "Pay Kevin one lumen", done: has("Pay Kevin", "REFUSED") || has("Pay Kevin", "CLEARED") },
+    { text: "Be his guardian, and say no", done: kevin === "Cancelled" },
+  ];
+}
+
+function Script({ steps }: { steps: Step[] }) {
+  const { record, busy } = useStore();
+  const next = steps.findIndex(({ done }) => !done);
+  return (
+    <div className="script">
+      <ol>
+        {steps.map(({ text, done }, i) => (
+          <li key={i} className={done ? "is-done" : i === next ? "is-next" : ""} {...(i === next && { "aria-current": "step" as const })}>
+            <span className="tick" aria-hidden="true">{done ? "X" : i + 1}</span>
+            <span>{i === 3 && !done && record ? <Link to="/guardian">{text}</Link> : text}{done && <span className="hidden">, done</span>}</span>
+          </li>
+        ))}
+      </ol>
+      {next < 0 && <p>That is the whole story. <Link to="/attack">Now steal the phone’s key</Link>.</p>}
+      {record && steps.some(({ done }) => done) && (
+        <button type="button" className="link" disabled={Boolean(busy)} onClick={() => void act(async (one) => one.forget())}>Start over</button>
+      )}
+    </div>
   );
 }
 

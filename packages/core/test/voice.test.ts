@@ -103,7 +103,7 @@ test("a payment is read back, confirmed with the PIN, and sent once", async () =
   assert.equal(asked.line, "Five lumens, to Mama. Enter your PIN to confirm.");
   assert.equal(asked.next, "pin");
   assert.deepEqual(sent, []);
-  assert.equal((await call.press("2468")).line, "Done. Your receipt ends in 7 F 3 A.");
+  assert.equal((await call.press("2468")).line, "Done. Five lumens went to Mama. Your receipt ends in 7 F 3 A.");
   await call.press("2468");
   assert.deepEqual(sent, [["pay", MAMA, lumens(5)]]);
 });
