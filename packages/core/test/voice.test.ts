@@ -145,7 +145,7 @@ test("a PIN is not taken by voice, and no is no", async () => {
 });
 
 test("anything but yes and the PIN calls the payment off", async () => {
-  const second = ["actually make it ten", "sorry, no", "that's wrong", "not Mama, Kevin", "I said nine", "ten", "dont send it",
+  const second = ["actually make it ten", "sorry, no", "that's wrong", "not Mama, Kevin", "I said nine", "ten", "100", "dont send it",
     "I changed my mind", "goodbye", "send five to Kevin instead", "what's my balance", "add Kevin", "pay Kevin"];
   for (const sentence of second) {
     const { call, sent } = dial();

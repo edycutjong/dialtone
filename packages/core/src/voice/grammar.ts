@@ -43,7 +43,7 @@ const NEW_PAYEE = new Set([
 
 const OPENERS =
   /^((can|could|would|will) you|i want to|i would like to|i'd like to|i need to|let's|let me) /;
-const COURTESIES = /\b(thank you( very much| so much)?|right now|as well)\b/g;
+const COURTESIES = /\b((thanks|thank you)( so)?( very)?( much)?|right (now|away)|as well)\b/g;
 /** How people take something back. */
 const NO = /^(no|nope|nah|stop|cancel|don't|do not|never ?mind|wait|hold on|wrong|forget it)( |$)/;
 const FILLERS = new Set([
@@ -147,10 +147,13 @@ export function toWords(sentence: string): string[] {
   return words.join(" ").replace(OPENERS, "").split(" ").filter(Boolean);
 }
 
-/** "Yes", or a PIN said out loud: the caller agrees, but on the wrong channel. */
+/**
+ * "Yes", a PIN said out loud, or only "um": nothing that takes the payment
+ * back. It still needs the keypad, and the line repeats what it is for.
+ */
 export function isSpokenPin(words: Words): boolean {
   const rest = words.filter((word) => !YES.has(word)).map((word) => DIGITS.get(word) ?? word).join("");
-  return rest === "" || /^\d{3,}$/.test(rest);
+  return rest === "" || /^\d{4,}$/.test(rest);
 }
 
 export const isNo = (words: Words): boolean => NO.test(words.join(" "));
