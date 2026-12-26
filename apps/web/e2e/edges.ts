@@ -116,11 +116,12 @@ try {
   pass("two windows at once share one account, and it pays");
 
   const broken = await (await browser.newContext()).newPage();
-  await broken.addInitScript(() => {
+  // Saved against today's contracts, so it is not thrown away as out of date.
+  await broken.addInitScript((registry) => {
     if (sessionStorage.getItem("spoilt")) return;
     sessionStorage.setItem("spoilt", "yes");
-    localStorage.setItem("dialtone.account", JSON.stringify({ version: 1 }));
-  });
+    localStorage.setItem("dialtone.account", JSON.stringify({ version: 1, registry }));
+  }, deployment.contracts.payeeRegistry.id);
   await broken.goto(`${url}/call`);
   await broken.getByRole("heading", { name: "Bad line." }).waitFor();
   await broken.getByRole("button", { name: /start again/ }).click();
@@ -133,6 +134,13 @@ try {
   await cut.getByRole("button", { name: "Pick up the phone" }).click();
   await cut.getByText("Part of this page did not load").first().waitFor(SLOW);
   pass("a part of the page that does not arrive is called that");
+
+  const deaf = await (await browser.newContext()).newPage();
+  await deaf.route(/\/assets\/watch-[^/]*\.js$/, (route) => route.abort());
+  await deaf.goto(`${url}/watch#C${"A2".repeat(27)}B.1`);
+  await deaf.getByText("Part of this page did not load").waitFor();
+  assert.equal(await deaf.getByText("It keeps trying").count(), 0, "no promise it cannot keep");
+  pass("the watching page says at once that it cannot warn, and why");
 } catch (error) {
   await page.screenshot({ path: "failed-edges.png", fullPage: true });
   throw error;

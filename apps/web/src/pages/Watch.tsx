@@ -49,6 +49,8 @@ function Follow({ link }: { link: Watched | undefined }) {
   const [stopped, setStopped] = useState<{ hash: string; ledger: number; all: boolean }>();
   const now = useNow();
   const [opened] = useState(() => Date.now());
+  /** The code that reads the ledger never arrived. Only a reload asks for it again. */
+  const [unloaded, setUnloaded] = useState(false);
 
   useEffect(() => (ringing ? startRinging() : undefined), [ringing]);
   const look = useCallback(async (one: Watching) => {
@@ -64,12 +66,17 @@ function Follow({ link }: { link: Watched | undefined }) {
       let one: Watching | undefined;
       // Also while the page is hidden: that is when it is needed.
       while (!over) {
-        try {
-          if (!one) {
+        if (!one) {
+          try {
             await import("../session/buffer.ts");
             const { Watch } = await import("../session/watch.ts");
             setWatching((one = new Watch(link)));
+          } catch (error) {
+            console.warn(error);
+            return setUnloaded(true);
           }
+        }
+        try {
           await look(one);
         } catch (error) {
           console.warn("Could not read the ledger", error);
@@ -118,7 +125,7 @@ function Follow({ link }: { link: Watched | undefined }) {
 
   // Also when it never got a first answer.
   const age = Math.max(0, Math.round((now - (seen?.at ?? opened)) / 1_000));
-  const blind = age * 1_000 > BLIND_MS;
+  const blind = unloaded || age * 1_000 > BLIND_MS;
 
   return (
     <main className={`page page--guardian page--watch ${ringing && !blind ? "is-ringing" : ""}`}>
@@ -127,7 +134,9 @@ function Follow({ link }: { link: Watched | undefined }) {
         <h1>{blind ? "The line is dead." : !seen ? "Asking the ledger…" : waiting.length > 1 ? `${waiting.length} new people are asking to be paid.` : waiting.length ? "Someone new is asking to be paid." : "All quiet."}</h1>
         {seen && !blind && waiting.length > 0 && <Soonest seen={seen} />}
         {blind ? (
-          <p className="problem" role="alert">Stellar testnet has not answered for {age} seconds. Until it does, this page cannot warn you.</p>
+          <p className="problem" role="alert">{unloaded
+            ? "Part of this page did not load. Reload the page. Until then, it cannot warn you."
+            : `Stellar testnet has not answered for ${age} seconds. Until it does, this page cannot warn you.`}</p>
         ) : (
           <p role="status">
             {seen
@@ -167,7 +176,7 @@ function Follow({ link }: { link: Watched | undefined }) {
         <BellIcon />
         <div>
           <h2>{blind ? "It cannot warn you right now" : bell === "off" ? "Let this device ring" : "It will ring"}</h2>
-          {blind ? <p>Nothing reaches this page until Stellar testnet answers. It keeps trying.</p> : <p>
+          {blind ? <p>{unloaded ? "Nothing reaches this page until you reload it." : "Nothing reaches this page until Stellar testnet answers. It keeps trying."}</p> : <p>
             {bell === "off" && "Press once, and it rings when the phone asks for someone new. Your browser may ask whether it can show notifications."}
             {bell === "rings" && "When the phone asks for someone new, you hear it here. This browser shows no notifications."}
             {bell === "rings and notifies" && "When the phone asks for someone new, you hear it, and a notification shows up."}

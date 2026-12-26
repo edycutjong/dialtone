@@ -142,13 +142,13 @@ pnpm i && pnpm verify
 
 | Measure | Result | How to check |
 | --- | --- | --- |
-| Contract tests | 52 passed, 26 December 2026 (UTC); format check and Clippy clean, warnings denied | [`evidence/cargo-test.txt`](evidence/cargo-test.txt), `cargo test` |
+| Contract tests | 52 passed, 26 December 2026 (UTC); format check and Clippy clean, warnings denied | [`evidence/cargo-test.txt`](evidence/cargo-test.txt) (the tests), `cargo test`, `cargo clippy` |
 | TypeScript tests | 105 passed, 0 failed | `pnpm test` |
 | Recorded proof | 24 of 24 transactions match the record | `pnpm verify` |
 | Attack run | 9 refusals as failed transactions; 31 calls simulated with the phone key, 29 refused | `pnpm attack` |
 | Full story in Chrome, live site | 24 transactions at 1440 px and at 375 px, clean console | [`evidence/web-1440.json`](evidence/web-1440.json), [`web-375.json`](evidence/web-375.json) |
 | Terminal runs of 26 December (UTC) | [`demo`](evidence/demo-run.txt): 4 cleared, 5 refused, 127 s. [`attack`](evidence/attack-run.txt): about 100 s | `pnpm demo`, `pnpm attack` |
-| Fresh clone, empty home | install 4 s, `pnpm demo` 129 s then 130 s, `pnpm attack` 98 s | [`evidence/fresh-clone.json`](evidence/fresh-clone.json), Apple Silicon, Node 22.22 |
+| Fresh clone, empty home | install 5 s, `pnpm demo` 129 s then 126 s, `pnpm attack` 103 s | [`evidence/fresh-clone.json`](evidence/fresh-clone.json), Apple Silicon, Node 22.22 |
 
 ### Attacks defeated
 
