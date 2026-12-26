@@ -1,3 +1,7 @@
 packages:
   - packages/*
   - apps/*
+
+overrides:
+  # The Stellar SDK pins an axios with two published advisories.
+  axios: ">=1.22.0 <2"
