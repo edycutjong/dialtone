@@ -1,7 +1,8 @@
-# Stellar public keys (G...) are addresses, not secrets. Secret keys start with S.
+# Stellar public keys (G...) and contract addresses (C...) are addresses, not
+# secrets. Secret keys start with S.
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "Stellar public keys"
-regexes = ['''\bG[A-Z2-7]{55}\b''']
+description = "Stellar public keys and contract addresses"
+regexes = ['''\b[GC][A-Z2-7]{55}\b''']
