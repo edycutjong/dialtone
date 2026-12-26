@@ -1,0 +1,167 @@
+{
+  "ranAt": "2026-12-26T15:55:42.144Z",
+  "url": "https://dialtone.edycu.dev",
+  "width": 375,
+  "openedInSeconds": 29,
+  "seconds": 251.1,
+  "account": "CAQY4TJNNE44QR7Q6WGEOY5C3YFEEXQP4KAP3RHF6F2PCZBPQ3MBELXT",
+  "console": [],
+  "steps": [
+    {
+      "what": "Pay Mama 5 XLM",
+      "stamp": "CLEARED",
+      "tx": "35ddfdf034d30450454e1132d530ee3f1baf95a8c1e84b482d8d725ba119000a",
+      "at": 39.3
+    },
+    {
+      "what": "Ask for Kevin",
+      "stamp": "HOLDING",
+      "tx": "4a23c4df2eb8842146abb8773a8d1a68ae406ab3da0a224467b774be33445d2c",
+      "at": 44.3
+    },
+    {
+      "what": "Pay Kevin 1 XLM during the hold",
+      "stamp": "REFUSED",
+      "error": "PayeeStillHolding 4150",
+      "tx": "5184b7480845431bb1df646bde82add0ca33840cc3e6f847fc39aafe1d6d97c2",
+      "at": 49.6
+    },
+    {
+      "what": "Add the guardian's passkey",
+      "stamp": "DONE",
+      "tx": "1cf20981a6df5d3ad3c8406c2b2e484c99dcfb60bccec2f41c938e4dd17b9576",
+      "at": 64
+    },
+    {
+      "what": "Remove the key in this browser",
+      "stamp": "DONE",
+      "tx": "388a61bc1a335f760c62e17b87d87e06b4582e9e353d4b1c5659dcda6faf55c4",
+      "at": 64
+    },
+    {
+      "what": "The passkey cancels Kevin",
+      "stamp": "DONE",
+      "tx": "862a312f4d68c6a61b5d1ab5d3af9b418caf5580ecf2644013d9723c33a06779",
+      "at": 70.5
+    },
+    {
+      "what": "The passkey turns approval mode on",
+      "stamp": "DONE",
+      "tx": "ef87fd639e17287e6c693fb9a2fceb002c2732f23e43fd1eec99db6bb9337e9e",
+      "at": 75.4
+    },
+    {
+      "what": "Pay Kevin 1 XLM after the guardian cancelled him",
+      "stamp": "REFUSED",
+      "error": "PayeeNotActive 4152",
+      "tx": "970a615b103b652708575ca5c1fbd926347d7bf4aa55603f93989ece1beba13a",
+      "at": 83.9
+    },
+    {
+      "what": "Ask for Eve",
+      "stamp": "HOLDING",
+      "tx": "e381e1c0aeb4a8c0f8d5a4d4071135a2a4d494ee0eecb959c86b1096fff9b642",
+      "at": 88.8
+    },
+    {
+      "what": "Pay Eve 1 XLM without the guardian's yes",
+      "stamp": "REFUSED",
+      "error": "PayeeAwaitingApproval 4151",
+      "tx": "d83a01f3d68e84fc1773dbc174c66d9ef5004f830439af84430ee0469fb095a2",
+      "at": 94.1
+    },
+    {
+      "what": "The passkey lets Eve in",
+      "stamp": "DONE",
+      "tx": "2c7f8cef234bdce18e537aa915e03cfc5a8c2f673e609e500d5f2faab0743a86",
+      "at": 100.5
+    },
+    {
+      "what": "Pay Eve 1 XLM after the guardian's yes",
+      "stamp": "CLEARED",
+      "tx": "3df37ec7c808d16fa0781dbc3d34f9b9c6b74e1d5e1939dcd3a1a2a39f7ebdf3",
+      "at": 103.8
+    },
+    {
+      "what": "The passkey turns approval mode off",
+      "stamp": "DONE",
+      "tx": "b9403631ce8a387b312c2af5d777e3e45fc67d73a4d46fc653560159147933e3",
+      "at": 110.7
+    },
+    {
+      "what": "Thief: Ask for a new payee: the thief",
+      "stamp": "HOLDING",
+      "tx": "9eb5eccbb5c247c7d4ae6f16fb72557b73f0370ad217c2eeffeb83db4299a496",
+      "at": 160
+    },
+    {
+      "what": "Thief: Pay the thief 1 XLM, before the hold ends",
+      "stamp": "REFUSED",
+      "error": "PayeeStillHolding 4150",
+      "tx": "bb90dbca12aa3fe780f1810cd158a76391a797c52e9ca2ea7196ef3454bf7a91",
+      "at": 160
+    },
+    {
+      "what": "Thief: Pay a stranger 1 XLM",
+      "stamp": "REFUSED",
+      "error": "PayeeNotActive 4152",
+      "tx": "eebf86757dc8db4b082075b75c13657dd44ab9413a1a84120ead6670bd15f05b",
+      "at": 160
+    },
+    {
+      "what": "Thief: Pay Mama 20 XLM more, over the daily limit",
+      "stamp": "REFUSED",
+      "error": "SpendingLimitExceeded 3221",
+      "tx": "564c4f3b08d88be44c49716c47b4d5fd703a311cb82d1fb37b65a6846a447ce1",
+      "at": 160
+    },
+    {
+      "what": "Thief: Approve the thief",
+      "stamp": "REFUSED",
+      "error": "NotWhitelistedCall 4153",
+      "tx": "41d922a2b1e6ff1bc565a66d2332e6052b08254df3ea771184503a260163caa5",
+      "at": 160
+    },
+    {
+      "what": "Thief: Shorten the hold to one ledger",
+      "stamp": "REFUSED",
+      "error": "NotWhitelistedCall 4153",
+      "tx": "02664d5c680f398365546da4535df87f14921d8b919d3a8e6153fc5a0182e7ad",
+      "at": 160
+    },
+    {
+      "what": "Thief: Give the thief an allowance",
+      "stamp": "REFUSED",
+      "error": "NotWhitelistedCall 4153",
+      "tx": "76f8c7ad928e76b72b5ae664f847c46fc1b5832a217c17a033019040377304a1",
+      "at": 160
+    },
+    {
+      "what": "Thief: Make the phone key an owner",
+      "stamp": "REFUSED",
+      "error": "UnvalidatedContext 3002",
+      "tx": "26c22d8fbfce74f5f0e08670c5f13c5350ba5f8c8f4d3c3b8d53bfac6a64bd13",
+      "at": 160
+    },
+    {
+      "what": "Thief: Take the new-payee check off payments",
+      "stamp": "REFUSED",
+      "error": "UnvalidatedContext 3002",
+      "tx": "71bbf09efc5bd587d5422f647098ad3b294f9a5929005601295a62f5897122f8",
+      "at": 160
+    },
+    {
+      "what": "Thief: take what the limit allows, after the hold",
+      "stamp": "CLEARED",
+      "tx": "a44a299fe8012c6f6d27e61a69cf90ee67f09231c181717889d5dc2a2ffb0232",
+      "at": 243.9
+    },
+    {
+      "what": "Thief: one more",
+      "stamp": "REFUSED",
+      "error": "SpendingLimitExceeded 3221",
+      "tx": "27289d073631e13e44eefb505305091e9f2f3daf33c60aa16427a023e99ad715",
+      "at": 249.5
+    }
+  ]
+}

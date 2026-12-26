@@ -1,5 +1,5 @@
 /* A desk phone. The one dark thing on the table. */
-.phone { position: relative; padding-top: 84px; }
+.phone { position: relative; padding-top: 104px; }
 .handset { position: absolute; z-index: 2; top: 0; left: 12%; width: 76%; overflow: visible; transition: transform 600ms var(--settle); transform-origin: 20% 60%; filter: drop-shadow(0 10px 10px rgb(43 33 24 / 0.35)); }
 .handset--up { transform: translateY(-14px) rotate(-3.5deg); }
 .handset__body { fill: #3a2d21; stroke: #1d150e; stroke-width: 3; }
