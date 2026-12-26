@@ -1,0 +1,30 @@
+{
+  "network": "testnet",
+  "deployedAt": "2026-12-26T13:45:20.973Z",
+  "deployer": "GBGPPAVJHNECIZH62LYNTBNYK2KODXYS2672IPXDFOTG7LUKV2XCJX4H",
+  "contracts": {
+    "payeeRegistry": {
+      "id": "CDUOAJ45ROX3ZHL6MXDIOKWKTKDFJYQVZFG4QZXFM4A2QK4I4VWVSLE6",
+      "wasmHash": "8b7ace77f320d0601cc78e029c5c28bce0c5b70648698a5df6a373017d1a01bb",
+      "uploadTx": "b678d2cf25d11994634f865c0afdf9ceed4204b50aba05749ef83b75297b16a4",
+      "deployTx": "10112f3faa152c23b711a18e3032e1f2c0f86b3b0f860add91e53b1d66746908",
+      "ledger": 6453810
+    },
+    "payeeCooloff": {
+      "id": "CA4ZO7ZS6IBU3TFJKTS52QBU7XGNXXBKUB2JZDBUB4E7IBR6YQEKEF4R",
+      "wasmHash": "47a430827f005ba9632e161842ec31e53d63371bf142793a8873800e6e71c86e",
+      "uploadTx": "c342761cfc1c8ae2513519cadbb8702de3e518642b2e8f828f10acd1d6cc15fa",
+      "deployTx": "f362dbf451b898b5fcaf6b53899a7f1a77485ad07b0c9d10b1fd7bdc2c600177",
+      "ledger": 6453812
+    }
+  },
+  "openzeppelin": {
+    "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+    "ed25519Verifier": "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4",
+    "spendingLimit": "CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5"
+  },
+  "token": {
+    "name": "native XLM",
+    "id": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  }
+}

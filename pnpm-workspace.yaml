@@ -1,0 +1,5 @@
+packages:
+  - packages/*
+# The Smart Account Kit lists a browser wallet picker as a peer. Nothing here uses it.
+autoInstallPeers: false
+strictPeerDependencies: false

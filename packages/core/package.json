@@ -1,0 +1,11 @@
+{
+  "name": "@dialtone/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./chain": "./src/chain/index.ts" },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "smart-account-kit": "0.11.1"
+  }
+}

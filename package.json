@@ -1,0 +1,24 @@
+{
+  "name": "dialtone",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.18" },
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "deploy:testnet": "node scripts/deploy.ts",
+    "prove": "node scripts/prove.ts",
+    "measure:hold": "node scripts/measure-hold.ts",
+    "verify": "node scripts/verify.ts",
+    "test": "node --test 'packages/*/test/*.test.ts'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dialtone/core": "workspace:*",
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}
