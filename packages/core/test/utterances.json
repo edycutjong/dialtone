@@ -25,6 +25,9 @@
     ["Add Kevin", { "do": "add", "payee": "Kevin" }],
     ["add a new payee called Uncle Joe", { "do": "add", "payee": "Uncle Joe" }],
     ["add Kevin as a payee", { "do": "add", "payee": "Kevin" }],
+    ["would you kindly send five to Mama, thank you", { "do": "pay", "payee": "Mama", "amount": "5" }],
+    ["send five to Mama right now please", { "do": "pay", "payee": "Mama", "amount": "5" }],
+    ["send five lumens to Mama today", { "do": "pay", "payee": "Mama", "amount": "5" }],
     ["remove Kevin", { "do": "remove", "payee": "Kevin" }],
     ["What's my balance?", { "do": "balance" }],
     ["how much money do I have", { "do": "balance" }]
@@ -44,6 +47,10 @@
     ["don't send five to Mama", "words"],
     ["send five to Mama and ten to Kevin", "words"],
     ["could you possibly give Mama like five", "words"],
+    ["send half to Mama", "words"],
+    ["send five to Mama stop", "words"],
+    ["give me five", "words"],
+    ["cancel that", "words"],
     ["one two three four", "words"],
     ["", "words"]
   ]

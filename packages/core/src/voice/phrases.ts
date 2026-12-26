@@ -1,7 +1,7 @@
 /**
- * Everything the line says. Each sentence is a template filled from what was
- * understood, never from the caller's own words, so what they hear is what
- * will be signed.
+ * Everything the line says. Each sentence is a template, filled with the name
+ * and the amount that were understood. Nothing else the caller said is
+ * repeated, and the amount they hear is the amount that is signed.
  */
 import { sayAmount, soundsLikeAnother } from "./amount.ts";
 import type { Label } from "./labels.ts";
@@ -16,6 +16,7 @@ export const say = {
   wrongPin: "That PIN is not right. Please try again.",
   locked: "That PIN is not right. Nothing was sent. Goodbye.",
   stopped: "All right. Nothing was sent.",
+  ended: "This call has ended.",
   whoToPay: (amount: bigint | "everything") =>
     `${capital(amount === "everything" ? "everything you have" : sayAmount(amount))}. Who to?`,
   howMuch: (name: string) => `How much for ${name}?`,

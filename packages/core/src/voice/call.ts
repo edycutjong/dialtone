@@ -7,7 +7,7 @@
  * them.
  */
 import { type Directory, isWellFormed } from "./directory.ts";
-import { type Amount, type Heard, type Intent, parse, readMoney, readName, toWords } from "./grammar.ts";
+import { type Amount, type Heard, type Intent, isNo, parse, readMoney, readName, toWords } from "./grammar.ts";
 import type { Label, Labels } from "./labels.ts";
 import { readBackPayment, readBackRequest, say, sayRefusal } from "./phrases.ts";
 
@@ -59,7 +59,6 @@ type Waiting =
   | { for: "nothing" };
 
 const TRIES = 3;
-const NO = new Set(["no", "stop", "cancel", "never mind", "nevermind", "wait", "wrong"]);
 
 export class PhoneCall {
   private waiting: Waiting = { for: "request" };
@@ -80,9 +79,9 @@ export class PhoneCall {
   /** The caller said something. */
   async say(sentence: string): Promise<Reply> {
     const { waiting } = this;
-    if (waiting.for === "nothing") return this.ask(say.stopped, waiting);
+    if (waiting.for === "nothing") return this.ask(say.ended, waiting);
     const words = toWords(sentence);
-    if (waiting.for !== "request" && NO.has(words.join(" "))) return this.ask(say.stopped, { for: "request" });
+    if (waiting.for !== "request" && isNo(words)) return this.ask(say.stopped, { for: "request" });
     if (waiting.for === "pin") return this.ask(say.useKeypad, waiting);
 
     const heard = this.complete(waiting, words) ?? parse(sentence);
@@ -94,6 +93,7 @@ export class PhoneCall {
   /** The caller pressed keys: a payee code or the PIN. */
   async press(keys: string): Promise<Reply> {
     const { waiting } = this;
+    if (waiting.for === "nothing") return this.ask(say.ended, waiting);
     if (waiting.for === "code") return this.takeCode(waiting.name, keys);
     if (waiting.for !== "pin") return this.notUnderstood("words");
     if (keys !== this.pin) {

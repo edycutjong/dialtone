@@ -83,12 +83,13 @@ export function sayAmount(amount: bigint): string {
 
 /**
  * "Fifty" and "fifteen" sound alike, and one is more than three times the
- * other. For those the digits are said as well: "that is five, zero".
+ * other. If an amount has such a number in it, the digits are said as well:
+ * "that is five, zero".
  */
 export function soundsLikeAnother(amount: bigint): string | undefined {
   const whole = Number(amount / STROOPS_PER_LUMEN);
-  const teenOrTen = (whole >= 13 && whole <= 19) || (whole >= 30 && whole <= 90 && whole % 10 === 0);
-  if (!teenOrTen || amount % STROOPS_PER_LUMEN) return undefined;
+  const alike = (n: number) => (n >= 13 && n <= 19) || (n >= 30 && n % 10 === 0);
+  if (!alike(whole % 100) && !alike(Math.floor(whole / 1_000) % 100)) return undefined;
   return [...String(whole)].map((digit) => ONES[Number(digit)]).join(", ");
 }
 

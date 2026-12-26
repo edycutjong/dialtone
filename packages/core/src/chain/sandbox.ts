@@ -39,8 +39,9 @@ export async function openSandbox(
 ): Promise<Sandbox> {
   const chain = await Chain.open();
   onStep("fund a fee payer");
-  const missing = await Promise.all(people.map(async (who) => ((await chain.exists(who)) ? [] : [who])));
-  if (missing.flat().length) await chain.createAccounts(missing.flat());
+  const exist = await Promise.all(people.map((who) => chain.exists(who)));
+  const missing = people.filter((_, i) => !exist[i]);
+  if (missing.length) await chain.createAccounts(missing);
   onStep("create the people to pay");
 
   const [guardian, phone] = [Keypair.random(), Keypair.random()];

@@ -42,7 +42,10 @@ const NEW_PAYEE = new Set([
 ]);
 
 const OPENERS =
-  /^((can|could|would|will) you|i want to|i would like to|i'd like to|i need to|let's|let me) /;
+  /^((can|could|would|will) you( kindly)?|i want to|i would like to|i'd like to|i need to|let's|let me) /;
+const CLOSERS = /( (thank you( very much| so much)?|right now|now|today|as well))+$/;
+/** How people take something back. */
+const NO = /^(no|nope|nah|stop|cancel|don't|do not|never ?mind|wait|hold on|wrong|forget it)( |$)/;
 const FILLERS = new Set([
   "um", "uh", "er", "erm", "ah", "oh", "well", "so", "okay", "ok", "hello", "hi", "hey",
   "please", "thanks", "just", "my",
@@ -52,7 +55,8 @@ const FILLERS = new Set([
 const NOT_A_NAME = new Set([
   ...NUMBER_WORDS, ...LUMENS, ...OTHER_MONEY, ...PAY, ...ADD, ...REMOVE,
   "to", "too", "a", "an", "the", "and", "or", "not", "don't", "for", "from", "of", "it", "all", "everything",
-  "i", "you", "me", "myself", "payee", "someone", "somebody", "person", "new", "name", "minus", "rules",
+  "i", "you", "me", "myself", "that", "this", "payee", "someone", "somebody", "person", "new", "name",
+  "minus", "rules", "yes", "no", "nope", "nah", "stop", "wait", "now", "today", "well",
 ]);
 const NAME_WORDS = 3;
 
@@ -108,8 +112,9 @@ export function readMoney(words: Words): Amount | undefined {
   const hasUnit = LUMENS.has(words.at(-1) ?? "");
   const number = hasUnit ? words.slice(0, -1) : words;
   if (hasUnit && number.length === 1 && number[0] === "a") return readAmount(["one"]);
-  const amount = readAmount(number);
-  return amount || undefined;
+  // "Half" alone more likely means half of what they have.
+  if (!hasUnit && number[0] === "half") return undefined;
+  return readAmount(number) || undefined;
 }
 
 /** A name of up to three words, as the caller said it. */
@@ -133,8 +138,10 @@ export function toWords(sentence: string): string[] {
     .map((word) => word.replace(/^[,!?;:"()]+|[.,!?;:"()]+$/g, ""))
     .flatMap((word) => (word.split("-").every((part) => NUMBER_WORDS.has(part)) ? word.split("-") : [word]))
     .filter((word) => word && !FILLERS.has(word));
-  return words.join(" ").replace(OPENERS, "").split(" ").filter(Boolean);
+  return words.join(" ").replace(OPENERS, "").replace(CLOSERS, "").split(" ").filter(Boolean);
 }
+
+export const isNo = (words: Words): boolean => NO.test(words.join(" "));
 
 const describe = (intent: Intent) =>
   JSON.stringify(intent, (_, value) => (typeof value === "bigint" ? String(value) : value));

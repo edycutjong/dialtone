@@ -47,7 +47,9 @@ test("an amount said by the line is heard as the same amount", () => {
 test("amounts that sound alike are spelled out", () => {
   assert.equal(soundsLikeAnother(lumens(50)), "five, zero");
   assert.equal(soundsLikeAnother(lumens(15)), "one, five");
-  for (const n of [5, 12, 20, 25, 100, 15.5]) assert.equal(soundsLikeAnother(lumens(n)), undefined);
+  assert.equal(soundsLikeAnother(lumens(115)), "one, one, five");
+  assert.equal(soundsLikeAnother(lumens(50_000)), "five, zero, zero, zero, zero");
+  for (const n of [5, 12, 20, 25, 100, 2_500]) assert.equal(soundsLikeAnother(lumens(n)), undefined);
 });
 
 test("a payee code catches every wrong digit and every swap of neighbours", () => {
@@ -122,7 +124,7 @@ test("three wrong PINs end the call with nothing sent", async () => {
   assert.equal((await call.press("1112")).next, "pin");
   assert.equal((await call.press("1113")).next, "nothing");
   await call.press("2468");
-  assert.equal((await call.say("send five to Mama")).next, "nothing");
+  assert.equal((await call.say("send five to Mama")).line, "This call has ended.");
   assert.deepEqual(sent, []);
 });
 
@@ -130,9 +132,11 @@ test("a PIN is not taken by voice, and no is no", async () => {
   const { call, sent } = dial();
   await call.say("send five to Mama");
   assert.equal((await call.say("two four six eight")).line, "Please do not say your PIN. Use the keypad.");
-  assert.equal((await call.say("No, stop")).next, "pin");
-  assert.equal((await call.say("no")).line, "All right. Nothing was sent.");
-  await call.press("2468");
+  for (const no of ["no", "No, stop", "nope", "cancel that", "don't", "um, never mind", "wait, no"]) {
+    await call.say("send five to Mama");
+    assert.equal((await call.say(no)).line, "All right. Nothing was sent.", no);
+    await call.press("2468");
+  }
   assert.deepEqual(sent, []);
 });
 

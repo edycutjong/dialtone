@@ -11,7 +11,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { authorize, type Call, type SignAs } from "./keys.ts";
-import { FRIENDBOT_URL, PASSPHRASE, server } from "./network.ts";
+import { FRIENDBOT_URL, PASSPHRASE, RPC_URL, server } from "./network.ts";
 import { findRefusal, type Refusal } from "./refusal.ts";
 import { Unconfirmed } from "../voice/call.ts";
 
@@ -56,18 +56,19 @@ export class NotRefused extends Error {
 }
 
 export class Chain {
-  private readonly rpc = server();
+  private readonly rpc: rpc.Server;
   private seen = { ledger: 0, at: 0 };
   /** Pays the fees. It has no say over any account. */
   readonly payer: Keypair;
 
-  private constructor(payer: Keypair) {
+  private constructor(payer: Keypair, network: rpc.Server) {
     this.payer = payer;
+    this.rpc = network;
   }
 
   /** Funds a fee payer with test XLM if it has none. */
-  static async open(payer = Keypair.random()): Promise<Chain> {
-    const chain = new Chain(payer);
+  static async open(payer = Keypair.random(), network = server()): Promise<Chain> {
+    const chain = new Chain(payer, network);
     if (!(await chain.exists(payer.publicKey()))) await fundWithFriendbot(payer.publicKey());
     return chain;
   }
@@ -210,19 +211,13 @@ export class Chain {
     return builder.build();
   }
 
-  /** Sends a transaction and waits for its ledger. Sending the same one twice is harmless. */
+  /** Sends a transaction and waits for its ledger. */
   private async land(tx: Transaction) {
     tx.sign(this.payer);
     const hash = Buffer.from(tx.hash()).toString("hex");
     try {
-      for (let tries = 0; ; tries++) {
-        const sent = await retried(() => this.rpc.sendTransaction(tx));
-        if (sent.status === "PENDING" || sent.status === "DUPLICATE") break;
-        if (sent.status === "ERROR" || tries === 5) {
-          throw new NotTaken(`The network did not take ${hash}: ${sent.errorResult?.result.type ?? sent.status}`);
-        }
-        await sleep(1_000 * (tries + 1));
-      }
+      await this.send(tx, hash);
+      // Longer than the transaction is valid for.
       for (let tries = 0; tries < 70; tries++) {
         const result = await retried(() => this.rpc.getTransaction(hash));
         if (result.status !== "NOT_FOUND") return { hash, result };
@@ -233,17 +228,36 @@ export class Chain {
     }
     throw new Unconfirmed(hash);
   }
+
+  /**
+   * Returns once the network has the transaction, or may have it. If a reply is
+   * lost, the next answer proves nothing: only the ledger can tell.
+   */
+  private async send(tx: Transaction, hash: string): Promise<void> {
+    let mayBeIn = false;
+    let answer = "";
+    for (let tries = 0; tries < 6 && answer !== "ERROR"; tries++) {
+      if (tries) await sleep(1_000 * tries);
+      const sent = await retried(() => this.rpc.sendTransaction(tx), () => (mayBeIn = true));
+      if (sent.status === "PENDING" || sent.status === "DUPLICATE") return;
+      answer = sent.status;
+      if (sent.errorResult) hash += `: ${sent.errorResult.result.type}`;
+    }
+    if (!mayBeIn) throw new NotTaken(`The network did not take ${hash} (${answer})`);
+  }
 }
 
+/** The transaction was turned away, so it can never land. */
 class NotTaken extends Error {}
 
 /** Asks again when the network, not the answer, is the problem. */
-async function retried<T>(ask: () => Promise<T>): Promise<T> {
+async function retried<T>(ask: () => Promise<T>, onFailure: () => void = () => {}): Promise<T> {
   for (let wait = 500; ; wait *= 2) {
     try {
       return await ask();
     } catch (thrown) {
       const { error, passing } = explain(thrown);
+      onFailure();
       if (!passing || wait > 8_000) throw error;
       await sleep(wait + Math.random() * 250);
     }
@@ -261,7 +275,10 @@ function explain(thrown: unknown): { error: unknown; passing: boolean } {
   const { response } = thrown as { response?: { status?: number } };
   const status = response?.status;
   if (status !== undefined) return { error: thrown, passing: status === 429 || status >= 500 };
-  return { error: thrown, passing: "code" in thrown || /fetch|network|timeout|socket/i.test(thrown.message) };
+  if (!("code" in thrown) && !/fetch|network|timeout|socket/i.test(thrown.message)) {
+    return { error: thrown, passing: false };
+  }
+  return { error: new Error(`Could not reach ${RPC_URL} (${thrown.message})`, { cause: thrown }), passing: true };
 }
 
 /** Friendbot limits how often one address may ask, so back off when it says no. */
