@@ -23,7 +23,7 @@ export function SecondDevice({ record }: { record: AccountRecord }) {
       <div>
         <h2>Watch it from your own phone</h2>
         <p>
-          You are not always at this screen. Scan the code, and that phone rings when someone new is asked for, while the page is open there.
+          You are not always at this screen. Scan the code, and press “Let it ring” there. That phone then rings when someone new is asked for, while the page stays open and the screen is on.
         </p>
         <p>
           The link holds the account’s address and no key.{" "}
@@ -31,6 +31,7 @@ export function SecondDevice({ record }: { record: AccountRecord }) {
             ? "It can look. To cancel from there, that phone needs your passkey too."
             : "It can only look. Once a passkey guards the account, a phone that has the passkey can cancel too."}
         </p>
+        <p className="small">So far we have tried this between two Chrome windows, not between two real devices.</p>
         <div className="second__do">
           <button type="button" className="button" onClick={() => void pass()}>{done || (send ? "Send the link" : "Copy the link")}</button>
           <a className="button button--quiet" href={link} target="_blank" rel="noreferrer"><BellIcon /> Open it in a new tab</a>

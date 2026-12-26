@@ -53,12 +53,12 @@
 .calm { margin-bottom: 1.6rem; padding: 1.5rem; border: 2px dashed #a8947a; border-radius: 6px; }
 .waiting { margin-bottom: 1.6rem; animation: feed 300ms var(--ease); }
 .waiting .slip { padding: 1.8rem 1.8rem 1.6rem; }
-.waiting__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0 0.6rem; }
+.waiting__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0 1.2rem; }
 .waiting__top .small { color: var(--ink); }
 .waiting__name { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
 .waiting .stamp { font-size: 1.9rem; }
 .waiting__proof { margin-top: 0.8rem; font-weight: 700; }
-.address { padding: 0.6rem 0; border-block: 1px solid rgb(43 33 24 / 0.25); font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+.address { margin-top: 0.9rem; padding: 0.6rem 0; border-block: 1px solid rgb(43 33 24 / 0.25); font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
 .clock { padding: 1.1rem 0 1.4rem; }
 .clock b { font-size: 2.2rem; line-height: 1; }
 .clock__line { height: 12px; margin-top: 0.7rem; border: 2px solid var(--before); border-radius: 2px; }
@@ -98,7 +98,24 @@
 .second__code svg { display: block; width: 100%; fill: var(--ink); animation: ink-in 300ms; }
 
 /* The guardian's other device */
-.page--watch .handset { position: static; display: block; width: 15rem; margin-bottom: 1.6rem; transform-origin: center; }
+.watch__phone { position: relative; width: 15rem; margin-bottom: 1.6rem; }
+.page--watch .handset { position: static; display: block; width: 100%; transform-origin: center; }
+.watch__left { font-weight: 700; }
+.watch__left .typed { font-size: 2.6em; line-height: 1; vertical-align: -0.08em; margin-right: 0.12em; }
+.watch__hush { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.6rem; }
+.watch__hush .button { flex: none; }
+.watch__hush p { margin: 0; font-size: 1.1rem; }
+/* Someone calls: the top of the page turns red, from edge to edge. */
+.is-ringing .page__head { position: relative; isolation: isolate; max-width: none; margin-top: -1.5rem; padding: 3.4rem 0 2.6rem; color: #fff6ea; clip-path: inset(0 -100vmax); }
+.is-ringing .page__head::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vmax; background: #7d150e; clip-path: inset(0); animation: alarm 900ms ease-in-out infinite; }
+.is-ringing .watch__phone { width: 19rem; margin: 0 auto 2.6rem 1.6rem; }
+.is-ringing .handset__body { fill: #f4ebdd; stroke: #3c0a06; }
+.is-ringing .handset__holes { fill: #7d150e; }
+.is-ringing .watch__phone::before, .is-ringing .watch__phone::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: 21rem; aspect-ratio: 1; margin: -10.5rem; border: 3px solid #ffd9b8; border-radius: 50%; opacity: 0; clip-path: inset(0 0 55% 0); animation: waves 900ms ease-out infinite; }
+.is-ringing .watch__phone::after { animation-delay: 220ms; }
+.is-ringing .page__head .button { color: var(--ink); background: #fff6ea; border-color: #fff6ea; box-shadow: 0 4px 0 #3c0a06; }
+@keyframes alarm { 0%, 55%, 100% { background: #7d150e; } 20% { background: #9c1f14; } }
+@keyframes waves { 0% { transform: scale(0.72); opacity: 0; } 25% { opacity: 0.8; } 100% { transform: scale(1.18); opacity: 0; } }
 .is-ringing .handset { animation: ringing 900ms linear infinite; }
 @keyframes ringing {
   0%, 50%, 100% { transform: none; }
@@ -106,7 +123,6 @@
   10%, 20%, 30%, 40% { transform: translateY(-12px) rotate(5deg); }
 }
 .pulse { display: inline-block; white-space: nowrap; animation: ink-in 500ms; }
-.bell__stop { margin: -0.8rem 0 2rem; }
 .bell { display: flex; gap: 1.4rem; padding: 1.6rem 1.8rem; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--paper-2); }
 .bell > .icon { width: 2.6rem; height: 2.6rem; }
 .bell h2 { margin-bottom: 0.5rem; }
@@ -168,7 +184,11 @@
   .holds { grid-template-columns: 1fr; }
   .second { grid-template-columns: 1fr; }
   .second__code { display: none; }
-  .page--watch .handset { width: 11rem; }
+  .watch__phone { width: 11rem; }
+  .is-ringing .watch__phone { width: 14rem; margin: 0 auto 2rem; }
+  .is-ringing .watch__phone::before, .is-ringing .watch__phone::after { width: 16rem; margin: -8rem; }
+  .watch__hush { flex-wrap: wrap; gap: 0.9rem; }
+  .watch__hush .button { width: 100%; }
   .bell { padding: 1.3rem 1.1rem; gap: 1rem; }
   .waiting .slip { padding: 1.5rem 1.2rem; }
   .feed li { grid-template-columns: 1fr auto; }

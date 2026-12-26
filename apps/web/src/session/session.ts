@@ -362,7 +362,7 @@ export class Session {
     const { record } = getState();
     if (!line || !record) return;
     const who = [...new Set([...Object.values(record.people), ...Object.keys(record.names)])];
-    const [ledger, pending, rules, balance, spent, thief, feed, ...states] = await Promise.all([
+    const [ledger, pending, rules, balance, spent, thief, { feed }, ...states] = await Promise.all([
       line.chain.ledger(),
       line.pending(),
       line.rules(),
@@ -370,7 +370,7 @@ export class Session {
       line.spent(),
       line.balanceOf(record.people.Thief),
       // The network forgets events after about a week. The page can do without them.
-      line.chain.announced([contracts.registry, contracts.token], sc.address(line.account), record.openedAt).catch(() => []),
+      line.announced(record.openedAt).catch(() => ({ feed: [] })),
       ...who.map((address) => line.status(address)),
     ]);
     if (this.line !== line) return;

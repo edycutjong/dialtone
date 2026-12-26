@@ -48,7 +48,7 @@ export function renderProof(proof: Proof, deployment: Deployment): string {
 
 Run on ${proof.ranAt.slice(0, 10)}. Written by \`pnpm prove\` from [the record](../evidence/testnet-proof.json) of that run.
 
-**The threat:** someone has stolen the key that a phone line pays with. They can sign anything it can sign.
+**The threat:** someone has stolen the key that the phone pays with. They can sign anything it can sign.
 
 **What the contracts promise:** that key cannot pay a new payee until the hold has passed. It cannot pay an address that
 was never listed, spend past the cap, or act as the guardian. If the guardian cancels a payee, the key cannot pay them or
@@ -133,7 +133,7 @@ Look for \`"error":{"contract":${duringHold.refusal?.code}}\`, which is \`${duri
   the guardian.
 - Cancelling is not forever. After the cooldown the key can ask for the same address again, and the guardian has to
   cancel it again.
-- Nothing here tells the guardian that a payee is waiting. The registry emits an event for it.
+- This run alerts nobody. The web app's watch page rings when a new payee starts to wait, but only while it is open.
 - The guardian on this page is a throwaway Ed25519 key, not a passkey.
 - Keys and accounts were made for this run, on one machine. Nobody outside the project took part.
 - The contracts have not been audited. Everything here is on testnet with test XLM.

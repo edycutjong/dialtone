@@ -1,5 +1,5 @@
 /** Follows one account from a device that has none of its keys. */
-import { type Announced, type Book, Chain, DevicePasskey, Line, type PayeeStatus, sc } from "@dialtone/core/chain";
+import { type Announced, type Book, Chain, DevicePasskey, Line, type PayeeStatus } from "@dialtone/core/chain";
 import { StrKey } from "@stellar/stellar-sdk";
 import { contracts } from "./contracts.ts";
 import type { Watched } from "./link.ts";
@@ -18,6 +18,8 @@ export interface Seen {
   waiting: Waiting[];
   /** Newest first. */
   feed: Announced[];
+  /** Nothing is missing from the feed. */
+  complete: boolean;
   /** The account belongs to a passkey, so whoever has that passkey can decide here. */
   passkey: boolean;
 }
@@ -35,14 +37,14 @@ export class Watch {
 
   async look(): Promise<Seen> {
     const { line } = this;
-    const [ledger, pending, rules, balance, keyData, feed] = await Promise.all([
+    const [ledger, pending, rules, balance, keyData, news] = await Promise.all([
       line.chain.ledger(),
       line.pending(),
       line.rules(),
       line.balanceOf(line.account),
       line.guardianPasskey(),
       // The network forgets events after about a week. The page can do without them.
-      line.chain.announced([contracts.registry, contracts.token], sc.address(line.account), this.from).catch(() => []),
+      line.announced(this.from).catch(() => ({ feed: [], complete: false })),
     ]);
     const states = await Promise.all(pending.map((address) => line.status(address)));
     const waiting = pending.flatMap((address, i): Waiting[] => {
@@ -53,7 +55,7 @@ export class Watch {
     this.line.owners = keyData ? [new DevicePasskey(keyData)] : [];
     // Ahead of the click: a phone lets a page ask for the passkey only right after one.
     if (keyData && waiting.length) void this.fund().catch(() => {});
-    return { ledger, at: Date.now(), rules, balance, waiting, feed: feed.reverse(), passkey: keyData !== undefined };
+    return { ledger, at: Date.now(), rules, balance, waiting, feed: news.feed.reverse(), complete: news.complete, passkey: keyData !== undefined };
   }
 
   /** Cancels a payee, or everybody who waits. This device's passkey has to sign it. */

@@ -42,7 +42,9 @@ async function device(name: string, settings: BrowserContextOptions) {
   await keys.send("WebAuthn.enable");
   const { authenticatorId } = await keys.send("WebAuthn.addVirtualAuthenticator", { options: VIRTUAL });
   const shoot = async (what: string) => {
-    if (options.shots) await page.screenshot({ path: `${options.shots}/${name}-${what}.png`, fullPage: true });
+    if (!options.shots) return;
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${options.shots}/${name}-${what}.png`, fullPage: true });
   };
   return { context, page, keys, authenticatorId, shoot, button: (label: string | RegExp) => page.getByRole("button", { name: label }) };
 }
@@ -93,7 +95,8 @@ try {
   const kevin = await lastSlip();
   await phone.page.getByText("Someone new is asking to be paid.").waitFor(SLOW);
   const seconds = Math.round((Date.now() - askedAt) / 100) / 10;
-  await phone.button("Stop ringing").waitFor();
+  await phone.button("Silence the bell").waitFor();
+  await phone.page.locator(".is-ringing", { hasText: "left to say no" }).waitFor();
   await phone.page.waitForTimeout(500);
   assert.deepEqual(await shown(), ["Someone new is asking to be paid"]);
   assert.ok((await overflow()) <= 0, "too wide");
@@ -101,7 +104,11 @@ try {
   await phone.page.getByText("this device can only look").waitFor();
   assert.equal(await phone.button(/Cancel/).count(), 0);
   await phone.shoot("ringing");
-  await phone.button("Stop ringing").click();
+  await phone.page.setViewportSize({ width: 1280, height: 800 });
+  assert.ok((await overflow()) <= 0, "too wide on a computer");
+  await phone.shoot("ringing-wide");
+  await phone.page.setViewportSize({ width: 390, height: 844 });
+  await phone.button("Silence the bell").click();
   done({ what: "without a passkey on the account it can only look" });
 
   await go("Guardian");
@@ -138,6 +145,8 @@ try {
 
   await phone.context.setOffline(true);
   await phone.page.getByText("this page cannot warn you").waitFor({ timeout: 60_000 });
+  await phone.page.getByText("It cannot ring right now").waitFor();
+  assert.equal(await phone.page.getByText("It will ring").count(), 0, "no promise that it cannot keep");
   await phone.shoot("blind");
   await phone.context.setOffline(false);
   await phone.page.getByText("this page cannot warn you").waitFor({ ...SLOW, state: "hidden" });

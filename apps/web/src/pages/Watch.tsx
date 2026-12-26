@@ -46,7 +46,7 @@ function Follow({ link }: { link: Watched | undefined }) {
   const [ringing, setRinging] = useState(false);
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
-  const [stopped, setStopped] = useState<{ hash: string; ledger: number }>();
+  const [stopped, setStopped] = useState<{ hash: string; ledger: number; all: boolean }>();
   const now = useNow();
 
   useEffect(() => (ringing ? startRinging() : undefined), [ringing]);
@@ -106,7 +106,7 @@ function Follow({ link }: { link: Watched | undefined }) {
     try {
       const receipt = await watching.cancel(address);
       await look(watching).catch(() => {});
-      setStopped(receipt);
+      setStopped({ ...receipt, all: !address });
     } catch (error) {
       console.warn(error);
       setProblem((error as Error).name === "NotAllowedError" ? "This device did not use the passkey. Nothing was changed. The passkey has to be on this device too." : explain(error));
@@ -119,22 +119,28 @@ function Follow({ link }: { link: Watched | undefined }) {
   const blind = seen !== undefined && now - seen.at > BLIND_MS;
 
   return (
-    <main className={`page page--guardian page--watch ${ringing ? "is-ringing" : ""}`}>
+    <main className={`page page--guardian page--watch ${ringing && !blind ? "is-ringing" : ""}`}>
       <header className="page__head">
-        <Handset up={ringing} />
+        <div className="watch__phone"><Handset up={ringing && !blind} /></div>
         <h1>{blind ? "The line is dead." : !seen ? "Asking the ledger…" : waiting.length > 1 ? `${waiting.length} new people are asking to be paid.` : waiting.length ? "Someone new is asking to be paid." : "All quiet."}</h1>
+        {seen && !blind && waiting.length > 0 && <Soonest seen={seen} />}
         {blind ? (
           <p className="problem" role="alert">Stellar testnet has not answered for {age} seconds. Until it does, this page cannot warn you.</p>
         ) : (
           <p role="status">
             {seen
-              ? <>Everyone the phone asks for has to wait, and shows up here. <span className="typed pulse" key={seen.at}>Ledger {seen.ledger.toLocaleString("en-US")}, {age ? `${age} s ago` : "just now"}</span></>
+              ? <>{waiting.length ? "" : "Everyone the phone asks for has to wait, and shows up here. "}<span className="typed pulse" key={seen.at}>Ledger {seen.ledger.toLocaleString("en-US")}, {age ? `${age} s ago` : "just now"}</span></>
               : "This page follows one account on Stellar testnet."}
           </p>
         )}
+        {ringing && (
+          <div className="watch__hush">
+            <button type="button" className="button" onClick={() => setRinging(false)}>Silence the bell</button>
+            <p>This stops the sound, not the payment. {seen?.passkey ? "To stop the payment, cancel it below." : "To stop the payment, cancel it on the guardian’s page."}</p>
+          </div>
+        )}
       </header>
 
-      {ringing && <button type="button" className="button button--main bell__stop" onClick={() => setRinging(false)}>Stop ringing</button>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <p className="busy" role="status">{busy && <span>{busy}</span>}</p>
 
@@ -149,23 +155,23 @@ function Follow({ link }: { link: Watched | undefined }) {
         <div className="slip-wrap waiting">
           <article className="slip">
             <header className="slip__head"><span>You said no, from this device</span></header>
-            <div className="waiting__top"><p>They cannot be paid now.</p><Stamp name="CANCELLED" land /></div>
+            <div className="waiting__top"><p>{stopped.all ? "Everyone who was still on hold is cancelled." : "They cannot be paid now."}</p><Stamp name="CANCELLED" land /></div>
             <footer className="slip__foot"><a className="hash" href={explorer.tx(stopped.hash)} target="_blank" rel="noreferrer"><span className="typed">…{stopped.hash.slice(-4)}</span> See it on the ledger, {stopped.ledger.toLocaleString("en-US")}</a></footer>
           </article>
         </div>
       )}
 
-      <section className={`bell ${bell === "off" ? "" : "bell--on"}`}>
+      <section className={`bell ${bell === "off" || blind ? "" : "bell--on"}`}>
         <BellIcon />
         <div>
-          <h2>{bell === "off" ? "Let this device ring" : "It will ring"}</h2>
-          <p>
+          <h2>{blind ? "It cannot ring right now" : bell === "off" ? "Let this device ring" : "It will ring"}</h2>
+          {blind ? <p>Nothing reaches this page until Stellar testnet answers. It keeps trying.</p> : <p>
             {bell === "off" && "Press once, and it rings when the phone asks for someone new. Your browser may ask whether it can show notifications."}
             {bell === "rings" && "When the phone asks for someone new, you hear it here. This browser shows no notifications."}
             {bell === "rings and notifies" && "When the phone asks for someone new, you hear it, and a notification shows up."}
-          </p>
+          </p>}
           <p className="small">Keep this page open. If you close it, or the device goes to sleep, nothing warns you.</p>
-          {bell === "off" && (
+          {bell === "off" && !blind && (
             <button type="button" className="button button--main" onClick={() => void hangBell().then(setBell, () => setBell("rings"))}>Let it ring</button>
           )}
         </div>
@@ -178,7 +184,7 @@ function Follow({ link }: { link: Watched | undefined }) {
             {(Number(seen.balance) / 1e7).toLocaleString("en-US")} XLM in it.{" "}
             {seen.rules.approvalMode ? "New payees wait for the guardian’s yes." : `New payees wait ${spellHold(seen.rules.holdLedgers)}.`}
           </p>
-          <Feed feed={seen.feed} nameOf={short} empty="Nothing in the last week." />
+          <Feed feed={seen.feed} nameOf={short} empty={seen.complete ? "Nothing in the last week." : "Reading the last week…"} />
         </section>
       )}
       {link && (
@@ -197,6 +203,14 @@ const spellHold = (ledgers: number) => {
   const seconds = ledgers * SECONDS_PER_LEDGER;
   return seconds >= 7_200 ? `about ${Math.round(seconds / 3_600)} hours` : `about ${Math.round(seconds / 60)} ${seconds < 90 ? "minute" : "minutes"}`;
 };
+
+/** How long is left to say no, for whoever is first. */
+function Soonest({ seen }: { seen: Seen }) {
+  const until = seen.waiting.reduce<number | undefined>((first, one) => (one.until && (!first || one.until < first) ? one.until : first), undefined);
+  const seconds = useCountdown(until, seen.ledger, seen.at);
+  if (!until) return <p className="watch__left">They wait for the guardian’s yes.</p>;
+  return <p className="watch__left"><b className="typed">{spellSeconds(seconds)}</b> left to say no</p>;
+}
 
 function Asked({ one: { address, until }, seen, busy, cancel }: { one: Waiting; seen: Seen; busy: boolean; cancel: (address: string) => Promise<void> }) {
   const seconds = useCountdown(until, seen.ledger, seen.at);
