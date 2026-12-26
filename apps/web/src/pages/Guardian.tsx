@@ -19,7 +19,7 @@ export function Guardian() {
   return (
     <main className="page page--guardian">
       <header className="page__head">
-        <h1>{waiting.length ? "Someone is waiting." : "You decide who gets paid."}</h1>
+        <h1>{waiting.length > 1 ? `${waiting.length} people are waiting.` : waiting.length ? "Someone is waiting." : "You decide who gets paid."}</h1>
         <p>You are the guardian. When the phone asks for a new name, it shows up here, and it cannot be paid yet.</p>
       </header>
       {!record && (
@@ -35,7 +35,7 @@ export function Guardian() {
           <section aria-label="Waiting for you">
             {waiting.length > 1 && (
               <div className="all">
-                <p><b>{waiting.length} are waiting.</b> One signature stops them all.</p>
+                <p><b>None of them can be paid yet.</b> One signature stops them all.</p>
                 <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cancelAll())}>Cancel all {waiting.length}</button>
               </div>
             )}

@@ -112,7 +112,8 @@ Look for `"error":{"contract":4150}`, which is `PayeeStillHolding`.
   the guardian.
 - Cancelling is not forever. After the cooldown the key can ask for the same address again, and the guardian has to
   cancel it again.
-- This run alerts nobody. The web app's watch page rings when a new payee starts to wait, but only while it is open.
+- This run alerts nobody. The web app's watch page can ring when a new payee starts to wait: after someone
+  presses “Let it ring” there, and only while the page stays open.
 - The guardian on this page is a throwaway Ed25519 key, not a passkey.
 - Keys and accounts were made for this run, on one machine. Nobody outside the project took part.
 - The contracts have not been audited. Everything here is on testnet with test XLM.

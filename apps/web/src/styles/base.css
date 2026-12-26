@@ -124,6 +124,7 @@ button:disabled { cursor: default; }
   font-size: 1rem;
   animation: land 260ms var(--settle);
 }
+.brand + .ticker { margin-left: auto; }
 .ticker { display: grid; justify-items: end; min-width: 10.5rem; font-size: 0.95rem; line-height: 1.25; color: var(--muted); }
 .ticker .typed { color: var(--ink); animation: ink-in 500ms; }
 @keyframes ink-in { from { opacity: 0.2; } }

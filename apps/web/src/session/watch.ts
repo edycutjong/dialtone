@@ -55,7 +55,7 @@ export class Watch {
     this.line.owners = keyData ? [new DevicePasskey(keyData)] : [];
     // Ahead of the click: a phone lets a page ask for the passkey only right after one.
     if (keyData && waiting.length) void this.fund().catch(() => {});
-    return { ledger, at: Date.now(), rules, balance, waiting, feed: news.feed.reverse(), complete: news.complete, passkey: keyData !== undefined };
+    return { ledger, at: Date.now(), rules, balance, waiting, feed: news.feed.toReversed(), complete: news.complete, passkey: keyData !== undefined };
   }
 
   /** Cancels a payee, or everybody who waits. This device's passkey has to sign it. */

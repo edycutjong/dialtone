@@ -383,7 +383,7 @@ export class Session {
     }
     const payees = Object.fromEntries(who.map((address, i) => [address, states[i]!]));
     const stolen = thief - STARTED_WITH;
-    setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.reverse(), payees });
+    setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.toReversed(), payees });
   }
 
   /** Follows the ledger, and notices when somebody starts to wait. */

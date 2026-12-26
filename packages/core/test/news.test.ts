@@ -59,7 +59,7 @@ test("without the network it keeps what it heard, but does not say that nothing 
   network.down = false;
   await news.read();
   network.down = true;
-  assert.deepEqual(await ledgers(news), [49_999]);
+  assert.deepEqual([await ledgers(news), news.caughtUp], [[49_999], false]);
 });
 
 test("a slow first reading keeps nobody waiting", async () => {

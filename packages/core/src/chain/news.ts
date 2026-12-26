@@ -51,6 +51,7 @@ export class News {
     this.reading ??= this.catchUp()
       .catch((error) => {
         if (!this.cursor) throw error;
+        this.caughtUp = false;
       })
       .then(() => [...this.heard])
       .finally(() => (this.reading = undefined));

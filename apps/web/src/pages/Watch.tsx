@@ -48,6 +48,7 @@ function Follow({ link }: { link: Watched | undefined }) {
   const [problem, setProblem] = useState("");
   const [stopped, setStopped] = useState<{ hash: string; ledger: number; all: boolean }>();
   const now = useNow();
+  const [opened] = useState(() => Date.now());
 
   useEffect(() => (ringing ? startRinging() : undefined), [ringing]);
   const look = useCallback(async (one: Watching) => {
@@ -115,13 +116,14 @@ function Follow({ link }: { link: Watched | undefined }) {
     }
   };
 
-  const age = seen && Math.max(0, Math.round((now - seen.at) / 1_000));
-  const blind = seen !== undefined && now - seen.at > BLIND_MS;
+  // Also when it never got a first answer.
+  const age = Math.max(0, Math.round((now - (seen?.at ?? opened)) / 1_000));
+  const blind = age * 1_000 > BLIND_MS;
 
   return (
     <main className={`page page--guardian page--watch ${ringing && !blind ? "is-ringing" : ""}`}>
       <header className="page__head">
-        <div className="watch__phone"><Handset up={ringing && !blind} /></div>
+        <div className="watch__phone">{ringing && !blind && <Waves />}<Handset up={ringing && !blind} /></div>
         <h1>{blind ? "The line is dead." : !seen ? "Asking the ledger…" : waiting.length > 1 ? `${waiting.length} new people are asking to be paid.` : waiting.length ? "Someone new is asking to be paid." : "All quiet."}</h1>
         {seen && !blind && waiting.length > 0 && <Soonest seen={seen} />}
         {blind ? (
@@ -144,13 +146,13 @@ function Follow({ link }: { link: Watched | undefined }) {
       {problem && <p className="problem" role="alert">{problem}</p>}
       <p className="busy" role="status">{busy && <span>{busy}</span>}</p>
 
-      {waiting.length > 1 && seen?.passkey && (
+      {waiting.length > 1 && seen?.passkey && !blind && (
         <div className="all">
-          <p><b>{waiting.length} are waiting.</b> One signature stops them all.</p>
+          <p><b>None of them can be paid yet.</b> One signature stops them all.</p>
           <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void cancel()}>Cancel all {waiting.length}</button>
         </div>
       )}
-      {seen && waiting.map((one) => <Asked key={one.address} one={one} seen={seen} busy={Boolean(busy)} cancel={cancel} />)}
+      {seen && waiting.map((one) => <Asked key={one.address} one={one} seen={seen} busy={Boolean(busy)} blind={blind} cancel={cancel} />)}
       {stopped && (
         <div className="slip-wrap waiting">
           <article className="slip">
@@ -164,7 +166,7 @@ function Follow({ link }: { link: Watched | undefined }) {
       <section className={`bell ${bell === "off" || blind ? "" : "bell--on"}`}>
         <BellIcon />
         <div>
-          <h2>{blind ? "It cannot ring right now" : bell === "off" ? "Let this device ring" : "It will ring"}</h2>
+          <h2>{blind ? "It cannot warn you right now" : bell === "off" ? "Let this device ring" : "It will ring"}</h2>
           {blind ? <p>Nothing reaches this page until Stellar testnet answers. It keeps trying.</p> : <p>
             {bell === "off" && "Press once, and it rings when the phone asks for someone new. Your browser may ask whether it can show notifications."}
             {bell === "rings" && "When the phone asks for someone new, you hear it here. This browser shows no notifications."}
@@ -190,7 +192,7 @@ function Follow({ link }: { link: Watched | undefined }) {
       {link && (
         <p className="small">
           The link to this page can only look. It holds the address of{" "}
-          <a href={explorer.contract(link.account)} target="_blank" rel="noreferrer" className="typed">{short(link.account)}</a>, and no key.
+          <a href={explorer.contract(link.account)} target="_blank" rel="noreferrer" className="typed">{short(link.account)}</a>, and no key.{seen?.passkey && " What cancels is your passkey, if this device has it."}
         </p>
       )}
     </main>
@@ -204,6 +206,15 @@ const spellHold = (ledgers: number) => {
   return seconds >= 7_200 ? `about ${Math.round(seconds / 3_600)} hours` : `about ${Math.round(seconds / 60)} ${seconds < 90 ? "minute" : "minutes"}`;
 };
 
+const Waves = () => (
+  <svg className="watch__waves" viewBox="0 0 924 200" aria-hidden="true">
+    {[90, 130, 170].map((r) => {
+      const [x, y] = [r * 0.848, r * 0.53];
+      return <path key={r} d={`M${200 - x} ${100 - y}A${r} ${r} 0 0 0 ${200 - x} ${100 + y}M${724 + x} ${100 - y}A${r} ${r} 0 0 1 ${724 + x} ${100 + y}`} />;
+    })}
+  </svg>
+);
+
 /** How long is left to say no, for whoever is first. */
 function Soonest({ seen }: { seen: Seen }) {
   const until = seen.waiting.reduce<number | undefined>((first, one) => (one.until && (!first || one.until < first) ? one.until : first), undefined);
@@ -212,7 +223,7 @@ function Soonest({ seen }: { seen: Seen }) {
   return <p className="watch__left"><b className="typed">{spellSeconds(seconds)}</b> left to say no</p>;
 }
 
-function Asked({ one: { address, until }, seen, busy, cancel }: { one: Waiting; seen: Seen; busy: boolean; cancel: (address: string) => Promise<void> }) {
+function Asked({ one: { address, until }, seen, busy, blind, cancel }: { one: Waiting; seen: Seen; busy: boolean; blind: boolean; cancel: (address: string) => Promise<void> }) {
   const seconds = useCountdown(until, seen.ledger, seen.at);
   const part = Math.min(1, seconds / (seen.rules.holdLedgers * SECONDS_PER_LEDGER));
   return (
@@ -225,7 +236,9 @@ function Asked({ one: { address, until }, seen, busy, cancel }: { one: Waiting; 
         </div>
         <p>The ledger keeps addresses, not names. Ring home, and ask who this is.</p>
         <p className="address typed">{address}</p>
-        {until ? (
+        {until && blind ? (
+          <p className="clock">When the line went dead, they had to wait until ledger {until.toLocaleString("en-US")}. This page cannot tell what happened since.</p>
+        ) : until ? (
           <div className="clock">
             <p><b className="typed">{spellSeconds(seconds)}</b> until they can be paid, at ledger {until.toLocaleString("en-US")}</p>
             <div className="clock__line"><i style={{ transform: `scaleX(${part})` }} /></div>

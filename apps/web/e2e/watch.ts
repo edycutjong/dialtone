@@ -145,12 +145,21 @@ try {
 
   await phone.context.setOffline(true);
   await phone.page.getByText("this page cannot warn you").waitFor({ timeout: 60_000 });
-  await phone.page.getByText("It cannot ring right now").waitFor();
+  await phone.page.getByText("It cannot warn you right now").waitFor();
   assert.equal(await phone.page.getByText("It will ring").count(), 0, "no promise that it cannot keep");
   await phone.shoot("blind");
   await phone.context.setOffline(false);
   await phone.page.getByText("this page cannot warn you").waitFor({ ...SLOW, state: "hidden" });
   done({ what: "without the network it says that it cannot warn, and recovers" });
+
+  const deaf = await phone.context.newPage();
+  await deaf.route(/stellar\.org/, (route) => route.abort());
+  await deaf.goto(link);
+  await deaf.getByText("It cannot warn you right now").waitFor({ timeout: 60_000 });
+  await deaf.getByText("this page cannot warn you").waitFor();
+  assert.equal(await deaf.getByText("It will ring").count(), 0);
+  await deaf.close();
+  done({ what: "if the network never answers, it says so too" });
 
   const unexpected = complaints.filter((text) => !/Could not read the ledger|ERR_INTERNET_DISCONNECTED|NotAllowedError/.test(text));
   assert.deepEqual(unexpected, [], "nothing else in the console");
