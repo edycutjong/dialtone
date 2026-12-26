@@ -38,7 +38,8 @@ export async function openSandbox(
   onStep: (what: string, receipt?: Receipt) => void = () => {},
 ): Promise<Sandbox> {
   const chain = await Chain.open();
-  void chain.addPayer();
+  // Four transactions can share one ledger while the account is opened.
+  for (let more = 0; more < 3; more++) void chain.addPayer();
   onStep("fund a fee payer");
   const createPeople = async () => {
     const exist = await Promise.all(people.map((who) => chain.exists(who)));

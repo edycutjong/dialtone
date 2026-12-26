@@ -1,8 +1,18 @@
 import assert from "node:assert/strict";
 import { createSign, generateKeyPairSync, verify } from "node:crypto";
 import { test } from "node:test";
-import { scValToNative, xdr } from "@stellar/stellar-sdk";
-import { compactSignature, encodeAssertion, nameOfKey, OPENZEPPELIN, signerOf } from "../src/chain/index.ts";
+import { Keypair, scValToNative, xdr } from "@stellar/stellar-sdk";
+import {
+  type AccountKey,
+  type Chain,
+  compactSignature,
+  encodeAssertion,
+  Line,
+  nameOfKey,
+  OPENZEPPELIN,
+  sc,
+  signerOf,
+} from "../src/chain/index.ts";
 
 const ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
@@ -46,4 +56,23 @@ test("the account knows a passkey by its public key and credential, under the We
   assert.deepEqual([kind, verifier], ["External", OPENZEPPELIN.webauthnVerifier]);
   assert.deepEqual([...stored], [...keyData]);
   assert.equal(nameOfKey(keyData), `04${"07".repeat(64)}`, "the credential id is not part of the name");
+});
+
+test("a device that only has the address learns from the account which passkey to ask for", async () => {
+  const passkey = { keyData: Uint8Array.from([4, ...new Uint8Array(64).fill(7), 9, 9]), sign: async () => new Uint8Array() };
+  const { ed25519Verifier: any } = OPENZEPPELIN;
+  const askedOf = (...owners: AccountKey[]) => {
+    const chain = { read: async () => sc.struct({ signers: sc.vec(...owners.map(signerOf)) }) } as unknown as Chain;
+    return new Line(chain, { registry: any, cooloff: any, token: any }, any).guardianPasskey();
+  };
+  assert.deepEqual([...(await askedOf(passkey))!], [...passkey.keyData]);
+  assert.equal(await askedOf(Keypair.random()), undefined, "a key in a browser is not a passkey");
+  assert.equal(await askedOf(Keypair.random(), passkey), undefined, "half way through the switch, both have to sign");
+});
+
+test("a line without keys can look, and cannot sign for the phone", () => {
+  const { ed25519Verifier: any } = OPENZEPPELIN;
+  const line = new Line({} as Chain, { registry: any, cooloff: any, token: any }, any);
+  assert.throws(() => line.asPhone("pay"), /not here/);
+  assert.deepEqual(line.asOwner.keys, []);
 });

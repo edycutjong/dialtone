@@ -90,10 +90,15 @@ export class Chain {
     return chain;
   }
 
+  /** Looks, and never sends: its fee payer has no money. */
+  static readOnly(network = server()): Chain {
+    return new Chain(Keypair.random(), network);
+  }
+
   /**
-   * An account's transactions land one after another, so a second fee payer
-   * lets two land in one ledger. It only saves time: if the faucet is busy, one
-   * will do.
+   * An account's transactions land one after another, so another fee payer lets
+   * one more land in the same ledger. It only saves time: if the faucet is busy,
+   * one will do.
    */
   async addPayer(): Promise<void> {
     const payer = Keypair.random();

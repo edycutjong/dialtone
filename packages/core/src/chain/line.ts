@@ -57,9 +57,10 @@ export class Line {
   readonly account: string;
   /** All of them have to sign. More than one only during {@link handOver}. */
   owners: readonly AccountKey[];
-  private readonly phone: AccountKey;
+  private readonly phone: AccountKey | undefined;
 
-  constructor(chain: Chain, contracts: Contracts, account: string, owners: readonly AccountKey[], phone: AccountKey) {
+  /** Without keys it can only look. */
+  constructor(chain: Chain, contracts: Contracts, account: string, owners: readonly AccountKey[] = [], phone?: AccountKey) {
     this.chain = chain;
     this.contracts = contracts;
     this.account = account;
@@ -73,6 +74,7 @@ export class Line {
   }
   /** The phone key's signature, under the rule that covers what it wants to do. */
   asPhone(rule: "pay" | "propose" | "owner"): SignAs {
+    if (!this.phone) throw new Error("The phone key is not here");
     return { account: this.account, ruleId: RULE[rule], keys: [this.phone] };
   }
 
@@ -101,6 +103,10 @@ export class Line {
   }
   cancel(payee: string): Promise<Receipt> {
     return this.chain.call(this.book("cancel_payee", sc.address(payee)), this.asOwner);
+  }
+  /** Cancels every payee whose hold has not ended. */
+  cancelAll(): Promise<Receipt> {
+    return this.chain.call(this.book("clear_pending"), this.asOwner);
   }
   setApprovalMode(on: boolean): Promise<Receipt> {
     return this.chain.call(this.book("set_veto", sc.bool(on)), this.asOwner);
@@ -136,6 +142,18 @@ export class Line {
   async rules(): Promise<Book> {
     const { delay_ledgers, veto_since } = scValToNative(await this.chain.read(this.book("get_book")));
     return { holdLedgers: delay_ledgers, approvalMode: veto_since !== undefined && veto_since !== null };
+  }
+
+  /**
+   * The passkey that owns the account, read from the account itself. So a
+   * device that only knows the address can ask for it. Undefined while another
+   * key has a say too.
+   */
+  async guardianPasskey(): Promise<Uint8Array | undefined> {
+    const rule = await this.chain.read(this.self("get_context_rule", sc.u32(RULE.owner)));
+    const { signers } = scValToNative(rule) as { signers: [kind: string, verifier: string, key?: Uint8Array][] };
+    const [only, another] = signers;
+    return !another && only?.[1] === OPENZEPPELIN.webauthnVerifier ? only[2] : undefined;
   }
 
   /** What the phone key has spent in the current window, in stroops. */
@@ -185,26 +203,6 @@ export async function openLine(
   const line = new Line(chain, contracts, deployed.contract, [owner], phone);
   const step = async (name: string, call: Call) => onStep(name, await chain.call(call, line.asOwner));
 
-  // The book comes first: until the phone rules exist, only the guardian can
-  // do anything with this account.
-  const { deposit } = settings;
-  await Promise.all([
-    step(
-      "create the payee book",
-      line.book(
-        "init_book",
-        sc.u32(settings.holdLedgers),
-        sc.u32(settings.maxPending),
-        sc.u32(settings.cooldownLedgers),
-        sc.bool(settings.approvalMode),
-      ),
-    ),
-    deposit && chain.submit("transfer", (payer) => {
-      const args = [sc.address(payer), sc.address(line.account), sc.i128(deposit)];
-      return Operation.invokeContractFunction({ contract: contracts.token, function: "transfer", args });
-    }).then((put) => onStep(`put ${deposit / STROOPS_PER_XLM} test XLM in`, put)),
-  ]);
-
   const cooloff = (mode: "Pay" | "Propose"): [xdr.ScVal, xdr.ScVal] => [
     sc.address(contracts.cooloff),
     sc.struct({ mode: sc.variant(mode), registry: sc.address(contracts.registry) }),
@@ -225,12 +223,28 @@ export async function openLine(
       sc.vec(signerOf(phone)),
       sc.map(policies),
     );
-  await Promise.all([
-    step("let the phone key pay", addRule("pay", contracts.token, [cooloff("Pay"), cap])),
-    ...settings.payees.map((payee) => step("add a known payee", line.book("add_payee", sc.address(payee)))),
-  ]);
-  // After the other rule, so that it gets the number in RULE.
-  await step("let the phone key propose", addRule("propose", contracts.registry, [cooloff("Propose")]));
+  const { deposit } = settings;
+  const putMoneyIn = async () => {
+    if (!deposit) return;
+    const put = await chain.submit("transfer", (payer) => {
+      const args = [sc.address(payer), sc.address(line.account), sc.i128(deposit)];
+      return Operation.invokeContractFunction({ contract: contracts.token, function: "transfer", args });
+    });
+    onStep(`put ${deposit / STROOPS_PER_XLM} test XLM in`, put);
+  };
+  const startBook = async () => {
+    const { holdLedgers, maxPending, cooldownLedgers, approvalMode } = settings;
+    const args = [sc.u32(holdLedgers), sc.u32(maxPending), sc.u32(cooldownLedgers), sc.bool(approvalMode)];
+    await step("create the payee book", line.book("init_book", ...args));
+    await Promise.all(settings.payees.map((payee) => step("add a known payee", line.book("add_payee", sc.address(payee)))));
+  };
+  const letPhoneIn = async () => {
+    await step("let the phone key pay", addRule("pay", contracts.token, [cooloff("Pay"), cap]));
+    // One after the other, so that they get the numbers in RULE.
+    await step("let the phone key propose", addRule("propose", contracts.registry, [cooloff("Propose")]));
+  };
+  // Side by side: a payment that arrives before the book is refused, like any other.
+  await Promise.all([putMoneyIn(), startBook(), letPhoneIn()]);
   return line;
 }
 
