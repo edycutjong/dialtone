@@ -35,7 +35,7 @@ export interface Sandbox {
 export async function openSandbox(
   contracts: Contracts,
   { approvalMode, holdLedgers = SANDBOX.holdLedgers, people, known }: SandboxSettings,
-  onStep: (what: string) => void = () => {},
+  onStep: (what: string, receipt?: Receipt) => void = () => {},
 ): Promise<Sandbox> {
   const chain = await Chain.open();
   void chain.addPayer();
@@ -63,7 +63,7 @@ export async function openSandbox(
   };
   const opening = openLine(chain, contracts, settings, (what, receipt) => {
     setup.push({ what, receipt });
-    onStep(what);
+    onStep(what, receipt);
   });
   const [line] = await Promise.all([opening, createPeople()]);
   return { line, phone, guardian, setup };

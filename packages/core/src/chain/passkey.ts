@@ -6,6 +6,7 @@ const TIMEOUT_MS = 60_000;
 /** What comes before the point in a P-256 public key as the browser gives it. */
 const SPKI_PREFIX_LENGTH = 26;
 const ES256 = -7;
+const RS256 = -257;
 
 /** A passkey the guardian made before. Only the public half is known here. */
 export class DevicePasskey implements Passkey {
@@ -40,7 +41,8 @@ export async function createPasskey(name: string): Promise<DevicePasskey> {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
       rp: { name: "Dialtone" },
       user: { id: crypto.getRandomValues(new Uint8Array(16)), name, displayName: name },
-      pubKeyCredParams: [{ type: "public-key", alg: ES256 }],
+      // Stellar checks P-256. The second is what Windows Hello may insist on, and is turned down below.
+      pubKeyCredParams: [ES256, RS256].map((alg) => ({ type: "public-key", alg })),
       authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
       timeout: TIMEOUT_MS,
     },

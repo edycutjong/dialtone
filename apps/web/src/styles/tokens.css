@@ -1,0 +1,24 @@
+/* A telephone message pad on a kitchen table, in daylight. */
+:root {
+  --bg: #f4ebdd;
+  --paper-2: #eaddc6;
+  --ink: #2b2118;
+  --muted: #5e4f40;
+  /* The three inks of the stamps. Each always comes with its word. */
+  --before: #7e4305;
+  --after: #235a31;
+  --refused: #962218;
+  --rule: #d8c9b0;
+  --face: #faf5ee;
+  --carbon: #e3ccb7;
+
+  --display: "Young Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --body: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  /* Only for what a typewriter would fill in: names, amounts, hashes, errors. */
+  --typed: "Courier Prime", "Courier New", monospace;
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  --dry-ink: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -10 0 0 0 7.1'/></filter><rect width='400' height='400' filter='url(%23g)'/></svg>");
+  --settle: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

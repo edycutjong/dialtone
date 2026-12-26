@@ -20,6 +20,11 @@ export class PhoneTeller implements Teller {
     this.allowed = { ...allowed };
   }
 
+  /** Remembers an allowed call that somebody else signed. */
+  learn(rule: Rule, template: Template): void {
+    this.allowed[rule] = template;
+  }
+
   balance(): Promise<bigint> {
     return this.line.balanceOf(this.line.account);
   }

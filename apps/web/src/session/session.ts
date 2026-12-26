@@ -1,0 +1,378 @@
+/** Everything the web page does on Stellar. The same code runs `pnpm demo`. */
+import { Keypair, xdr } from "@stellar/stellar-sdk";
+import {
+  type AccountKey,
+  type Attack,
+  type AttackId,
+  attacksOn,
+  Chain,
+  type Contracts,
+  createPasskey,
+  DevicePasskey,
+  Line,
+  openSandbox,
+  PhoneTeller,
+  type Receipt,
+  SANDBOX,
+  sc,
+  STROOPS_PER_XLM,
+} from "@dialtone/core/chain";
+import { Directory, Labels, type Outcome, PhoneCall, type Reply, say, Unconfirmed } from "@dialtone/core/voice";
+import deployment from "../../../../deployments/testnet.json";
+import { type AccountRecord, onOtherWindow, PEOPLE, type Person, readRecord, type Slip, writeRecord } from "./record.ts";
+import { getState, setState } from "./store.ts";
+
+export const contracts: Contracts = {
+  registry: deployment.contracts.payeeRegistry.id,
+  cooloff: deployment.contracts.payeeCooloff.id,
+  token: deployment.token.id,
+};
+
+export const PIN = "2468";
+/** About two minutes: long enough to be refused, and short enough to wait for. */
+export const HOLD_LEDGERS = 24;
+const TICK_MS = 4_000;
+const STARTED_WITH = 2n * STROOPS_PER_XLM;
+const PAYER = "dialtone.payer";
+
+const xlm = (amount: number) => BigInt(amount) * STROOPS_PER_XLM;
+const inXlm = (stroops: bigint) => String(Number(stroops) / Number(STROOPS_PER_XLM));
+
+export class Session {
+  private line: Line | undefined;
+  private teller: PhoneTeller | undefined;
+  private call: PhoneCall | undefined;
+  private labels = new Labels();
+  private ticking = false;
+  /** Codes live in the record, so that another window knows them too. */
+  private readonly directory = new Directory({
+    get: (code) => readRecord()?.codes[code],
+    set: (code, listing) => this.change((record) => void (record.codes[code] = listing)),
+  });
+
+  constructor() {
+    onOtherWindow(() => void this.follow());
+  }
+
+  /** Opens an account for this visitor. Takes about half a minute. */
+  async open(): Promise<void> {
+    if (getState().opening || getState().record) return;
+    const steps: AccountRecord["steps"] = [];
+    const show = () => setState({ opening: [...steps] });
+    show();
+    try {
+      const people = Object.fromEntries(PEOPLE.map((name) => [name, Keypair.random().publicKey()])) as Record<Person, string>;
+      const settings = {
+        approvalMode: false,
+        holdLedgers: HOLD_LEDGERS,
+        people: Object.values(people),
+        known: [people.Mama],
+      };
+      const box = await openSandbox(contracts, settings, (what, receipt) => {
+        steps.push({ what, ...(receipt && { hash: receipt.hash, ledger: receipt.ledger }) });
+        show();
+      });
+      const template = box.setup.find(({ what }) => what === "let the phone key propose")!.receipt;
+      sessionStorage.setItem(PAYER, box.line.chain.payer.secret());
+      const record: AccountRecord = {
+        version: 1,
+        registry: contracts.registry,
+        account: box.line.account,
+        openedAt: box.setup[0]!.receipt.ledger,
+        phoneSecret: box.phone.secret(),
+        guardian: { secret: box.guardian.secret() },
+        people,
+        names: { [people.Mama]: "Mama" },
+        labels: [{ name: "Mama", address: people.Mama, unproven: false }],
+        codes: {},
+        slips: [],
+        steps,
+        ownerTemplate: template.resources.toXdr("base64"),
+      };
+      writeRecord(record);
+      setState({ record });
+      this.use(record, box.line);
+      await this.look();
+    } finally {
+      setState({ opening: undefined });
+    }
+  }
+
+  /** Picks up the account in the browser's storage. */
+  async resume(): Promise<void> {
+    const record = readRecord();
+    if (!record || this.line) return;
+    if (record.registry !== contracts.registry) return this.forget();
+    const secret = sessionStorage.getItem(PAYER);
+    const chain = await Chain.open(secret ? Keypair.fromSecret(secret) : undefined);
+    sessionStorage.setItem(PAYER, chain.payer.secret());
+    const phone = Keypair.fromSecret(record.phoneSecret);
+    this.use(record, new Line(chain, contracts, record.account, guardianKeys(record), phone));
+    await this.look();
+  }
+
+  /** Leaves the account behind. It stays on testnet, but nobody has its keys. */
+  forget(): void {
+    writeRecord(undefined);
+    this.line = this.teller = this.call = undefined;
+    setState({
+      record: undefined, call: undefined, payees: {}, rules: undefined, feed: [],
+      balance: undefined, spent: undefined, stolen: undefined, problem: undefined, busy: undefined,
+    });
+  }
+
+  private use(record: AccountRecord, line: Line): void {
+    this.line = line;
+    const owner = { resources: xdr.SorobanTransactionData.fromXdr(record.ownerTemplate, "base64") };
+    this.teller = new PhoneTeller(line, { known: record.people.Mama, allowed: { owner } });
+    if (!this.ticking) void this.tick();
+  }
+
+  /** Another window changed the account. */
+  private async follow(): Promise<void> {
+    const record = readRecord();
+    if (!record) return this.forget();
+    if (record.account !== getState().record?.account) {
+      this.forget();
+      writeRecord(record);
+    }
+    setState({ record });
+    if (!this.line) return this.resume();
+    this.line.owners = guardianKeys(record);
+    this.teller?.learn("owner", { resources: xdr.SorobanTransactionData.fromXdr(record.ownerTemplate, "base64") });
+    await this.look();
+  }
+
+  // The phone
+
+  /** Opens an account first, if this browser has none. */
+  async pickUp(): Promise<void> {
+    if (!getState().record) await this.open();
+    await this.resume();
+    this.labels = new Labels();
+    for (const label of this.record.labels) this.labels.add(label);
+    this.call = new PhoneCall({ teller: this.the.teller, labels: this.labels, directory: this.directory, pin: PIN });
+    setState({ call: { line: say.greeting, next: "speech", turn: 1 } });
+  }
+  hangUp(): void {
+    this.call = undefined;
+    setState({ call: undefined });
+  }
+
+  say(sentence: string): Promise<void> {
+    return this.turn(`“${sentence}”`, (call) => call.say(sentence));
+  }
+  press(keys: string): Promise<void> {
+    const secret = getState().call?.next === "pin";
+    return this.turn(secret ? "pressed the PIN" : `pressed ${keys}`, (call) => call.press(keys), secret);
+  }
+
+  private async turn(said: string, take: (call: PhoneCall) => Promise<Reply>, signs = false): Promise<void> {
+    const { call } = this;
+    const before = getState().call;
+    if (!call || !before || getState().busy) return;
+    const busy = signs ? "Your account is deciding. That takes one ledger, about five seconds." : "One moment.";
+    setState({ busy, call: { ...before, said } });
+    const reply = await take(call);
+    const understood = reply.heard && "do" in reply.heard ? reply.heard : undefined;
+    const heard = understood ?? (reply.next === "pin" || reply.next === "code" ? before.heard : undefined);
+    this.change((record) => {
+      record.labels = this.labels.all();
+      if (reply.done) this.keep(record, slipFor(reply.done));
+      else if (reply.failure) this.keep(record, { by: "phone", did: "pay", title: said, stamp: "NOT SENT", note: noteFor(reply.failure) });
+      if (reply.done?.did === "add") record.names[reply.done.payee.address] = reply.done.payee.name;
+    });
+    const answer = { said, line: reply.line, next: reply.next, turn: before.turn + 1, ...(heard && { heard }) };
+    setState({ busy: undefined, call: this.call === call ? answer : undefined });
+    if (reply.done) await this.look();
+  }
+
+  /** The six digits this person would read out to the caller. */
+  codeFor(person: Person): string {
+    const { codes, people } = this.record;
+    const known = Object.keys(codes).find((code) => codes[code]!.address === people[person] && this.directory.find(code));
+    return known ?? this.directory.issue(people[person], person);
+  }
+
+  // The guardian
+
+  cancel(address: string): Promise<void> {
+    return this.decide(`Cancel ${this.nameOf(address)}`, "CANCELLED", () => this.the.line.cancel(address));
+  }
+  approve(address: string): Promise<void> {
+    return this.decide(`Let ${this.nameOf(address)} in now`, "APPROVED", () => this.the.line.approve(address));
+  }
+  setApprovalMode(on: boolean): Promise<void> {
+    const title = on ? "New payees wait for my OK" : "New payees clear after the hold";
+    return this.decide(title, "APPROVED", () => this.the.line.setApprovalMode(on));
+  }
+  setHold(ledgers: number): Promise<void> {
+    return this.decide(`Hold new payees for ${ledgers} ledgers`, "APPROVED", () => this.the.line.setHold(ledgers));
+  }
+
+  /** Moves the account to a passkey, and forgets the guardian key in this browser. */
+  async takePasskey(): Promise<void> {
+    const { line, teller } = this.the;
+    const { guardian } = this.record;
+    setState({ busy: "Your device will ask twice: once to make the passkey, and once to use it." });
+    const passkey = guardian.passkey ? fromBase64(guardian.passkey) : await createPasskey("Dialtone guardian");
+    const keyData = btoa(String.fromCharCode(...passkey.keyData));
+    await line.handOver(passkey, (what, { hash, ledger, resources }) => {
+      const last = what === "remove the old key";
+      // The account now looks up another key, so the old template misses it.
+      teller.learn("owner", { resources });
+      this.change((record) => {
+        record.ownerTemplate = resources.toXdr("base64");
+        record.guardian = last ? { passkey: keyData } : { ...record.guardian, passkey: keyData };
+        const title = last ? "Remove the key in this browser" : "Add the guardian's passkey";
+        this.keep(record, { by: "guardian", did: "decide", title, stamp: "APPROVED", hash, ledger });
+      });
+      if (!last) setState({ busy: "Now use the passkey, to sign the old key away." });
+    });
+    setState({ busy: undefined });
+  }
+
+  private async decide(title: string, stamp: Slip["stamp"], work: () => Promise<Receipt>): Promise<void> {
+    const passkey = this.record.guardian.passkey !== undefined;
+    setState({ busy: passkey ? "Waiting for your passkey, then for the ledger." : "Waiting for the ledger." });
+    try {
+      const { hash, ledger } = await work();
+      this.change((record) => this.keep(record, { by: "guardian", did: "decide", title, stamp, hash, ledger }));
+    } finally {
+      setState({ busy: undefined });
+      await this.look();
+    }
+  }
+
+  // The thief
+
+  async attack(id: AttackId): Promise<void> {
+    const { line, teller } = this.the;
+    const { people } = this.record;
+    const stranger = Keypair.random().publicKey();
+    setState({ busy: "Signed with the stolen key. The account is deciding." });
+    try {
+      if (id === "pay held" && getState().payees[people.Thief]?.state === "Absent") {
+        const asked = await teller.propose(people.Thief);
+        this.change((record) => {
+          record.names[people.Thief] = "the thief";
+          this.keep(record, { by: "thief", did: "add", title: "Ask for a new payee: the thief", address: people.Thief, ...result(asked, "HOLDING") });
+        });
+      }
+      const later = getState().ledger + 1_000;
+      const phone = Keypair.fromSecret(this.record.phoneSecret);
+      const all = attacksOn(line, { phone, known: people.Mama, thief: people.Thief, stranger, later });
+      const attack = all.find((one) => one.id === id) as Attack;
+      const outcome = await teller.send(attack.rule, attack.call, [people.Mama, people.Thief, stranger]);
+      const did = attack.call.fn === "transfer" ? "pay" : "tamper";
+      this.change((record) => this.keep(record, { by: "thief", did, title: attack.what, ...result(outcome, "CLEARED") }));
+    } finally {
+      setState({ busy: undefined });
+      await this.look();
+    }
+  }
+
+  /** What is left of the daily limit, to the thief. Works once the hold has ended. */
+  async cashOut(): Promise<void> {
+    const left = xlm(SANDBOX.capXlm) - (await this.the.line.spent());
+    const amount = left > 0n ? left : STROOPS_PER_XLM;
+    setState({ busy: "Signed with the stolen key. The account is deciding." });
+    try {
+      const outcome = await this.the.teller.pay(this.record.people.Thief, amount);
+      const title = `Pay the thief ${inXlm(amount)} XLM`;
+      this.change((record) => this.keep(record, { by: "thief", did: "pay", title, ...result(outcome, "CLEARED") }));
+    } finally {
+      setState({ busy: undefined });
+      await this.look();
+    }
+  }
+
+  // The ledger
+
+  /** Reads everything the pages show. */
+  async look(): Promise<void> {
+    const { line } = this;
+    const { record } = getState();
+    if (!line || !record) return;
+    const who = [...new Set([...Object.values(record.people), ...Object.keys(record.names)])];
+    const [ledger, rules, balance, spent, thief, feed, ...states] = await Promise.all([
+      line.chain.ledger(),
+      line.rules(),
+      line.balanceOf(line.account),
+      line.spent(),
+      line.balanceOf(record.people.Thief),
+      // The network forgets events after about a week. The page can do without them.
+      line.chain.announced([contracts.registry, contracts.token], sc.address(line.account), record.openedAt).catch(() => []),
+      ...who.map((address) => line.status(address)),
+    ]);
+    if (this.line !== line) return;
+    const payees = Object.fromEntries(who.map((address, i) => [address, states[i]!]));
+    const stolen = thief - STARTED_WITH;
+    setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.reverse(), payees });
+  }
+
+  /** Follows the ledger while somebody waits for it. */
+  private async tick(): Promise<void> {
+    this.ticking = true;
+    while (this.line) {
+      await new Promise((resolve) => setTimeout(resolve, TICK_MS));
+      if (document.hidden || getState().busy) continue;
+      const waiting = Object.values(getState().payees).some(({ state }) => state === "Holding");
+      try {
+        if (waiting) await this.look();
+        else if (this.line) setState({ ledger: await this.line.chain.ledger(), ledgerSeenAt: Date.now() });
+      } catch (error) {
+        console.warn("Could not read the ledger", error);
+      }
+    }
+    this.ticking = false;
+  }
+
+  private get the(): { line: Line; teller: PhoneTeller } {
+    if (!this.line || !this.teller) throw new Error("There is no open account");
+    return { line: this.line, teller: this.teller };
+  }
+  private get record(): AccountRecord {
+    const record = readRecord();
+    if (!record) throw new Error("There is no open account");
+    return record;
+  }
+  /** Changes the stored record. It is read first, since another window may have changed it. */
+  private change(edit: (record: AccountRecord) => void): void {
+    const { record } = this;
+    edit(record);
+    writeRecord(record);
+    setState({ record });
+  }
+  private keep(record: AccountRecord, slip: Omit<Slip, "id">): void {
+    record.slips = [{ id: crypto.randomUUID(), ...slip }, ...record.slips].slice(0, 60);
+  }
+  private nameOf(address: string): string {
+    return this.record.names[address] ?? "this payee";
+  }
+}
+
+function guardianKeys({ guardian }: AccountRecord): AccountKey[] {
+  const keys: AccountKey[] = [];
+  if (guardian.secret) keys.push(Keypair.fromSecret(guardian.secret));
+  if (guardian.passkey) keys.push(fromBase64(guardian.passkey));
+  return keys;
+}
+const fromBase64 = (keyData: string) => new DevicePasskey(Uint8Array.from(atob(keyData), (char) => char.charCodeAt(0)));
+
+/** The part of a slip the account decides. */
+function result(outcome: Outcome, accepted: Slip["stamp"]) {
+  const { hash, ledger } = outcome;
+  const landed = hash && ledger ? { hash, ledger } : {};
+  if (!outcome.accepted) return { ...landed, stamp: "REFUSED" as const, error: outcome.error, code: outcome.code };
+  return { ...landed, stamp: accepted, ...(outcome.until && { until: outcome.until }) };
+}
+
+function slipFor({ did, payee, amount, outcome }: NonNullable<Reply["done"]>): Omit<Slip, "id"> {
+  return did === "add"
+    ? { by: "phone", did, title: `New payee: ${payee.name}`, address: payee.address, ...result(outcome, "HOLDING") }
+    : { by: "phone", did, title: `Pay ${payee.name} ${inXlm(amount!)} XLM`, ...result(outcome, "CLEARED") };
+}
+
+const noteFor = (failure: Error) =>
+  failure instanceof Unconfirmed ? `Sent, but not confirmed: ${failure.hash}` : "The network could not be reached.";

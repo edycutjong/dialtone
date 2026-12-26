@@ -12,8 +12,11 @@
     "prove": "node scripts/prove.ts",
     "measure:hold": "node scripts/measure-hold.ts",
     "verify": "node scripts/verify.ts",
+    "web": "pnpm --filter @dialtone/web dev",
+    "web:build": "pnpm --filter @dialtone/web build",
+    "test:web": "node apps/web/e2e/story.ts",
     "test": "node --test 'packages/*/test/*.test.ts'",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && pnpm --filter @dialtone/web typecheck"
   },
   "dependencies": {
     "@dialtone/core": "workspace:*",

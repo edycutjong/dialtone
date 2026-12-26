@@ -1,0 +1,29 @@
+{
+  "name": "@dialtone/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-server && node prerender.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dialtone/core": "workspace:*",
+    "@fontsource/atkinson-hyperlegible": "6.0.0",
+    "@fontsource/courier-prime": "6.0.0",
+    "@fontsource/young-serif": "6.0.0",
+    "@stellar/stellar-sdk": "17.4.0",
+    "buffer": "6.0.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
+  }
+}
