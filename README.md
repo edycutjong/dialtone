@@ -126,7 +126,7 @@ pnpm i && pnpm verify
 
 | | |
 | --- | --- |
-| **Real** | The contracts, the accounts, every payment and every refusal on Stellar testnet. The signatures, the cap, the hold |
+| **Real** | The contracts, the accounts, every payment on Stellar testnet and the refusals shown as failed transactions. The signatures, the cap, the hold |
 | **No phone line** | The web page is the phone. The command line types the caller's words |
 | **Speech** | Typed by default. The microphone button uses your browser's own speech recognition, which may send audio to the browser's maker. We never tested it with a real microphone |
 | **Understanding** | A fixed English grammar, not a language model |
@@ -142,7 +142,7 @@ pnpm i && pnpm verify
 
 | Measure | Result | How to check |
 | --- | --- | --- |
-| Contract tests | 52 passed, 26 December 2026 (UTC); format check and Clippy clean, warnings denied | [`evidence/cargo-test.txt`](evidence/cargo-test.txt) (the tests), `cargo test`, `cargo clippy` |
+| Contract tests | 52 passed, 26 December 2026 (UTC); format check and Clippy clean, warnings denied | [`evidence/cargo-test.txt`](evidence/cargo-test.txt) (the tests), `cargo test`, `cargo clippy --all-targets -- -D warnings` |
 | TypeScript tests | 105 passed, 0 failed | `pnpm test` |
 | Recorded proof | 24 of 24 transactions match the record | `pnpm verify` |
 | Attack run | 9 refusals as failed transactions; 31 calls simulated with the phone key, 29 refused | `pnpm attack` |
@@ -191,7 +191,7 @@ Node 22.18 or later and pnpm 10. No keys, no wallet, no `.env`. Rust is only nee
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/edycutjong/dialtone?quickstart=1)
 
-A codespace with Node 22 and Rust, packages installed. Run `pnpm demo` in its terminal. The button works once the repository is public, and it has not been tried yet.
+It is set up to open a codespace with Node 22 and Rust and install the packages; then run `pnpm demo` in its terminal. It needs the repository to be public and has not been tried yet.
 
 ### Installation
 
