@@ -78,7 +78,7 @@ function Follow({ link }: { link: Watched | undefined }) {
       }
     })();
     return () => void (over = true);
-  }, [link]);
+  }, [link, look]);
 
   // Somebody who was not there at the last look: that is what the bell is for.
   const known = useRef<string[]>([]);
@@ -92,7 +92,7 @@ function Follow({ link }: { link: Watched | undefined }) {
     if (bell === "off") return;
     setRinging(true);
     void notify("Someone new is asking to be paid", "The phone asked for a new payee. Is it someone you know?").catch(console.warn);
-  }, [seen]);
+  }, [seen, bell]);
 
   const waiting = seen?.waiting ?? [];
   useEffect(() => {

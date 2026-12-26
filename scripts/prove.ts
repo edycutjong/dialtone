@@ -5,7 +5,7 @@
  * Both accounts and all keys are made for this run and thrown away.
  */
 import { writeFileSync } from "node:fs";
-import { Keypair, type xdr } from "@stellar/stellar-sdk";
+import { Keypair } from "@stellar/stellar-sdk";
 import {
   type Call,
   type CallRecord,

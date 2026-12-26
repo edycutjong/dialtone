@@ -139,7 +139,7 @@ function Refusal() {
       clearTimeout(patience);
       asked.abort();
     };
-  }, []);
+  }, [held.hash, held.ledger]);
   return (
     <figure className="refusal">
       <div className="refusal__back slip-wrap" aria-hidden="true">

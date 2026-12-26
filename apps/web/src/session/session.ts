@@ -13,7 +13,6 @@ import {
   PhoneTeller,
   type Receipt,
   SANDBOX,
-  sc,
   STROOPS_PER_XLM,
 } from "@dialtone/core/chain";
 import { Directory, Labels, type Outcome, PhoneCall, type Reply, say, type Teller, Unconfirmed } from "@dialtone/core/voice";

@@ -44,6 +44,8 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
     setDigits("");
     if (call) speak(call.line);
     if (next === "speech" && matchMedia("(min-width: 900px)").matches) input.current?.focus();
+    // Once for each answer: `turn` is what says there is a new one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [call?.turn]);
 
   const say = (sentence: string) => {

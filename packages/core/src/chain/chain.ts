@@ -5,7 +5,6 @@ import {
   Keypair,
   Operation,
   rpc,
-  scValToNative,
   SorobanDataBuilder,
   type Transaction,
   TransactionBuilder,

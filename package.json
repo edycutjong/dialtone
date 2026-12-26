@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "packageManager": "pnpm@10.34.5",
   "scripts": {
     "demo": "node scripts/demo.ts",
@@ -17,14 +19,20 @@
     "web:build": "pnpm --filter @dialtone/web build",
     "test:web": "node apps/web/e2e/story.ts",
     "test": "node --test 'packages/*/test/*.test.ts' 'apps/*/test/*.test.ts'",
-    "typecheck": "tsc --noEmit && pnpm --filter @dialtone/web typecheck"
+    "typecheck": "tsc --noEmit && pnpm --filter @dialtone/web typecheck",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@dialtone/core": "workspace:*",
     "@stellar/stellar-sdk": "17.4.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "22.19.1",
-    "typescript": "5.9.3"
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
   }
 }
