@@ -119,7 +119,8 @@ Look for `"error":{"contract":4150}`, which is `PayeeStillHolding`.
 - The contracts have not been audited. Everything here is on testnet with test XLM.
 - The public RPC keeps diagnostic events for a week. After that the network still confirms every transaction and
   that it failed, but the name of the error comes from
-  [our saved copy](../evidence/testnet-diagnostics.json).
+  [our record](../evidence/testnet-proof.json), with the raw events saved
+  [beside it](../evidence/testnet-diagnostics.json).
 - A testnet reset would erase everything on this page, OpenZeppelin's contracts included.
 
 ## Setup transactions

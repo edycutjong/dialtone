@@ -177,7 +177,7 @@ A property test also runs random histories of the registry against a simple mode
 5. **In the web demo, the guardian's key and the phone's key sit in the same browser** until the guardian switches to a passkey. There is no recovery if that passkey is lost.
 6. **The guardian has to look.** The watch page must be open and switched on. There is no push alert.
 7. **No real phone, device passkey, microphone, Safari or Firefox has been tried.**
-8. **The public RPC forgets error details after about 7 days.** The ledger still shows that a transaction failed; the error names for the recorded run are saved in [`evidence`](evidence/testnet-diagnostics.json).
+8. **The public RPC forgets error details after about 7 days.** The ledger still shows that a transaction failed; the error names for the recorded run are in [the record](evidence/testnet-proof.json), and the raw events in [a second file](evidence/testnet-diagnostics.json).
 9. **Not audited, testnet only, no real users.** A testnet reset would erase the deployment.
 10. **Holding payments to new payees is not our invention.** What we built is that rule as a Stellar account policy, with a voice front end and a guardian.
 
