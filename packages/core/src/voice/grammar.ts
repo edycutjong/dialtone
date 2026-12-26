@@ -73,6 +73,8 @@ export function parse(sentence: string): Heard {
   if (PAY.has(verb) && rest.some((word) => OTHER_MONEY.has(word))) return { unclear: "other money" };
 
   const readings = PAY.has(verb) ? payments(rest) : others(words);
+  // "Five dollars to Mama" has no verb, and still deserves to hear which money moves.
+  if (!readings.length && words.some((word) => OTHER_MONEY.has(word))) return { unclear: "other money" };
   const distinct = new Map(readings.map((intent) => [describe(intent), intent]));
   if (distinct.size > 1) return { unclear: "two meanings" };
   return [...distinct.values()][0] ?? { unclear: "words" };
@@ -103,7 +105,11 @@ function others(words: Words): Intent[] {
   if (BALANCE.has(words.join(" "))) return [{ do: "balance" }];
   if (ADD.has(verb)) {
     if (NEW_PAYEE.has(rest.join(" "))) return [{ do: "add" }];
-    const said = rest.join(" ").replace(/ as a (new )?payee$/, "").replace(/^(a )?(new )?payee (called )?/, "");
+    const said = rest
+      .join(" ")
+      .replace(/ as a (new )?payee$/, "")
+      .replace(/^(a )?(new )?payee (called )?/, "")
+      .replace(/^(friend|neighbou?r) (?=\S)/, "");
     const payee = readName(said.split(" "));
     return payee ? [{ do: "add", payee }] : [];
   }

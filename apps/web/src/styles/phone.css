@@ -36,6 +36,10 @@
 .round--on { background: var(--refused); color: #fff; animation: listening 1.1s ease-in-out infinite; }
 @keyframes listening { 50% { box-shadow: 0 0 0 10px rgb(150 34 24 / 0.4); } }
 .phone__note { font-size: 1.05rem; }
+.phone__stop { justify-self: start; min-height: 48px; padding: 0 1.2rem; background: none; border: 1.5px solid rgb(244 235 221 / 0.55); border-radius: 6px; font-size: 1.1rem; transition: background-color 150ms, color 150ms; }
+.phone__stop:hover:not(:disabled) { background: var(--bg); color: var(--ink); }
+.phone__stop:active:not(:disabled) { transform: translateY(2px); }
+.phone__stop:disabled { opacity: 0.45; }
 .ideas { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .ideas button { min-height: 50px; padding: 0.4rem 0.9rem; background: transparent; border: 1.5px solid rgb(244 235 221 / 0.55); border-radius: 6px; font-size: 1.1rem; text-align: left; transition: background-color 150ms, color 150ms; }
 .ideas .is-next { background: rgb(244 235 221 / 0.16); border: 2.5px solid var(--bg); font-weight: 700; }

@@ -103,7 +103,8 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
   const all = ["Send five lumens to Mama", ...about("Kevin"), ...(met("Kevin") ? about("Eve") : []), "How much do I have?"];
   const ideas = hint && all.includes(hint) ? [hint, ...all.filter((idea) => idea !== hint)] : all;
   const asked = heard && "payee" in heard ? heard.payee?.toLowerCase() : undefined;
-  const theirs = codes.find(({ name }) => name.toLowerCase() === asked) ?? codes[0];
+  // Only the code of the person being added: anybody else's would file their address under this name.
+  const theirs = codes.find(({ name }) => name.toLowerCase() === asked);
 
   return (
     <div className="phone">
@@ -157,11 +158,22 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
         )}
 
         {wants === "pin" && <aside className="scrap" aria-label="A note by the phone"><p>Your PIN is <b className="typed">2468</b></p></aside>}
+        {wants === "code" && !theirs && codes.length > 0 && (
+          <aside className="scrap" aria-label="A note by the phone">
+            <p>There is no code for that name here. In this story only Kevin and Eve have one.</p>
+          </aside>
+        )}
         {wants === "code" && theirs && (
           <aside className="scrap" aria-label="A note by the phone">
             <p>{theirs.name}’s code is <b className="typed">{theirs.code.slice(0, 3)} {theirs.code.slice(3)}</b></p>
             <button type="button" className="link" disabled={Boolean(busy)} onClick={() => void act((one) => one.press(theirs.code))}>Key it in for me</button>
           </aside>
+        )}
+
+        {wants && (
+          <button type="button" className="phone__stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.say("no"))}>
+            No, stop
+          </button>
         )}
 
         {call && next === "speech" && (
@@ -199,6 +211,9 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
                 </li>
               ))}
             </ul>
+            <button type="button" className="phone__stop" disabled={Boolean(busy)} onClick={() => void act(async (one) => one.hangUp())}>
+              Hang up
+            </button>
           </>
         )}
 

@@ -7,6 +7,9 @@ export interface Label {
   unproven: boolean;
 }
 
+/** What a child calls their mother. Each finds "Mama" unless the book has that very name. */
+const MOTHER = new Set(["mom", "mum", "mommy", "mummy", "mother", "ma"]);
+
 export class Labels {
   private readonly byName = new Map<string, Label>();
 
@@ -15,7 +18,8 @@ export class Labels {
   }
 
   find(name: string): Label | undefined {
-    return this.byName.get(name.toLowerCase());
+    const said = name.toLowerCase();
+    return this.byName.get(said) ?? (MOTHER.has(said) ? this.byName.get("mama") : undefined);
   }
   add(label: Label): void {
     this.byName.set(label.name.toLowerCase(), label);

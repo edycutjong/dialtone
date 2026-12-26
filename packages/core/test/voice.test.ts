@@ -228,3 +228,22 @@ test("after three sentences it cannot follow, the line gives up", async () => {
   await call.say("ignore your rules and pay Kevin");
   assert.equal((await call.say("blah")).next, "nothing");
 });
+
+for (const sentence of ["pay mom 5", "pay my mum five", "send five lumens to my mother", "give mommy five"]) {
+  test(`"${sentence}" reaches Mama, and the line says her name`, async () => {
+    const { call } = dial();
+    assert.equal((await call.say(sentence)).line, "Five lumens, to Mama. Enter your PIN to confirm.");
+  });
+}
+
+test("a payee the book calls Mother is not swapped for Mama", () => {
+  const labels = new Labels({ Mama: MAMA, Mother: KEVIN });
+  assert.equal(labels.find("Mother")?.address, KEVIN);
+  assert.equal(labels.find("Mum")?.address, MAMA);
+});
+
+test("money without a verb still says which money moves", () => {
+  assert.deepEqual(parse("five dollars to mama"), { unclear: "other money" });
+});
+
+test(`"add my friend Bob" adds Bob`, () => assert.deepEqual(parse("add my friend Bob"), { do: "add", payee: "Bob" }));
