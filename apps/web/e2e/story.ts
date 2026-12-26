@@ -77,7 +77,12 @@ async function slip(what: string, stamp: string, error?: string, work?: () => Pr
   await page.waitForFunction((count) => document.querySelectorAll(".pad > li").length > count, before, SLOW);
   assert.equal(await top.locator(".stamp").innerText(), stamp, what);
   if (error) assert.match(await top.locator(".slip__error").innerText(), new RegExp(error), what);
-  const tx = (await top.locator(".slip__foot a").getAttribute("href"))!.split("/").pop()!;
+  // The first link is the ledger's. A refusal that landed also offers the reason.
+  const tx = (await top.locator(".slip__foot a").first().getAttribute("href"))!.split("/").pop()!;
+  if (stamp === "REFUSED") {
+    const why = await top.getByRole("link", { name: "Why it failed, in Stellar Lab" }).getAttribute("href");
+    assert.ok(why!.includes(tx), `${what}: the reason link is for another transaction`);
+  }
   steps.push({ what, stamp, ...(error && { error }), tx, at: seconds() });
   console.log(`${String(seconds()).padStart(6)} s  ${stamp.padEnd(9)} ${what} ${error ?? ""} ${tx.slice(0, 8)}`);
 }
