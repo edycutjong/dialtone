@@ -3,6 +3,7 @@ export * from "./chain.ts";
 export * from "./keys.ts";
 export * from "./line.ts";
 export * from "./network.ts";
+export * from "./news.ts";
 export * from "./passkey.ts";
 export * from "./record.ts";
 export * from "./refusal.ts";

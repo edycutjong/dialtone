@@ -10,6 +10,7 @@ import {
 import { type Chain, contractDataKey, type Receipt } from "./chain.ts";
 import { type AccountKey, type Call, type Passkey, type SignAs, signerOf } from "./keys.ts";
 import { OPENZEPPELIN, PASSPHRASE, STROOPS_PER_XLM } from "./network.ts";
+import type { Announced, News } from "./news.ts";
 import * as sc from "./scval.ts";
 
 /** The account's context rules, numbered in the order {@link openLine} adds them. */
@@ -58,6 +59,7 @@ export class Line {
   /** All of them have to sign. More than one only during {@link handOver}. */
   owners: readonly AccountKey[];
   private readonly phone: AccountKey | undefined;
+  private news: News | undefined;
 
   /** Without keys it can only look. */
   constructor(chain: Chain, contracts: Contracts, account: string, owners: readonly AccountKey[] = [], phone?: AccountKey) {
@@ -66,6 +68,12 @@ export class Line {
     this.account = account;
     this.owners = owners;
     this.phone = phone;
+  }
+
+  /** What happened to this account since a ledger, oldest first. Waits a second at most, and has the rest the next time. */
+  async announced(from: number): Promise<{ feed: Announced[]; complete: boolean }> {
+    this.news ??= this.chain.news([this.contracts.registry, this.contracts.token], sc.address(this.account), from);
+    return { feed: await this.news.soon(1_000), complete: this.news.caughtUp };
   }
 
   /** The guardian's signature. */

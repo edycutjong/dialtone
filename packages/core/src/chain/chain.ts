@@ -13,6 +13,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { authorize, type Call, type SignAs } from "./keys.ts";
 import { FRIENDBOT_URL, PASSPHRASE, RPC_URL, server } from "./network.ts";
+import { News } from "./news.ts";
 import { findRefusal, type Refusal } from "./refusal.ts";
 import { Unconfirmed } from "../voice/call.ts";
 
@@ -28,17 +29,6 @@ export interface Receipt extends Template {
   hash: string;
   ledger: number;
   value: xdr.ScVal | undefined;
-}
-
-/** Something a contract announced. */
-export interface Announced {
-  id: string;
-  name: string;
-  /** The rest of the topics, and the data, in plain values. */
-  topics: string[];
-  data: unknown;
-  ledger: number;
-  hash: string;
 }
 
 /** A refused call that landed: a failed transaction anyone can look up. */
@@ -206,18 +196,10 @@ export class Chain {
     return rpc.Api.isSimulationError(result) ? undefined : { resources: result.transactionData.build() };
   }
 
-  /**
-   * Everything these contracts announced from a ledger on, oldest first. The
-   * first topic is the event's name, and the second has to be `about`.
-   */
-  async announced(contracts: string[], about: xdr.ScVal, startLedger: number): Promise<Announced[]> {
-    const topics = [["*", about.toXdr("base64"), "**"]];
-    const filters = [{ type: "contract" as const, contractIds: contracts, topics }];
-    const { events } = await retried(() => this.rpc.getEvents({ startLedger, filters, limit: 200 }));
-    return events.map(({ id, topic, value, ledger, txHash }) => {
-      const [name, ...rest] = topic.map((one) => String(scValToNative(one)));
-      return { id, name: name!, topics: rest, data: scValToNative(value), ledger, hash: txHash };
-    });
+  /** What these contracts announce about an address, from a ledger on. */
+  news(contracts: string[], about: xdr.ScVal, from: number): News {
+    const { rpc } = this;
+    return new News({ getEvents: (request) => retried(() => rpc.getEvents(request)), getHealth: () => retried(() => rpc.getHealth()) }, contracts, about, from);
   }
 
   /** Makes a call, signed for an account if `as` is given, and waits for its ledger. */
