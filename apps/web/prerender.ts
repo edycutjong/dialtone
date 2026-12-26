@@ -3,7 +3,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const SITE = process.env.SITE_URL ?? "https://dialtone.edycu.dev";
 /** What `public/og.jpg` shows. */
-const PICTURE = "A telephone message that says Pay Kevin 1, stamped REFUSED.";
+const PICTURE = "A telephone, a brass key and three paper slips. Pay Mama 5 is stamped CLEARED, new payee Kevin is stamped HOLDING, and Pay Kevin 1 is stamped REFUSED.";
 const at = (path: string) => new URL(path, import.meta.url);
 const { ROUTES, render } = await import(at("dist-server/prerender.js").href) as typeof import("./src/prerender.tsx");
 const template = readFileSync(at("dist/index.html"), "utf8");

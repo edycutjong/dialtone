@@ -1,50 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dialtone — a telephone message slip carrying a payment, stamped REFUSED by the account's contract">
-  <style>
-    .plate { fill: var(--bg, #F4EBDD); stroke: var(--ink, #2B2118); }
-    .ink   { fill: var(--ink, #2B2118); }
-    .label { fill: var(--muted, #5E4F40); }
-    .rule  { stroke: var(--rule, #D8C9B0); fill: none; }
-    .hold  { stroke: var(--primary, #7E4305); fill: none; }
-    .holdF { fill: var(--primary, #7E4305); }
-    .refF  { fill: var(--refused, #962218); }
-    .refS  { stroke: var(--refused, #962218); fill: none; }
-  </style>
-  <defs>
-    <!-- rubber-stamp ink: coarse dropouts so the stamp reads as ink, not a sticker -->
-    <filter id="speck" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse">
-      <feTurbulence type="fractalNoise" baseFrequency="0.075" numOctaves="2" seed="11"/>
-      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -9.1"/>
-    </filter>
-    <mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
-      <rect width="512" height="512" fill="#fff"/>
-      <rect width="512" height="512" fill="#000" filter="url(#speck)"/>
-    </mask>
-  </defs>
-
-  <!-- 1 · the slip (self-plated: ink edge holds on GitHub light AND dark) -->
-  <rect class="plate" x="22" y="22" width="468" height="468" rx="96" stroke-width="24"/>
-
-  <!-- printed header: handset + form title bars + the slip's heavy head rule -->
-  <path class="ink" d="M86 86c10-8 27-8 37 0l8 7c3 3 3 7 0 10l-11 9c-2 2-2 4 0 7 7 10 15 18 25 25 3 2 5 2 7 0l9-11c3-3 7-3 10 0l7 8c8 10 8 27 0 37l-4 4c-9 9-24 11-36 5C110 175 85 150 73 125c-6-12-4-27 5-36z" transform="translate(24 12) scale(.68)"/>
-  <rect class="label" x="176" y="84" width="150" height="16" rx="3"/>
-  <rect class="label" x="176" y="110" width="96" height="16" rx="3"/>
-  <rect class="ink" x="72" y="150" width="368" height="12" rx="3"/>
-
-  <!-- 2 · the typed message ("Pay Kevin 5") on its ruled line -->
-  <rect class="ink" x="76" y="196" width="258" height="34" rx="6"/>
-  <line class="rule" x1="72" y1="244" x2="440" y2="244" stroke-width="6"/>
-  <!-- the payee's earlier HOLDING mark (small amber ring, the state before) -->
-  <circle class="hold" cx="400" cy="210" r="26" stroke-width="9"/>
-  <circle class="holdF" cx="400" cy="210" r="8"/>
-
-  <!-- 3 · the verdict: REFUSED stamp, angled, double-ruled, in red ink -->
-  <g mask="url(#ink)">
-    <g transform="rotate(-11 256 350)">
-      <rect class="refS" x="88" y="284" width="336" height="132" rx="16" stroke-width="22"/>
-      <rect class="refS" x="115" y="310" width="282" height="80" rx="6" stroke-width="7"/>
-      <rect class="refF" x="137" y="332" width="64" height="36" rx="5"/>
-      <rect class="refF" x="211" y="332" width="48" height="36" rx="5"/>
-      <rect class="refF" x="269" y="332" width="106" height="36" rx="5"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dialtone: a telephone that is also a rubber stamp">
+  <rect x="14" y="14" width="484" height="484" rx="104" fill="#F4EBDD" stroke="#2B2118" stroke-width="20"/>
+  <g fill="#2B2118">
+    <!-- the handset, which is the stamp's handle -->
+    <path d="M84 180C84 122 128 98 186 98h140c58 0 102 24 102 82v12c0 16-10 26-26 26h-62c-16 0-26-10-26-26v-6c0-14-8-22-22-22h-72c-14 0-22 8-22 22v6c0 16-10 26-26 26h-62c-16 0-26-10-26-26Z"/>
+    <!-- the neck and the block -->
+    <path d="M222 162h68c0 46 10 78 34 100h60c18 0 30 12 30 30v52H98v-52c0-18 12-30 30-30h60c24-22 34-54 34-100Z"/>
   </g>
+  <!-- the rubber, inked -->
+  <path fill="#962218" d="M98 358h316v32c0 10-6 16-16 16H114c-10 0-16-6-16-16Z"/>
 </svg>
