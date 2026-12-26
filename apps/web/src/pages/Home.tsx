@@ -49,7 +49,7 @@ export function Home() {
           <Link to="/guardian" className="role">
             <ShieldIcon />
             <h3>The guardian</h3>
-            <p>A son or daughter. Sees every new name the phone asks for, and can cancel it or let it in. Can lock those decisions to a passkey.</p>
+            <p>A son or daughter. Sees every new name the phone asks for, and can cancel it or let it in. Can lock those decisions to a passkey, and let their own phone ring.</p>
             <u>Be the guardian</u>
           </Link>
           <Link to="/attack" className="role">
@@ -86,7 +86,7 @@ export function Home() {
           <li><b>It cannot save someone nobody looks after.</b> If no one cancels during the hold, the new payee can be paid, up to the daily limit. In approval mode they wait for a yes instead.</li>
           <li><b>There is no phone number to call yet.</b> This website is the phone. It understands simple English sentences.</li>
           <li><b>The PIN is checked by the page.</b> It stops slips of the tongue. The contracts are what limit a thief.</li>
-          <li><b>It is a hackathon build.</b> Testnet only, with no audit and no real users yet. The guardian’s page works in the browser that opened the account.</li>
+          <li><b>It is a hackathon build.</b> Testnet only, with no audit and no real users yet. The guardian’s own phone rings only while the page is open on it.</li>
         </ul>
       </section>
 

@@ -4,12 +4,13 @@ import { Attack } from "./pages/Attack.tsx";
 import { Call } from "./pages/Call.tsx";
 import { Guardian } from "./pages/Guardian.tsx";
 import { Home } from "./pages/Home.tsx";
+import { Watch } from "./pages/Watch.tsx";
 import { HandsetIcon, KeyIcon, ShieldIcon } from "./parts/icons.tsx";
 import { ROUTES } from "./routes.ts";
 import { Link, usePath } from "./router.tsx";
 import { restore, session, useStore } from "./session/store.ts";
 
-const PAGES = { "/": Home, "/call": Call, "/guardian": Guardian, "/attack": Attack };
+const PAGES = { "/": Home, "/call": Call, "/guardian": Guardian, "/attack": Attack, "/watch": Watch };
 const TABS = [
   { to: "/call", name: "Phone", Icon: HandsetIcon },
   { to: "/guardian", name: "Guardian", Icon: ShieldIcon },
@@ -22,12 +23,15 @@ export function App({ path: initial }: { path: string }) {
   const Page = PAGES[path as keyof typeof PAGES] ?? Home;
   const waiting = Object.values(payees).filter(({ state }) => state === "Holding" || state === "AwaitingApproval").length;
 
+  // The page that watches is for a device with no account of its own.
+  const watching = path === "/watch";
   useEffect(() => {
+    if (watching) return;
     restore();
     // Fetched early, so that opening an account does not wait for it.
     const timer = setTimeout(() => void session().catch(() => {}), 1_500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [watching]);
   const shown = useRef(path);
   useEffect(() => {
     document.title = (ROUTES[path as keyof typeof ROUTES] ?? ROUTES["/"]).title;
@@ -47,7 +51,7 @@ export function App({ path: initial }: { path: string }) {
           <img src="/icon.svg" alt="" width="44" height="44" />
           <span>Dial<i>tone</i></span>
         </Link>
-        <nav aria-label="Pages">
+        {!watching && <nav aria-label="Pages">
           {TABS.map(({ to, name, Icon }) => (
             <Link key={to} to={to} {...(path === to && { "aria-current": "page" as const })}>
               <Icon />
@@ -55,7 +59,7 @@ export function App({ path: initial }: { path: string }) {
               {to === "/guardian" && waiting > 0 && <b className="badge">{waiting}<span className="hidden"> waiting</span></b>}
             </Link>
           ))}
-        </nav>
+        </nav>}
         <Ticker />
       </header>
       <div id="main" key={path} className="turn">

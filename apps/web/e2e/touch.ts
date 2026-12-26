@@ -75,8 +75,17 @@ await page.waitForTimeout(3000);
 await gather();
 await touch("guardian: choice", ".choice:has(input:not(:checked))");
 await touch("guardian: throw away", "button.link");
-await touch("guardian: passkey", "main .button:not(.button--quiet):not(.button--stop)");
+await touch("guardian: passkey", ".passkey .button");
 await touch("guardian: account link", "main a.typed");
+await touch("guardian: copy the link to watch", ".second__do button");
+await touch("guardian: open the link to watch", ".second__do a");
+const watch = new URL((await page.locator(".second__do a").getAttribute("href"))!);
+
+await visit(watch.pathname + watch.hash);
+await page.getByText("All quiet.").waitFor({ timeout: 60_000 });
+await gather();
+await touch("watch: let it ring", ".bell .button");
+await touch("watch: transaction", ".feed a.hash");
 
 await visit("/attack");
 await touch("thief: try all", ".button--main");
@@ -102,7 +111,8 @@ for (const href of links) {
   const { host, pathname, hash } = new URL(href);
   const answer = await fetch(href, { headers: { "user-agent": "Mozilla/5.0" }, redirect: "follow" }).catch((error: Error) => error);
   const good = answer instanceof Response && answer.status === 200;
-  if (host === home && good && hash) {
+  // On the page that watches, what comes after the # is an account.
+  if (host === home && good && hash && pathname !== "/watch") {
     if (!(await (answer as Response).text()).includes(`id="${hash.slice(1)}"`)) faults.push(`${pathname}${hash}: no such place on the page`);
   }
   if (!good) faults.push(`${href}: ${answer instanceof Response ? answer.status : answer.message}`);

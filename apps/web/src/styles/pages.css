@@ -88,6 +88,33 @@
 .feed { margin-top: 1rem; }
 .feed li { display: grid; grid-template-columns: 7rem 1fr auto; align-items: baseline; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #c4b295; line-height: 1.35; animation: ink-in 500ms; }
 
+.all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.8rem; padding: 1.2rem 1.4rem; border: 2.5px solid var(--refused); border-radius: 6px; background: var(--face); }
+.second { display: grid; grid-template-columns: 1fr 15rem; align-items: center; gap: 2.4rem; }
+.second h2 { margin-bottom: 0.9rem; }
+.second p + p { margin-top: 0.8rem; }
+.second__do { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.4rem; }
+.second__code { aspect-ratio: 1; padding: 0.6rem; border: 2.5px solid var(--ink); border-radius: 6px; background: #fff; transform: rotate(1.4deg); transition: transform 220ms var(--settle); }
+.second__code:hover { transform: none; }
+.second__code svg { display: block; width: 100%; fill: var(--ink); animation: ink-in 300ms; }
+
+/* The guardian's other device */
+.page--watch .handset { position: static; display: block; width: 15rem; margin-bottom: 1.6rem; transform-origin: center; }
+.is-ringing .handset { animation: ringing 900ms linear infinite; }
+@keyframes ringing {
+  0%, 50%, 100% { transform: none; }
+  5%, 15%, 25%, 35%, 45% { transform: translateY(-12px) rotate(-5deg); }
+  10%, 20%, 30%, 40% { transform: translateY(-12px) rotate(5deg); }
+}
+.pulse { display: inline-block; white-space: nowrap; animation: ink-in 500ms; }
+.bell__stop { margin: -0.8rem 0 2rem; }
+.bell { display: flex; gap: 1.4rem; padding: 1.6rem 1.8rem; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--paper-2); }
+.bell > .icon { width: 2.6rem; height: 2.6rem; }
+.bell h2 { margin-bottom: 0.5rem; }
+.bell .small { margin-top: 0.5rem; }
+.bell .button { margin-top: 1.2rem; }
+.bell--on { border-color: var(--after); background: var(--face); }
+.bell--on > .icon, .bell--on h2 { color: var(--after); }
+
 /* The thief */
 .tag { display: flex; align-items: center; gap: 1.2rem; max-width: 62rem; margin: -0.4rem 0 2.6rem; padding: 1.2rem 1.6rem; border: 2.5px solid var(--ink); border-radius: 6px 44px 44px 6px; background: var(--paper-2); transform: rotate(-0.7deg); }
 .tag > div { flex: 1; min-width: 0; }
@@ -139,6 +166,10 @@
   .form { padding: 1.3rem 1.1rem; }
   .form li { gap: 0.7rem; line-height: 1.25; padding: 0.3rem 0; }
   .holds { grid-template-columns: 1fr; }
+  .second { grid-template-columns: 1fr; }
+  .second__code { display: none; }
+  .page--watch .handset { width: 11rem; }
+  .bell { padding: 1.3rem 1.1rem; gap: 1rem; }
   .waiting .slip { padding: 1.5rem 1.2rem; }
   .feed li { grid-template-columns: 1fr auto; }
   .feed li > :first-child { grid-column: 1 / -1; margin-bottom: -1rem; font-size: 1rem; color: var(--muted); }

@@ -1,7 +1,7 @@
 /** Four pages and one account: moving between them must not reload it. */
 import { type MouseEvent, type ReactNode, useSyncExternalStore } from "react";
 
-export type Path = "/" | "/call" | "/guardian" | "/attack";
+export type Path = "/" | "/call" | "/guardian" | "/attack" | "/watch";
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());

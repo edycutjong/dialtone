@@ -86,9 +86,13 @@ export function Slip({
   );
 }
 
-/** Seconds until a ledger closes, counted down between two looks at the network. */
+/** Seconds until a ledger closes. */
 export function useSecondsUntil(ledger: number | undefined): number {
   const { ledger: now, ledgerSeenAt } = useStore();
+  return useCountdown(ledger, now, ledgerSeenAt);
+}
+/** Counts down between two looks at the network. */
+export function useCountdown(ledger: number | undefined, now: number, seenAt: number): number {
   const [, refresh] = useState(0);
   useEffect(() => {
     if (!ledger) return;
@@ -96,7 +100,7 @@ export function useSecondsUntil(ledger: number | undefined): number {
     return () => clearInterval(timer);
   }, [ledger]);
   if (!ledger || !now) return 0;
-  const since = Math.min((Date.now() - ledgerSeenAt) / 1_000, SECONDS_PER_LEDGER * 2);
+  const since = Math.min((Date.now() - seenAt) / 1_000, SECONDS_PER_LEDGER * 2);
   return Math.max(0, Math.round((ledger - now) * SECONDS_PER_LEDGER - since));
 }
 

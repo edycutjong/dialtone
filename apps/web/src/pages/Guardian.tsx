@@ -1,14 +1,15 @@
-import type { Announced } from "@dialtone/core/chain";
 import { explorer, SECONDS_PER_LEDGER } from "../facts.ts";
+import { Feed } from "../parts/Feed.tsx";
 import { OpenAccount } from "../parts/OpenAccount.tsx";
 import { Busy, Problem } from "../parts/Problem.tsx";
+import { SecondDevice } from "../parts/SecondDevice.tsx";
 import { spellSeconds, Stamp, useSecondsUntil } from "../parts/Slip.tsx";
 import { Link } from "../router.tsx";
 import { type AccountRecord, UNNAMED } from "../session/record.ts";
 import { act, useStore } from "../session/store.ts";
 
 export function Guardian() {
-  const { record, payees, rules, busy } = useStore();
+  const { record, payees, rules, busy, feed } = useStore();
   const who = Object.entries(payees);
   const waiting = who.filter(([, { state }]) => state === "Holding" || state === "AwaitingApproval");
   const allowed = who.filter(([, { state }]) => state === "Active");
@@ -32,6 +33,12 @@ export function Guardian() {
           <Busy />
 
           <section aria-label="Waiting for you">
+            {waiting.length > 1 && (
+              <div className="all">
+                <p><b>{waiting.length} are waiting.</b> One signature stops them all.</p>
+                <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cancelAll())}>Cancel all {waiting.length}</button>
+              </div>
+            )}
             {waiting.map(([address, status]) => (
               <Waiting key={address} record={record} address={address} until={status.state === "Holding" ? status.until : undefined} hold={rules?.holdLedgers ?? 24} />
             ))}
@@ -44,6 +51,8 @@ export function Guardian() {
               </p>
             )}
           </section>
+
+          <SecondDevice record={record} />
 
           <section>
             <h2>They can be paid</h2>
@@ -65,7 +74,7 @@ export function Guardian() {
           <section>
             <h2>What the account did</h2>
             <p>Read from the ledger, not from this browser. A refused request leaves no trace here. Those are on the message pad.</p>
-            <Feed record={record} />
+            <Feed feed={feed} nameOf={(address) => nameIn(record, address)} empty="Reading the ledger…" />
           </section>
           <p className="small">
             The account: <a href={explorer.contract(record.account)} target="_blank" rel="noreferrer" className="typed">{short(record.account)}</a>.{" "}
@@ -229,44 +238,5 @@ function Passkey({ record }: { record: AccountRecord }) {
       </button>
       {!can && <p className="small">This browser has no passkeys. Everything else works with the key it has.</p>}
     </section>
-  );
-}
-
-/** The contracts' own events, in words. */
-function tell(event: Announced, record: AccountRecord): string | undefined {
-  const name = nameIn(record, event.topics[1] ?? "");
-  const data = event.data as Record<string, unknown> | bigint;
-  const field = (key: string) => String((data as Record<string, unknown>)[key]);
-  switch (event.name) {
-    case "transfer": {
-      const amount = typeof data === "bigint" ? data : (data as { amount?: bigint }).amount;
-      return `Paid ${name} ${Number(amount) / 1e7} XLM`;
-    }
-    case "payee_proposed": return `The phone asked for ${name}, on hold until ledger ${Number(field("activates_at")).toLocaleString("en-US")}`;
-    case "payee_added": return `The guardian added ${name}`;
-    case "payee_approved": return `The guardian let ${name} in`;
-    case "payee_cancelled": return `The guardian cancelled ${name}`;
-    case "hold_restarted": return `A new hold started for ${name}`;
-    case "delay_set": return `The wait is now ${Number(field("delay_ledgers")).toLocaleString("en-US")} ledgers`;
-    case "veto_set": return field("on") === "true" ? "New payees now wait for the guardian’s OK" : "New payees now clear after the hold";
-    case "book_initialised": return "The list of payees was started";
-    default: return undefined;
-  }
-}
-
-function Feed({ record }: { record: AccountRecord }) {
-  const { feed } = useStore();
-  const told = feed.map((event) => ({ event, text: tell(event, record) })).filter(({ text }) => text);
-  if (!told.length) return <p className="small">Reading the ledger…</p>;
-  return (
-    <ol className="feed">
-      {told.map(({ event, text }) => (
-        <li key={event.id}>
-          <span className="typed">{event.ledger.toLocaleString("en-US")}</span>
-          <span>{text}</span>
-          <a className="typed hash" href={explorer.tx(event.hash)} target="_blank" rel="noreferrer" aria-label={`Transaction: ${text}`}>…{event.hash.slice(-4)}</a>
-        </li>
-      ))}
-    </ol>
   );
 }

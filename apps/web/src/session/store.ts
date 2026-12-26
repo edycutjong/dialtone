@@ -69,7 +69,7 @@ export async function act(work: (one: Awaited<ReturnType<typeof load>>) => Promi
   }
 }
 
-function explain(error: unknown): string {
+export function explain(error: unknown): string {
   const { name, message } = error as Error;
   if (name === "NotAllowedError") {
     const { secret, passkey } = getState().record?.guardian ?? {};

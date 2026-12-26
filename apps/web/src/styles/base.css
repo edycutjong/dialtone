@@ -131,7 +131,8 @@ button:disabled { cursor: default; }
 .source { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2rem; padding: 0.6rem 1.25rem 1.6rem; font-size: 1.05rem; color: var(--muted); }
 .source a { display: inline-flex; align-items: center; min-height: 48px; }
 .source a:hover { color: var(--ink); }
-.turn { animation: turn 320ms var(--ease); }
+/* A stamp comes down larger than it lands. On a phone that must not widen the page. */
+.turn { overflow-x: clip; animation: turn 320ms var(--ease); }
 @keyframes turn { from { opacity: 0; transform: translateY(10px); } }
 
 @media (max-width: 760px) {

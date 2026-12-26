@@ -1,0 +1,246 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { type Bell, hangBell, notify, startRinging } from "../bell.ts";
+import { explorer, SECONDS_PER_LEDGER } from "../facts.ts";
+import { Feed } from "../parts/Feed.tsx";
+import { BellIcon } from "../parts/icons.tsx";
+import { Handset } from "../parts/Phone.tsx";
+import { spellSeconds, Stamp, useCountdown } from "../parts/Slip.tsx";
+import { Link } from "../router.tsx";
+import { readLink, type Watched } from "../session/link.ts";
+import type { Seen, Waiting, Watch as Watching } from "../session/watch.ts";
+import { explain } from "../session/store.ts";
+
+const EVERY_MS = 4_000;
+/** After this long without an answer, the page has to say that it is blind. */
+const BLIND_MS = 20_000;
+
+/** The guardian's other device. It knows one address, and follows it on the ledger. */
+export function Watch() {
+  // Only the browser knows what comes after the #.
+  const [link, setLink] = useState<Watched | "none">();
+  useEffect(() => {
+    const read = () => setLink(readLink(location.hash) ?? "none");
+    read();
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+
+  if (link === "none") {
+    return (
+      <main className="page page--guardian">
+        <header className="page__head">
+          <h1>Nothing to watch yet.</h1>
+          <p>This page follows one account. Open the guardian’s page, and scan the code there with this device.</p>
+        </header>
+        <Link to="/guardian" className="button button--main">Go to the guardian’s page</Link>
+      </main>
+    );
+  }
+  return <Follow key={link?.account} link={link} />;
+}
+
+function Follow({ link }: { link: Watched | undefined }) {
+  const [watching, setWatching] = useState<Watching>();
+  const [seen, setSeen] = useState<Seen>();
+  const [bell, setBell] = useState<Bell>("off");
+  const [ringing, setRinging] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [problem, setProblem] = useState("");
+  const [stopped, setStopped] = useState<{ hash: string; ledger: number }>();
+  const now = useNow();
+
+  useEffect(() => (ringing ? startRinging() : undefined), [ringing]);
+  const look = useCallback(async (one: Watching) => {
+    const next = await one.look();
+    setSeen(next);
+    if (!next.waiting.length) setRinging(false);
+  }, []);
+
+  useEffect(() => {
+    if (!link) return;
+    let over = false;
+    void (async () => {
+      let one: Watching | undefined;
+      // Also while the page is hidden: that is when it is needed.
+      while (!over) {
+        try {
+          if (!one) {
+            await import("../session/buffer.ts");
+            const { Watch } = await import("../session/watch.ts");
+            setWatching((one = new Watch(link)));
+          }
+          await look(one);
+        } catch (error) {
+          console.warn("Could not read the ledger", error);
+        }
+        await new Promise((resolve) => setTimeout(resolve, EVERY_MS));
+      }
+    })();
+    return () => void (over = true);
+  }, [link]);
+
+  // Somebody who was not there at the last look: that is what the bell is for.
+  const known = useRef<string[]>([]);
+  useEffect(() => {
+    if (!seen) return;
+    const addresses = seen.waiting.map(({ address }) => address);
+    const fresh = addresses.some((address) => !known.current.includes(address));
+    known.current = addresses;
+    if (!fresh) return;
+    setStopped(undefined);
+    if (bell === "off") return;
+    setRinging(true);
+    void notify("Someone new is asking to be paid", "The phone asked for a new payee. Is it someone you know?").catch(console.warn);
+  }, [seen]);
+
+  const waiting = seen?.waiting ?? [];
+  useEffect(() => {
+    document.title = waiting.length ? "Someone is waiting, Dialtone" : "Watching an account, Dialtone";
+  }, [waiting.length]);
+
+  const cancel = async (address?: string) => {
+    if (!watching) return;
+    setRinging(false);
+    setProblem("");
+    setBusy("Waiting for your passkey, then for the ledger.");
+    try {
+      const receipt = await watching.cancel(address);
+      await look(watching).catch(() => {});
+      setStopped(receipt);
+    } catch (error) {
+      console.warn(error);
+      setProblem((error as Error).name === "NotAllowedError" ? "This device did not use the passkey. Nothing was changed. The passkey has to be on this device too." : explain(error));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const age = seen && Math.max(0, Math.round((now - seen.at) / 1_000));
+  const blind = seen !== undefined && now - seen.at > BLIND_MS;
+
+  return (
+    <main className={`page page--guardian page--watch ${ringing ? "is-ringing" : ""}`}>
+      <header className="page__head">
+        <Handset up={ringing} />
+        <h1>{blind ? "The line is dead." : !seen ? "Asking the ledger…" : waiting.length > 1 ? `${waiting.length} new people are asking to be paid.` : waiting.length ? "Someone new is asking to be paid." : "All quiet."}</h1>
+        {blind ? (
+          <p className="problem" role="alert">Stellar testnet has not answered for {age} seconds. Until it does, this page cannot warn you.</p>
+        ) : (
+          <p role="status">
+            {seen
+              ? <>Everyone the phone asks for has to wait, and shows up here. <span className="typed pulse" key={seen.at}>Ledger {seen.ledger.toLocaleString("en-US")}, {age ? `${age} s ago` : "just now"}</span></>
+              : "This page follows one account on Stellar testnet."}
+          </p>
+        )}
+      </header>
+
+      {ringing && <button type="button" className="button button--main bell__stop" onClick={() => setRinging(false)}>Stop ringing</button>}
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      <p className="busy" role="status">{busy && <span>{busy}</span>}</p>
+
+      {waiting.length > 1 && seen?.passkey && (
+        <div className="all">
+          <p><b>{waiting.length} are waiting.</b> One signature stops them all.</p>
+          <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void cancel()}>Cancel all {waiting.length}</button>
+        </div>
+      )}
+      {seen && waiting.map((one) => <Asked key={one.address} one={one} seen={seen} busy={Boolean(busy)} cancel={cancel} />)}
+      {stopped && (
+        <div className="slip-wrap waiting">
+          <article className="slip">
+            <header className="slip__head"><span>You said no, from this device</span></header>
+            <div className="waiting__top"><p>They cannot be paid now.</p><Stamp name="CANCELLED" land /></div>
+            <footer className="slip__foot"><a className="hash" href={explorer.tx(stopped.hash)} target="_blank" rel="noreferrer"><span className="typed">…{stopped.hash.slice(-4)}</span> See it on the ledger, {stopped.ledger.toLocaleString("en-US")}</a></footer>
+          </article>
+        </div>
+      )}
+
+      <section className={`bell ${bell === "off" ? "" : "bell--on"}`}>
+        <BellIcon />
+        <div>
+          <h2>{bell === "off" ? "Let this device ring" : "It will ring"}</h2>
+          <p>
+            {bell === "off" && "Press once, and it rings when the phone asks for someone new. Your browser may ask whether it can show notifications."}
+            {bell === "rings" && "When the phone asks for someone new, you hear it here. This browser shows no notifications."}
+            {bell === "rings and notifies" && "When the phone asks for someone new, you hear it, and a notification shows up."}
+          </p>
+          <p className="small">Keep this page open. If you close it, or the device goes to sleep, nothing warns you.</p>
+          {bell === "off" && (
+            <button type="button" className="button button--main" onClick={() => void hangBell().then(setBell, () => setBell("rings"))}>Let it ring</button>
+          )}
+        </div>
+      </section>
+
+      {seen && (
+        <section>
+          <h2>What the account did</h2>
+          <p className="small">
+            {(Number(seen.balance) / 1e7).toLocaleString("en-US")} XLM in it.{" "}
+            {seen.rules.approvalMode ? "New payees wait for the guardian’s yes." : `New payees wait ${spellHold(seen.rules.holdLedgers)}.`}
+          </p>
+          <Feed feed={seen.feed} nameOf={short} empty="Nothing in the last week." />
+        </section>
+      )}
+      {link && (
+        <p className="small">
+          The link to this page can only look. It holds the address of{" "}
+          <a href={explorer.contract(link.account)} target="_blank" rel="noreferrer" className="typed">{short(link.account)}</a>, and no key.
+        </p>
+      )}
+    </main>
+  );
+}
+
+/** Kept on one line, with word joiners. */
+const short = (address: string) => `${address.slice(0, 4)}\u2060…\u2060${address.slice(-4)}`;
+const spellHold = (ledgers: number) => {
+  const seconds = ledgers * SECONDS_PER_LEDGER;
+  return seconds >= 7_200 ? `about ${Math.round(seconds / 3_600)} hours` : `about ${Math.round(seconds / 60)} ${seconds < 90 ? "minute" : "minutes"}`;
+};
+
+function Asked({ one: { address, until }, seen, busy, cancel }: { one: Waiting; seen: Seen; busy: boolean; cancel: (address: string) => Promise<void> }) {
+  const seconds = useCountdown(until, seen.ledger, seen.at);
+  const part = Math.min(1, seconds / (seen.rules.holdLedgers * SECONDS_PER_LEDGER));
+  return (
+    <div className="slip-wrap waiting">
+      <article className="slip slip--carbon">
+        <header className="slip__head"><span>The phone asked for a new payee</span></header>
+        <div className="waiting__top">
+          <p className="waiting__name typed">{short(address)}</p>
+          <Stamp name="HOLDING" />
+        </div>
+        <p>The ledger keeps addresses, not names. Ring home, and ask who this is.</p>
+        <p className="address typed">{address}</p>
+        {until ? (
+          <div className="clock">
+            <p><b className="typed">{spellSeconds(seconds)}</b> until they can be paid, at ledger {until.toLocaleString("en-US")}</p>
+            <div className="clock__line"><i style={{ transform: `scaleX(${part})` }} /></div>
+          </div>
+        ) : (
+          <p className="clock">They wait until the guardian says yes. Time does not let them in.</p>
+        )}
+        {seen.passkey ? (
+          <>
+            <div className="waiting__do">
+              <button type="button" className="button button--stop" disabled={busy} onClick={() => void cancel(address)}>Cancel, with your passkey</button>
+            </div>
+            <p className="small">A passkey guards this account. If it is on this device too, you can cancel right here.</p>
+          </>
+        ) : (
+          <p><b>To cancel, go to the guardian’s page in the browser that opened the account.</b> No passkey guards it yet, so this device can only look.</p>
+        )}
+      </article>
+    </div>
+  );
+}
+
+/** The time, once a second. */
+function useNow(): number {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}

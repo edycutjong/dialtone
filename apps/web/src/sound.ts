@@ -46,6 +46,27 @@ export function keyTone(key: string): void {
   if (at >= 0) tones([ROWS[Math.floor(at / 3)]!, COLUMNS[at % 3]!], 0.12, 0.05);
 }
 
+/** Two brass bells and a clapper, for two seconds: an incoming call. */
+export function ring(): void {
+  const out = audio();
+  if (!out) return;
+  for (let strike = 0; strike < 36; strike++) {
+    const at = out.currentTime + strike * 0.055;
+    const gain = out.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.16, at + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    gain.connect(out.destination);
+    for (const overtone of [1, 2.76]) {
+      const bell = out.createOscillator();
+      bell.frequency.value = (strike % 2 ? 1_480 : 1_180) * overtone;
+      bell.connect(gain);
+      bell.start(at);
+      bell.stop(at + 0.23);
+    }
+  }
+}
+
 /** A rubber stamp on a pad of paper. */
 export function thump(): void {
   const out = audio();

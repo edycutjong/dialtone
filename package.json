@@ -16,7 +16,7 @@
     "web": "pnpm --filter @dialtone/web dev",
     "web:build": "pnpm --filter @dialtone/web build",
     "test:web": "node apps/web/e2e/story.ts",
-    "test": "node --test 'packages/*/test/*.test.ts'",
+    "test": "node --test 'packages/*/test/*.test.ts' 'apps/*/test/*.test.ts'",
     "typecheck": "tsc --noEmit && pnpm --filter @dialtone/web typecheck"
   },
   "dependencies": {
