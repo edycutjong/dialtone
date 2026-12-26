@@ -1,0 +1,7 @@
+# Stellar public keys (G...) are addresses, not secrets. Secret keys start with S.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Stellar public keys"
+regexes = ['''\bG[A-Z2-7]{55}\b''']
