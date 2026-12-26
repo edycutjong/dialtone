@@ -1,7 +1,7 @@
 /** Opening an account, shown as a form that the ledger fills in. */
 import { type ReactNode, useEffect, useState } from "react";
 import { explorer } from "../facts.ts";
-import { act, useStore } from "../session/store.ts";
+import { act, getState, useStore } from "../session/store.ts";
 
 /** What each step is for. The words on the left are the ones the core reports. */
 export const STEPS: [string, string][] = [
@@ -10,8 +10,8 @@ export const STEPS: [string, string][] = [
   ["create the people to pay", "Create the people to pay"],
   ["put 100 test XLM in", "Put 100 test lumens in"],
   ["create the payee book", "Start its list of payees, and the hold"],
-  ["add a known payee", "The guardian adds Mama"],
   ["let the phone key pay", "The phone may pay, 20 lumens a day"],
+  ["add a known payee", "The guardian adds Mama"],
   ["let the phone key propose", "The phone may ask for new payees"],
 ];
 
@@ -24,6 +24,14 @@ function useSeconds(on: boolean): number {
     return () => clearInterval(timer);
   }, [on]);
   return seconds;
+}
+
+/** Opens an account as soon as the page is there: by the time the visitor needs it, it is nearly ready. */
+export function useEarlyAccount(): void {
+  const { ready, record } = useStore();
+  useEffect(() => {
+    if (ready && !getState().record && !document.hidden) void act((one) => one.open());
+  }, [ready, record?.account]);
 }
 
 export function OpenAccount({ label, children }: { label: string; children?: ReactNode }) {
@@ -41,7 +49,7 @@ export function OpenAccount({ label, children }: { label: string; children?: Rea
   );
 }
 
-export function Opening() {
+export function Opening({ children }: { children?: ReactNode }) {
   const { opening = [] } = useStore();
   const seconds = useSeconds(true);
   const done = new Map(opening.map((step) => [step.what, step]));
@@ -52,7 +60,7 @@ export function Opening() {
         <h2>Opening an account</h2>
         <span className="typed">{seconds} s</span>
       </header>
-      <p>For you alone, on Stellar testnet. It takes about half a minute.</p>
+      <p>For you alone, on Stellar testnet. It takes about twenty seconds. {children}</p>
       <p className="form__then"><b>What to look for:</b> Mama is paid at once. Someone new is not, even with the right key and the right PIN.</p>
       <ol>
         {STEPS.map(([what, why], i) => {

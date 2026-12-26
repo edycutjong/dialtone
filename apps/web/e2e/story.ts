@@ -115,20 +115,18 @@ try {
   await shoot("home");
   await page.getByRole("link", { name: "Pick up the phone" }).first().click();
 
-  // The call
-  await shoot("on-the-hook");
-  const pickedUp = seconds();
+  // The call. The account opens in the meantime, and only the payment waits for it.
+  const arrived = seconds();
   await button("Pick up the phone").click();
-  await page.waitForTimeout(9_000);
+  await page.getByText("Hello. Who would you like to pay?").waitFor({ timeout: 5_000 });
   await shoot("opening");
-  await page.getByText("Hello. Who would you like to pay?").waitFor(SLOW);
-  const openedIn = Math.round(seconds() - pickedUp);
-  console.log(`${openedIn} s  to open the account`);
   await type("Send five lumens to Mama");
   await page.getByText("Five lumens, to Mama. Enter your PIN to confirm.").waitFor(SLOW);
   await inView(page.getByText("Your PIN is"), "the PIN");
   await shoot("read-back");
   await slip("Pay Mama 5 XLM", "CLEARED", undefined, pin);
+  const firstPaymentIn = Math.round(seconds() - arrived);
+  console.log(`${firstPaymentIn} s  from opening the page to the first payment, account included`);
   if (width > 600) await inView(page.locator(".ideas .is-next"), "what to say next");
   await shoot("paid");
   await type("Add Kevin");
@@ -198,7 +196,7 @@ try {
   console.log(`\nPASS at ${width} px in ${seconds()} s: ${steps.length} transactions, and nothing in the console`);
   if (options.record) {
     const { account } = stored;
-    const record = { ranAt: new Date(started).toISOString(), url, width, openedInSeconds: openedIn, seconds: seconds(), account, console: complaints, steps };
+    const record = { ranAt: new Date(started).toISOString(), url, width, firstPaymentInSeconds: firstPaymentIn, seconds: seconds(), account, console: complaints, steps };
     writeFileSync(options.record, `${JSON.stringify(record, null, 2)}\n`);
   }
 } catch (error) {

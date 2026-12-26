@@ -5,7 +5,8 @@
  *   2. a stolen key used somewhere else, which the guardian still has to see;
  *   3. a guardian who turns down the second passkey prompt, and then finishes;
  *   4. a reload while the network does not answer;
- *   5. the thief gets away with it, and the visitor plays it again as the guardian.
+ *   5. the thief gets away with it, and the visitor plays it again as the guardian;
+ *   6. two windows that arrive at the same time, and may open only one account.
  *
  *   node e2e/edges.ts [url]
  */
@@ -32,7 +33,6 @@ const pass = (what: string) => console.log(`PASS  ${what}`);
 
 try {
   await page.goto(`${url}/attack`);
-  await button("Open an account to rob").click();
   await button("Try all eight").waitFor(SLOW);
 
   await button(/Drain it through Mama/).click();
@@ -96,6 +96,22 @@ try {
   await button(/Add yourself/).click();
   await page.locator(".pad > li", { hasText: "PayeeNotActive" }).first().waitFor(SLOW);
   pass("after a theft, the visitor is the guardian of the next one, and stops it");
+
+  const newcomer = await browser.newContext();
+  const [one, two] = [await newcomer.newPage(), await newcomer.newPage()];
+  await Promise.all([one.goto(`${url}/call`), two.goto(`${url}/attack`)]);
+  await one.bringToFront();
+  await one.getByRole("button", { name: "Pick up the phone" }).click();
+  await two.getByRole("button", { name: "Try all eight" }).waitFor(SLOW);
+  const key = await two.locator(".tag__key").innerText();
+  assert.equal(await one.evaluate(() => JSON.parse(localStorage.getItem("dialtone.account")!).phoneSecret), key);
+  if (await one.getByRole("button", { name: "Pick up the phone" }).isVisible()) await one.getByRole("button", { name: "Pick up the phone" }).click();
+  await one.getByLabel("Say it, or type it").fill("Pay Mama one lumen");
+  await one.getByRole("button", { name: "Say", exact: true }).click();
+  await one.getByText("Enter your PIN to confirm").waitFor();
+  for (const digit of "2468") await one.keyboard.press(digit);
+  await one.locator(".pad > li", { hasText: "CLEARED" }).waitFor(SLOW);
+  pass("two windows at once share one account, and it pays");
 } catch (error) {
   await page.screenshot({ path: "failed-edges.png", fullPage: true });
   throw error;

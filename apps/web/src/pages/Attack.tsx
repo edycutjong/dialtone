@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AttackId } from "@dialtone/core/chain";
 import { DAILY_LIMIT, sweep } from "../facts.ts";
 import { KeyIcon } from "../parts/icons.tsx";
-import { OpenAccount } from "../parts/OpenAccount.tsx";
+import { OpenAccount, useEarlyAccount } from "../parts/OpenAccount.tsx";
 import { Busy, Problem } from "../parts/Problem.tsx";
 import { Pad, spellSeconds, useSecondsUntil, useStampLanding } from "../parts/Slip.tsx";
 import { go, Link } from "../router.tsx";
@@ -23,6 +23,7 @@ export function Attack() {
   const { record, busy, stolen, payees } = useStore();
   const slips = record?.slips.filter(({ by }) => by === "thief") ?? [];
   useStampLanding(slips[0]?.id);
+  useEarlyAccount();
   const [all, setAll] = useState(false);
   const going = useRef(false);
 

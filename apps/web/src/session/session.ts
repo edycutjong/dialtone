@@ -6,7 +6,6 @@ import {
   type AttackId,
   attacksOn,
   Chain,
-  type Contracts,
   createPasskey,
   DevicePasskey,
   Line,
@@ -17,16 +16,10 @@ import {
   sc,
   STROOPS_PER_XLM,
 } from "@dialtone/core/chain";
-import { Directory, Labels, type Outcome, PhoneCall, type Reply, say, Unconfirmed } from "@dialtone/core/voice";
-import deployment from "../../../../deployments/testnet.json";
+import { Directory, Labels, type Outcome, PhoneCall, type Reply, say, type Teller, Unconfirmed } from "@dialtone/core/voice";
+import { contracts } from "./contracts.ts";
 import { type AccountRecord, onOtherWindow, PEOPLE, type Person, readRecord, type Slip, UNNAMED, writeRecord } from "./record.ts";
 import { getState, setState } from "./store.ts";
-
-export const contracts: Contracts = {
-  registry: deployment.contracts.payeeRegistry.id,
-  cooloff: deployment.contracts.payeeCooloff.id,
-  token: deployment.token.id,
-};
 
 export const PIN = "2468";
 /** About two minutes: long enough to be refused, and short enough to wait for. */
@@ -45,58 +38,84 @@ export class Session {
   private labels = new Labels();
   private ticking = false;
   private resuming: Promise<void> | undefined;
+  private opening: Promise<void> | undefined;
+  /** Who this visitor can pay, while the ledger still opens the account. */
+  private early: Pick<AccountRecord, "people" | "codes" | "labels"> | undefined;
   /** Codes live in the record, so that another window knows them too. */
   private readonly directory = new Directory({
-    get: (code) => readRecord()?.codes[code],
-    set: (code, listing) => this.change((record) => void (record.codes[code] = listing)),
+    get: (code) => this.known.codes[code],
+    set: (code, listing) => {
+      if (readRecord()) this.change((record) => void (record.codes[code] = listing));
+      else this.known.codes[code] = listing;
+    },
   });
 
   constructor() {
     onOtherWindow(() => void this.follow());
   }
 
-  /** Opens an account for this visitor. Takes about half a minute. */
-  async open(): Promise<void> {
-    if (getState().opening || getState().record) return;
-    const steps: AccountRecord["steps"] = [];
-    const show = () => setState({ opening: [...steps] });
-    show();
-    try {
-      const people = Object.fromEntries(PEOPLE.map((name) => [name, Keypair.random().publicKey()])) as Record<Person, string>;
-      const settings = {
-        approvalMode: false,
-        holdLedgers: HOLD_LEDGERS,
-        people: Object.values(people),
-        known: [people.Mama],
-      };
-      const box = await openSandbox(contracts, settings, (what, receipt) => {
-        steps.push({ what, ...(receipt && { hash: receipt.hash, ledger: receipt.ledger }) });
-        show();
-      });
-      const template = box.setup.find(({ what }) => what === "let the phone key propose")!.receipt;
-      sessionStorage.setItem(PAYER, box.line.chain.payer.secret());
-      const record: AccountRecord = {
-        version: 1,
-        registry: contracts.registry,
-        account: box.line.account,
-        openedAt: box.setup[0]!.receipt.ledger,
-        phoneSecret: box.phone.secret(),
-        guardian: { secret: box.guardian.secret() },
-        people,
-        names: { [people.Mama]: "Mama" },
-        labels: [{ name: "Mama", address: people.Mama, unproven: false }],
-        codes: {},
-        slips: [],
-        steps,
-        ownerTemplate: template.resources.toXdr("base64"),
-      };
-      writeRecord(record);
-      setState({ record });
-      this.use(record, box.line);
-      await this.look();
-    } finally {
+  /**
+   * Opens an account for this visitor, in about twenty seconds. The caller can
+   * talk in the meantime: only a payment has to wait for it.
+   */
+  open(): Promise<void> {
+    if (getState().record) return Promise.resolve();
+    return (this.opening ??= this.openOne().finally(() => {
+      this.opening = this.early = undefined;
       setState({ opening: undefined });
-    }
+    }));
+  }
+
+  private async openOne(): Promise<void> {
+    const people = Object.fromEntries(PEOPLE.map((name) => [name, Keypair.random().publicKey()])) as Record<Person, string>;
+    this.early = { people, codes: {}, labels: [{ name: "Mama", address: people.Mama, unproven: false }] };
+    setState({ opening: [] });
+    // Two windows of one browser share an account, so only one of them opens it.
+    await navigator.locks.request("dialtone.open", async () => {
+      if (!readRecord()) await this.openOnLedger(this.early!);
+    });
+    if (this.line) return;
+    const talking = this.call !== undefined;
+    setState({ record: readRecord() });
+    await this.resume();
+    // Another window opened it, with other people in it.
+    if (talking) this.greet();
+  }
+
+  private async openOnLedger({ people, codes, labels }: NonNullable<Session["early"]>): Promise<void> {
+    const steps: AccountRecord["steps"] = [];
+    const settings = {
+      approvalMode: false,
+      holdLedgers: HOLD_LEDGERS,
+      people: Object.values(people),
+      known: [people.Mama],
+    };
+    const box = await openSandbox(contracts, settings, (what, receipt) => {
+      steps.push({ what, ...(receipt && { hash: receipt.hash, ledger: receipt.ledger }) });
+      setState({ opening: [...steps] });
+    });
+    const template = box.setup.find(({ what }) => what === "let the phone key propose")!.receipt;
+    sessionStorage.setItem(PAYER, box.line.chain.payer.secret());
+    const record: AccountRecord = {
+      version: 1,
+      registry: contracts.registry,
+      account: box.line.account,
+      openedAt: box.setup[0]!.receipt.ledger,
+      phoneSecret: box.phone.secret(),
+      guardian: { secret: box.guardian.secret() },
+      people,
+      names: { [people.Mama]: "Mama" },
+      labels,
+      codes,
+      slips: [],
+      steps,
+      ownerTemplate: template.resources.toXdr("base64"),
+    };
+    writeRecord(record);
+    setState({ record });
+    this.use(record, box.line);
+    // Nobody has to wait for this. If it fails, `tick` looks again.
+    void this.look().catch(() => {});
   }
 
   /** Picks up the account in the browser's storage. If that fails, {@link tick} tries again. */
@@ -150,13 +169,33 @@ export class Session {
 
   // The phone
 
-  /** Opens an account first, if this browser has none. */
+  /** Answers at once. If this browser has no account yet, one opens while the caller talks. */
   async pickUp(): Promise<void> {
-    if (!getState().record) await this.open();
-    await this.resume();
+    const ready = this.ready();
+    this.greet();
+    try {
+      await ready;
+    } catch (error) {
+      this.hangUp();
+      throw error;
+    }
+  }
+  private ready(): Promise<void> {
+    return getState().record ? this.resume() : this.open();
+  }
+  private greet(): void {
     this.labels = new Labels();
-    for (const label of this.record.labels) this.labels.add(label);
-    this.call = new PhoneCall({ teller: this.the.teller, labels: this.labels, directory: this.directory, pin: PIN });
+    for (const label of this.known.labels) this.labels.add(label);
+    const once = async () => {
+      await this.ready();
+      return this.the.teller;
+    };
+    const teller: Teller = {
+      balance: async () => (await once()).balance(),
+      pay: async (address, amount) => (await once()).pay(address, amount),
+      propose: async (address) => (await once()).propose(address),
+    };
+    this.call = new PhoneCall({ teller, labels: this.labels, directory: this.directory, pin: PIN });
     setState({ call: { line: say.greeting, next: "speech", turn: 1 } });
   }
   hangUp(): void {
@@ -181,7 +220,8 @@ export class Session {
     const reply = await take(call);
     const understood = reply.heard && "do" in reply.heard ? reply.heard : undefined;
     const heard = understood ?? (reply.next === "pin" || reply.next === "code" ? before.heard : undefined);
-    this.change((record) => {
+    // Until the account is open there is nothing to keep: no request was sent.
+    if (readRecord()) this.change((record) => {
       record.labels = this.labels.all();
       if (reply.done) this.keep(record, slipFor(reply.done));
       else if (reply.failure) this.keep(record, { by: "phone", did: "pay", title: said, stamp: "NOT SENT", note: noteFor(reply.failure) });
@@ -194,7 +234,7 @@ export class Session {
 
   /** The six digits this person would read out to the caller. */
   codeFor(person: Person): string {
-    const { codes, people } = this.record;
+    const { codes, people } = this.known;
     const known = Object.keys(codes).find((code) => codes[code]!.address === people[person] && this.directory.find(code));
     return known ?? this.directory.issue(people[person], person);
   }
@@ -203,6 +243,9 @@ export class Session {
 
   cancel(address: string): Promise<void> {
     return this.decide(`Cancel ${this.nameOf(address)}`, "CANCELLED", () => this.the.line.cancel(address));
+  }
+  cancelAll(): Promise<void> {
+    return this.decide("Cancel everyone who is waiting", "CANCELLED", () => this.the.line.cancelAll());
   }
   approve(address: string): Promise<void> {
     return this.decide(`Let ${this.nameOf(address)} in now`, "APPROVED", () => this.the.line.approve(address));
@@ -266,6 +309,7 @@ export class Session {
   async robAgain(): Promise<void> {
     this.forget();
     await this.open();
+    await this.look();
     setState({ busy: "The page plays the thief: it asks to be a payee, with the phone’s key." });
     try {
       await this.askForThief();
@@ -375,6 +419,9 @@ export class Session {
     const record = readRecord();
     if (!record) throw new Error("There is no open account");
     return record;
+  }
+  private get known(): Pick<AccountRecord, "people" | "codes" | "labels"> {
+    return readRecord() ?? this.early ?? this.record;
   }
   /** Changes the stored record. It is read first, since another window may have changed it. */
   private change(edit: (record: AccountRecord) => void): void {

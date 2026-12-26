@@ -10,7 +10,7 @@ import { MicIcon, MutedIcon, SoundIcon } from "./icons.tsx";
 const LETTERS: Record<string, string> = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ", 0: "OPER" };
 const LENGTH = { code: 6, pin: 4 };
 
-const Handset = ({ up }: { up: boolean }) => (
+export const Handset = ({ up }: { up: boolean }) => (
   <svg className={`handset ${up ? "handset--up" : ""}`} viewBox="0 0 600 130" aria-hidden="true">
     <path className="handset__body" d="M34 40C34 14 66 8 112 8h376c46 0 78 6 78 32v48c0 20-14 32-36 32h-72c-22 0-34-12-34-30 0-16-10-24-28-24H204c-18 0-28 8-28 24 0 18-12 30-34 30H70c-22 0-36-12-36-32Z" />
     <path className="handset__shine" d="M70 30c60-10 400-10 460 0" />
@@ -108,14 +108,14 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
 
   return (
     <div className="phone">
-      <Handset up={Boolean(call ?? opening)} />
+      <Handset up={Boolean(call)} />
       <div className="phone__body">
        <div className="phone__talk">
         <div className="phone__card" aria-live="polite">
           {call ? (
             <>
               <p className="phone__said typed">{call.said ? `You ${call.said.startsWith("“") ? "said " : ""}${call.said}` : "Connected"}</p>
-              <p className="phone__line">{busy ?? call.line}</p>
+              <p className="phone__line">{busy && opening ? `Your account is still opening, ${opening.length} of ${STEPS.length} steps done. Then this goes out.` : (busy ?? call.line)}</p>
               <dl className="phone__fields">
                 {fields.map(({ label, value }) => (
                   <div key={label}>
@@ -124,11 +124,6 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
                   </div>
                 ))}
               </dl>
-            </>
-          ) : opening ? (
-            <>
-              <p className="phone__said typed">Connecting, {opening.length} of {STEPS.length}</p>
-              <p className="phone__line">You are getting an account of your own. Watch: Mama is paid at once, and someone new is not.</p>
             </>
           ) : (
             <>
@@ -142,13 +137,13 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
           <button
             type="button"
             className="button button--light"
-            disabled={!ready || Boolean(opening)}
+            disabled={!ready}
             onClick={() => {
               dialTone();
               void act((one) => one.pickUp());
             }}
           >
-            {opening ? "Connecting…" : "Pick up the phone"}
+            Pick up the phone
           </button>
         )}
         {call && next === "nothing" && (

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "../router.tsx";
 import { Pad, spellSeconds, useSecondsUntil, useStampLanding } from "../parts/Slip.tsx";
-import { Opening } from "../parts/OpenAccount.tsx";
+import { Opening, useEarlyAccount } from "../parts/OpenAccount.tsx";
 import { Phone } from "../parts/Phone.tsx";
 import { Problem } from "../parts/Problem.tsx";
 import { act, useStore } from "../session/store.ts";
@@ -9,13 +9,15 @@ import { act, useStore } from "../session/store.ts";
 export function Call() {
   const { record, opening, call } = useStore();
   const [codes, setCodes] = useState<{ name: string; code: string }[]>([]);
+  useEarlyAccount();
+  const people = record?.account ?? (opening ? "early" : undefined);
   useEffect(() => {
-    if (!record) return setCodes([]);
+    if (!people) return setCodes([]);
     void act(async (one) => {
-      await one.resume();
       setCodes((["Kevin", "Eve"] as const).map((name) => ({ name, code: one.codeFor(name) })));
+      await one.resume();
     });
-  }, [record?.account]);
+  }, [people]);
 
   const steps = useScript();
   const next = steps.find(({ done }) => !done);
@@ -32,7 +34,7 @@ export function Call() {
         <Phone codes={codes} next={next?.say} />
         <section aria-label="The message pad">
           <Problem />
-          {opening ? <Opening /> : (
+          {opening ? <Opening>Pick up and talk in the meantime. Only a payment has to wait for this.</Opening> : (
             <>
               <Buzz />
               <h2 className="pad__title">The message pad</h2>
@@ -41,7 +43,6 @@ export function Call() {
                 empty={
                   <>
                     <p>Each payment or new name you confirm becomes a slip here, stamped with the answer.</p>
-                    {!record && !call && <p className="small">Picking up the phone opens an account with test money. Your browser makes the keys.</p>}
                   </>
                 }
               />
