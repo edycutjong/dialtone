@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Dialtone: a telephone that is also a rubber stamp">
+  <rect x="14" y="14" width="484" height="484" rx="104" fill="#F4EBDD" stroke="#2B2118" stroke-width="20"/>
+  <g fill="#2B2118">
+    <!-- the handset, which is the stamp's handle -->
+    <path d="M84 180C84 122 128 98 186 98h140c58 0 102 24 102 82v12c0 16-10 26-26 26h-62c-16 0-26-10-26-26v-6c0-14-8-22-22-22h-72c-14 0-22 8-22 22v6c0 16-10 26-26 26h-62c-16 0-26-10-26-26Z"/>
+    <!-- the neck and the block -->
+    <path d="M222 162h68c0 46 10 78 34 100h60c18 0 30 12 30 30v52H98v-52c0-18 12-30 30-30h60c24-22 34-54 34-100Z"/>
+  </g>
+  <!-- the rubber, inked -->
+  <path fill="#962218" d="M98 358h316v32c0 10-6 16-16 16H114c-10 0-16-6-16-16Z"/>
+</svg>

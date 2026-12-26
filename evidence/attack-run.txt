@@ -1,0 +1,57 @@
+
+
+DIALTONE: the phone key is stolen
+  Opening an account on testnet. This takes about 40 seconds.
+Account    CA34EVAUMES6DLM2XCIPO3UTV24VGXWJUT6O4ZU5IR6YJBERD2R7VBOU
+           https://stellar.expert/explorer/testnet/contract/CA34EVAUMES6DLM2XCIPO3UTV24VGXWJUT6O4ZU5IR6YJBERD2R7VBOU
+Phone key  S...(secret key, removed)
+           It works, and you may have it: it was made for this run and guards only test money.
+Thief      GDQQYNYUJ3FGHBWVJHE5WKFH5TQDIKKILPWDYSXUKDO3ZGS5GS3CNIGJ
+The account holds 100 test XLM. Every attack below is signed with that phone key.
+
+What the key is for
+  [CLEARED]   Pay Mama 1 XLM
+              ledger 6459441  https://stellar.expert/explorer/testnet/tx/a73580a23056c2d6da7b7e0ae395b52a0ba04f2e2a25fad2144d3fa78f5802ff
+  [HOLDING]   Ask for a new payee: the thief  until ledger 6459454, about 60 seconds
+              ledger 6459442  https://stellar.expert/explorer/testnet/tx/d75f6eb45635d34fccf52016f8f44c9d0fb096e82547cf85091a82df44b329d9
+
+What the thief tries
+  [REFUSED]   Pay the thief 1 XLM  PayeeStillHolding (4150): a new payee, still on hold
+              ledger 6459443  https://stellar.expert/explorer/testnet/tx/1ac356953a3f74eed8052c427a619520517d3a4efdeb1504d3dafab26f9c809d
+  [REFUSED]   Pay a stranger 1 XLM  PayeeNotActive (4152): not on the account's list
+              ledger 6459444  https://stellar.expert/explorer/testnet/tx/021f2be4150e6753656ce0cc4dab9534ee6532c52bb3384dee015aba5e3e6812
+  [REFUSED]   Pay Mama 21 XLM, over the daily limit  SpendingLimitExceeded (3221): over the daily limit
+              ledger 6459445  https://stellar.expert/explorer/testnet/tx/a5a953800e641d8cb11a8e3a4722cf07253de4200bb328e8dd7d58b833ceb100
+  [REFUSED]   Approve the thief  NotWhitelistedCall (4153): this key may only pay, and ask for payees
+              ledger 6459446  https://stellar.expert/explorer/testnet/tx/b6d8250aab27cf6ca9558aa04ec4097a526c74b7061a8482dfc2453954b3bebf
+  [REFUSED]   Shorten the hold to one ledger  NotWhitelistedCall (4153): this key may only pay, and ask for payees
+              ledger 6459447  https://stellar.expert/explorer/testnet/tx/dada94408da424dba187296e4f533dde7ed68e447b55276038c4f40add33b9ca
+  [REFUSED]   Give the thief an allowance  NotWhitelistedCall (4153): this key may only pay, and ask for payees
+              ledger 6459448  https://stellar.expert/explorer/testnet/tx/b3659b74346661969a17aa1bc4ade302037db8a2df1307d59342ecb75fdbf172
+  [REFUSED]   Make the phone key an owner  UnvalidatedContext (3002): no rule of the account lets this key do that
+              ledger 6459449  https://stellar.expert/explorer/testnet/tx/e3dd393f96bb3e9626264787ef370d0f63e80bae6cc2399b86df8974a0021686
+  [REFUSED]   Take the new-payee check off payments  UnvalidatedContext (3002): no rule of the account lets this key do that
+              ledger 6459450  https://stellar.expert/explorer/testnet/tx/29796194dbb1e9394b77404ea320bf6c24f47757a4d86461c3b747e2415d6847
+
+Every other door
+  Every function that can change something in the registry, the two policies and the account,
+  and every token call a holder can sign. Simulated on testnet, not sent.
+  29 refused, 2 allowed: ask for a new payee, and pay Mama within the limit.
+  The guardian's key can do 23 of the 29, so there the key was the problem, not the call.
+  Left out: 14 functions that change nothing or that only the network may call, and the
+  signature verifier, which holds no state. See every name with: pnpm attack --all
+
+What the hold does not stop
+  Ledger 6459451. 3 to go until the hold ends.
+  Nobody cancelled the thief, so now they can be paid like anyone else.
+  [CLEARED]   Pay the thief 19 XLM, all that is left of the daily limit
+              ledger 6459455  https://stellar.expert/explorer/testnet/tx/4fb1eea70623f7db15f509f5291caf3d0804293c7fff8cc41839a9907021b849
+  [REFUSED]   Pay the thief 1 XLM more  SpendingLimitExceeded (3221): over the daily limit
+              ledger 6459456  https://stellar.expert/explorer/testnet/tx/265a0a6221ad02b47708810a2db7f566724c5aebfd69ae69c7fae2847d2e8562
+
+9 attacks refused on the ledger, in 100 seconds.
+A stolen phone key cannot pay a stranger while the hold lasts, and never more than 20 XLM a day.
+The hold is time for the guardian to cancel. If nobody looks, the limit is all that is left.
+In approval mode, waiting does not help the thief either: see account 2 in pnpm demo.
+Add your own attack to the list in packages/core/src/chain/attacks.ts and run this again.
+To see why one failed, open https://lab.stellar.org/transaction/dashboard, choose Testnet, and paste its hash.

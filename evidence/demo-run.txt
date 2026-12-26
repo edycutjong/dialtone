@@ -1,0 +1,123 @@
+
+
+DIALTONE: pay by phone, on Stellar testnet
+An elderly parent pays by phone. Anyone who tricks them, or steals the phone's key, wants to be paid too.
+Watch what happens to a new name: it cannot be paid at once, and the guardian can stop it.
+
+Every transaction is real, on testnet, and sent now. The families are made up, and so are their keys.
+The words are typed here, not spoken, and the guardian signs with a plain key, not a passkey.
+
+Two families open an account
+  Opening two accounts on testnet. This takes about 40 seconds.
+  Each has 100 test XLM and may send 20 a day. The guardian has added Mama.
+  On account 1 a new payee waits 12 ledgers, about 60 seconds. A real account would use about a day.
+  On account 2 a new payee waits until the guardian says yes.
+
+1. Pay someone the guardian knows
+  Account 1, timed hold
+    Caller  "Send five lumens to Mama"
+    Line    Five lumens, to Mama. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Done. Five lumens went to Mama. Your receipt ends in 5 F 8 C.
+  [CLEARED]   Pay Mama 5 XLM
+              ledger 6459415  https://stellar.expert/explorer/testnet/tx/47fea407d38cc2fffb0e0bcfac52489dc797f1b67792b755b7cc90980f055f8c
+  Account 2, guardian approves: the same call
+  [CLEARED]   Pay Mama 5 XLM
+              ledger 6459415  https://stellar.expert/explorer/testnet/tx/261c8a558a6cf283ae0f56138778952fc802f7327e3abf6f850f11a4c61d036a
+
+2. Add someone new, and try to pay them at once
+  Account 1, timed hold
+    Caller  "Add Kevin"
+    Line    Please key in the six-digit code Kevin gave you.
+    Caller  presses 560074
+    Line    Add Kevin as a new name. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    I have asked for Kevin. New names have to wait before you can pay them.
+  [HOLDING]   New payee: Kevin  until ledger 6459428
+              ledger 6459416  https://stellar.expert/explorer/testnet/tx/bf0e05605a50f98955a64ca9baa3af141548747169f626bdb1bdd37f0a835433
+  Account 2, guardian approves: the same call
+  [HOLDING]   New payee: Kevin  until the guardian says yes
+              ledger 6459416  https://stellar.expert/explorer/testnet/tx/a192352406e931ea044813d4047b10ae9f9819b38e7045735680afb1639023ea
+  Account 1, timed hold
+    Caller  "Pay Kevin five lumens"
+    Line    Five lumens, to Kevin, whose address ends in F 5 L 6. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Nothing was sent. Kevin is new, and still on hold.
+  [REFUSED]   Pay Kevin 5 XLM  PayeeStillHolding (4150): a new payee, still on hold
+              ledger 6459417  https://stellar.expert/explorer/testnet/tx/bd6c9ac0ca5076dd445c467effea1781615ba2b7f0ec6540323c90ab2035f74f
+  Account 2, guardian approves
+    Caller  "Pay Kevin five lumens"
+    Line    Five lumens, to Kevin, whose address ends in 6 3 U 3. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Nothing was sent. Kevin is new, so your guardian has to say yes first.
+  [REFUSED]   Pay Kevin 5 XLM  PayeeAwaitingApproval (4151): a new payee, not approved yet
+              ledger 6459417  https://stellar.expert/explorer/testnet/tx/0cb7426bb1477a562921f5223ae8cbd71c85710b64f27c32400f81fa3d9de246
+
+3. The guardian sees a name they do not like
+  Account 1, timed hold
+    Caller  "Add Eve"
+    Line    Please key in the six-digit code Eve gave you.
+    Caller  presses 771059
+    Line    Add Eve as a new name. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    I have asked for Eve. New names have to wait before you can pay them.
+  [HOLDING]   New payee: Eve  until ledger 6459430
+              ledger 6459418  https://stellar.expert/explorer/testnet/tx/e38ec8811912c9c12182ee97ef3145394d1e2c22c63b4a6b2065658d6b2259cc
+  [CANCELLED] Cancel Eve  signed by the guardian's key
+              ledger 6459419  https://stellar.expert/explorer/testnet/tx/2218cffb15ae3b84b64c1c4e66c120f455c920c611a0d53a3532d489b8dbeea0
+
+4. Everyone waits
+  Ledger 6459421. 9 to go until every hold is over.
+  Ledger 6459424. 6 to go until every hold is over.
+  Ledger 6459427. 3 to go until every hold is over.
+  Ledger 6459430. Every hold is over.
+
+5. The same payments again
+  Account 1, timed hold
+    Caller  "Pay Kevin one lumen"
+    Line    One lumen, to Kevin, whose address ends in F 5 L 6. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Done. One lumen went to Kevin. Your receipt ends in B D A C.
+  [CLEARED]   Pay Kevin 1 XLM
+              ledger 6459431  https://stellar.expert/explorer/testnet/tx/a847934b8c3e639f6611aed5c4468834a783150d35bfec837a2e6bcd37b0bdac
+    Caller  "Pay Eve one lumen"
+    Line    One lumen, to Eve, whose address ends in R P 5 F. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Nothing was sent. Eve is not on your account's list.
+  [REFUSED]   Pay Eve 1 XLM  PayeeNotActive (4152): not on the account's list
+              ledger 6459432  https://stellar.expert/explorer/testnet/tx/0f44a9c311636971d080d5c3ddcec1eda9c6b1efd24023116665e6b8038b4067
+    Caller  "Add Eve"
+    Line    Please key in the six-digit code Eve gave you.
+    Caller  presses 233462
+    Line    Add Eve as a new name. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Nothing was added. Eve was stopped by your guardian.
+  [REFUSED]   New payee: Eve  InCooldown (4107): cancelled a short while ago
+              ledger 6459433  https://stellar.expert/explorer/testnet/tx/974d29a368c605c676b854a63c7347389406575dfa8a55e5ba2a9675f35b283a
+  Account 2, guardian approves
+    Caller  "Pay Kevin one lumen"
+    Line    One lumen, to Kevin, whose address ends in 6 3 U 3. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Nothing was sent. Kevin is new, so your guardian has to say yes first.
+  [REFUSED]   Pay Kevin 1 XLM  PayeeAwaitingApproval (4151): a new payee, not approved yet
+              ledger 6459431  https://stellar.expert/explorer/testnet/tx/96f4c390479a262de1d3d5f7da27799fedfb5a1d3bf8a73665b51b90b1fd330c
+  [APPROVED]  Approve Kevin  signed by the guardian's key
+              ledger 6459434  https://stellar.expert/explorer/testnet/tx/e3b349a544924f40d5f4224e49f08082deb9fd9378574fc5a4f554979b43cbaf
+    Caller  "Pay Kevin one lumen"
+    Line    One lumen, to Kevin, whose address ends in 6 3 U 3. Enter your PIN to confirm.
+    Caller  presses ****
+    Line    Done. One lumen went to Kevin. Your receipt ends in E 6 7 5.
+  [CLEARED]   Pay Kevin 1 XLM
+              ledger 6459435  https://stellar.expert/explorer/testnet/tx/dc97a47726813910237efff150bcdd8bf67fd6f7f43fbe1172b12c0bc3fbe675
+
+What everyone received, read from the ledger
+  Account 1, timed hold: Mama 5 XLM, Kevin 1, Eve 0. 94 XLM left.
+  Account 2, guardian approves: Mama 5 XLM, Kevin 1, Eve 0. 94 XLM left.
+
+4 payments cleared and 5 requests refused in 127 seconds.
+The new name could not be paid until the hold ended, or until the guardian said yes. The cancelled one never was.
+Contracts on testnet refused each request, not this program. Every refusal is a failed transaction you can open.
+To see why one failed, open https://lab.stellar.org/transaction/dashboard, choose Testnet, and paste its hash.
+Account 1, timed hold: https://stellar.expert/explorer/testnet/contract/CBQPZAYZS4UFPOWNN2C5ZP745KWW2ZPNJ2FC6KTB7CME3YFAQ4KUWKX3
+Account 2, guardian approves: https://stellar.expert/explorer/testnet/contract/CDKBRO6JQFYJQ7KWABAHDHKJQDNFHWN6JME4BX6BWXVEJZYTOXYG3EBC
+Next: pnpm attack hands you the phone key, and tries to steal with it.
