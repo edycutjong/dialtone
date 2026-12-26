@@ -1,0 +1,33 @@
+{
+  "ranAt": "2026-12-26T19:35:28.014Z",
+  "url": "https://dialtone.edycu.dev",
+  "passkeys": "Chrome's virtual authenticators, the second a copy of the first",
+  "account": "CC3U7JNDU3USCRK5ZEQDRS2M6D364EXLFJKZPP5HSPK3ZXWML2BZZGFN",
+  "steps": [
+    {
+      "what": "a second browser follows the account with nothing but the link"
+    },
+    {
+      "what": "it rings and shows a notification when the phone asks for Kevin",
+      "tx": "7f68744c924d4c3d98a271037cda1ca0e30145be0bb50e603178aa2b6a73d242",
+      "seconds": 2.3
+    },
+    {
+      "what": "without a passkey on the account it can only look"
+    },
+    {
+      "what": "a device without the passkey cannot cancel"
+    },
+    {
+      "what": "with a copy of the passkey it cancels Kevin, and the first browser sees it",
+      "tx": "ed03c5d1eec1e213fe64094198c8b164478c04a77186c0ad214bc1fef7a7fb0b"
+    },
+    {
+      "what": "one signature cancels everybody who waits",
+      "tx": "38163d4a8340949e10fa636f187c42bb7c484761713928cac2ad2e9f759556d2"
+    },
+    {
+      "what": "without the network it says that it cannot warn, and recovers"
+    }
+  ]
+}
