@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { chromium, type Page } from "playwright-core";
+import { chromium, type Locator } from "playwright-core";
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
@@ -34,7 +34,7 @@ const complaints: string[] = [];
 
 const browser = await chromium.launch({ channel: "chrome" });
 const context = await browser.newContext({
-  viewport: { width, height: width < 600 ? 812 : 900 },
+  viewport: { width, height: width < 600 ? 812 : 800 },
   ...(width < 600 && { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }),
 });
 const page = await context.newPage();
@@ -90,6 +90,10 @@ async function decided(what: string, text: RegExp, work: () => Promise<unknown>)
   steps.push({ what, stamp: "DONE", tx, at: seconds() });
   console.log(`${String(seconds()).padStart(6)} s  DONE      ${what} ${tx.slice(0, 8)}`);
 }
+async function inView(what: Locator, name: string) {
+  const [bottom, height] = await what.evaluate((one) => [one.getBoundingClientRect().bottom, innerHeight]);
+  assert.ok(bottom! <= height!, `${name} ends at ${bottom} px, in a window of ${height}`);
+}
 async function type(sentence: string) {
   await page.getByLabel("Say it, or type it").fill(sentence);
   await page.getByRole("button", { name: "Say", exact: true }).click();
@@ -117,9 +121,10 @@ try {
   console.log(`${openedIn} s  to open the account`);
   await type("Send five lumens to Mama");
   await page.getByText("Five lumens, to Mama. Enter your PIN to confirm.").waitFor(SLOW);
-  assert.ok(await page.getByText("Your PIN is").evaluate((note) => note.getBoundingClientRect().bottom < innerHeight), "the PIN is in view");
+  await inView(page.getByText("Your PIN is"), "the PIN");
   await shoot("read-back");
   await slip("Pay Mama 5 XLM", "CLEARED", undefined, pin);
+  if (width > 600) await inView(page.locator(".ideas .is-next"), "what to say next");
   await shoot("paid");
   await type("Add Kevin");
   await button("Key it in for me").click();

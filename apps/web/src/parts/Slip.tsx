@@ -62,7 +62,7 @@ export function Slip({
                 {slip.error} <span>{slip.code}</span>
               </p>
             )}
-            {slip.by === "phone" && slip.stamp === "REFUSED" && slip.hash && <p>Signed and sent. The account’s contract said no.</p>}
+            {slip.by === "phone" && slip.stamp === "REFUSED" && slip.hash && <p>Signed and sent. {slip.did === "pay" ? "The account’s contract" : "The contract that keeps the list"} said no.</p>}
             {children ?? (slip.note && <p>{slip.note}</p>)}
           </div>
         </div>

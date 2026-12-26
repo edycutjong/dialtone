@@ -146,7 +146,7 @@ function Wait({ held, until, took }: { held: string | undefined; until: number |
         <h3>You got away with {took} XLM.</h3>
         <p>
           That is all the daily limit had left. The other {Number(balance ?? 0n) / 1e7} XLM are out of your reach today. If the guardian had cancelled you
-          during the hold, or had chosen “Wait for my OK”, you would have nothing.
+          in time, or had left you waiting under “Wait for my OK”, you would have nothing.
         </p>
         <div className="wait__do">
           <button
@@ -154,11 +154,11 @@ function Wait({ held, until, took }: { held: string | undefined; until: number |
             className="button button--main"
             disabled={Boolean(busy)}
             onClick={() => {
-              void act(async (one) => one.forget());
               go("/guardian");
+              void act((one) => one.robAgain());
             }}
           >
-            Start over, and stop the thief
+            Now be the guardian, and stop it
           </button>
           <button type="button" className="button button--quiet" disabled={Boolean(busy)} onClick={() => void act((one) => one.cashOut())}>Try one more</button>
         </div>
@@ -170,7 +170,7 @@ function Wait({ held, until, took }: { held: string | undefined; until: number |
       <aside className="wait wait--over">
         <h3>Nobody stopped you.</h3>
         <p>
-          You are on the list now: the hold ran out, or the guardian let you in. Only the daily limit is left. This is what Dialtone does not prevent,
+          You are on the list now: the hold ran out, or the guardian let you in. Until the guardian takes you off it, only the daily limit stands in your way. This is what Dialtone does not prevent,
           and why “Wait for my OK” exists.
         </p>
         <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cashOut())}>Take what the limit allows</button>

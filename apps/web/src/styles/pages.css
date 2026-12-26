@@ -30,6 +30,8 @@
 .script .tick { font-size: 1.15rem; }
 .call { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); gap: 2.6rem; align-items: start; }
 .page--call .page__head { max-width: none; margin-bottom: 1.4rem; }
+.page--talking .page__head { margin-bottom: 0.9rem; }
+.page--talking .page__head p { display: none; }
 .page--call h1 { font-size: clamp(2.4rem, 4.6vw, 3.4rem); }
 .page--call .form { padding: 1.4rem 1.3rem; }
 .page--call .form h2 { font-size: 1.8rem; }

@@ -251,19 +251,37 @@ export class Session {
 
   // The thief
 
+  /** Asks for the thief as a new payee, if nobody has yet. */
+  private async askForThief(): Promise<void> {
+    const { Thief } = this.record.people;
+    if (getState().payees[Thief]?.state !== "Absent") return;
+    const asked = await this.the.teller.propose(Thief);
+    this.change((record) => {
+      record.names[Thief] = "the thief";
+      this.keep(record, { by: "thief", did: "add", title: "Ask for a new payee: the thief", address: Thief, ...result(asked, "HOLDING") });
+    });
+  }
+
+  /** The same theft again, on a new account, with the visitor on the other side. */
+  async robAgain(): Promise<void> {
+    this.forget();
+    await this.open();
+    setState({ busy: "Somewhere, a thief is asking to be a payee." });
+    try {
+      await this.askForThief();
+    } finally {
+      setState({ busy: undefined });
+      await this.look();
+    }
+  }
+
   async attack(id: AttackId): Promise<void> {
     const { line, teller } = this.the;
     const { people } = this.record;
     const stranger = Keypair.random().publicKey();
     setState({ busy: "Signed with the stolen key. The account is deciding." });
     try {
-      if (id === "pay held" && getState().payees[people.Thief]?.state === "Absent") {
-        const asked = await teller.propose(people.Thief);
-        this.change((record) => {
-          record.names[people.Thief] = "the thief";
-          this.keep(record, { by: "thief", did: "add", title: "Ask for a new payee: the thief", address: people.Thief, ...result(asked, "HOLDING") });
-        });
-      }
+      if (id === "pay held") await this.askForThief();
       const later = getState().ledger + 1_000;
       const phone = Keypair.fromSecret(this.record.phoneSecret);
       const all = attacksOn(line, { phone, known: people.Mama, thief: people.Thief, stranger, later });
@@ -297,14 +315,12 @@ export class Session {
   /** Reads everything the pages show. */
   async look(): Promise<void> {
     const { line } = this;
-    if (!line || !getState().record) return;
-    // From the ledger, since a stolen key can ask for a payee from anywhere.
-    const strangers = (await line.pending()).filter((address) => this.record.names[address] === undefined);
-    if (strangers.length) this.change(({ names }) => strangers.forEach((address) => void (names[address] ??= UNNAMED)));
-    const { record } = this;
+    const { record } = getState();
+    if (!line || !record) return;
     const who = [...new Set([...Object.values(record.people), ...Object.keys(record.names)])];
-    const [ledger, rules, balance, spent, thief, feed, ...states] = await Promise.all([
+    const [ledger, pending, rules, balance, spent, thief, feed, ...states] = await Promise.all([
       line.chain.ledger(),
+      line.pending(),
       line.rules(),
       line.balanceOf(line.account),
       line.spent(),
@@ -314,6 +330,13 @@ export class Session {
       ...who.map((address) => line.status(address)),
     ]);
     if (this.line !== line) return;
+    // From the ledger, since a stolen key can ask for a payee from anywhere.
+    const asked = feed.flatMap(({ name, topics }) => (name === "payee_proposed" && topics[1] ? [topics[1]] : []));
+    const strangers = [...pending, ...asked].filter((address) => this.record.names[address] === undefined);
+    if (strangers.length) {
+      this.change(({ names }) => strangers.forEach((address) => void (names[address] ??= UNNAMED)));
+      return this.look();
+    }
     const payees = Object.fromEntries(who.map((address, i) => [address, states[i]!]));
     const stolen = thief - STARTED_WITH;
     setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.reverse(), payees });
@@ -322,19 +345,20 @@ export class Session {
   /** Follows the ledger, and notices when somebody starts to wait. */
   private async tick(): Promise<void> {
     this.ticking = true;
-    let lost = false;
+    let [lost, away] = [false, false];
     while (getState().record) {
       await new Promise((resolve) => setTimeout(resolve, TICK_MS));
+      away ||= document.hidden;
       if (document.hidden || getState().busy) continue;
       const { payees, rules } = getState();
       const waiting = Object.values(payees).some(({ state }) => state === "Holding" || state === "AwaitingApproval");
       try {
-        lost ||= !this.line;
+        lost ||= !this.line || !rules;
         if (!this.line) await this.resume();
-        else if (waiting || !rules || (await this.line.pending()).length) await this.look();
+        else if (waiting || away || !rules || (await this.line.pending()).length) await this.look();
         else setState({ ledger: await this.line.chain.ledger(), ledgerSeenAt: Date.now() });
         if (lost) setState({ problem: undefined });
-        lost = false;
+        lost = away = false;
       } catch (error) {
         lost = true;
         console.warn("Could not read the ledger", error);
@@ -390,4 +414,4 @@ function slipFor({ did, payee, amount, outcome }: NonNullable<Reply["done"]>): O
 }
 
 const noteFor = (failure: Error) =>
-  failure instanceof Unconfirmed ? `Sent, but not confirmed: ${failure.hash}` : "The network did not take it.";
+  failure instanceof Unconfirmed ? `Sent, but not confirmed: ${failure.hash}` : "It did not go through.";

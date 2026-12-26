@@ -27,7 +27,7 @@ const Handset = ({ up }: { up: boolean }) => (
 
 /** `next` is what the visitor could say now, to see the story. */
 export function Phone({ codes, next: hint }: { codes: { name: string; code: string }[]; next: string | undefined }) {
-  const { call, busy, record, opening, ready } = useStore();
+  const { call, busy, record, opening, ready, payees } = useStore();
   const [typed, setTyped] = useState("");
   const [digits, setDigits] = useState("");
   const [down, setDown] = useState("");
@@ -97,8 +97,11 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
     { label: "Amount", value: amount === undefined ? "" : amount === "everything" ? "everything" : `${Number(amount) / 1e7} XLM` },
   ];
   const known = (who: string) => record?.labels.some(({ name }) => name === who);
-  const about = (who: string) => (known(who) ? `Pay ${who} one lumen` : `Add ${who}`);
-  const ideas = ["Send five lumens to Mama", about("Kevin"), ...(known("Kevin") ? [about("Eve")] : []), "How much do I have?"];
+  const met = (who: "Kevin" | "Eve") => record && (payees[record.people[who]]?.state ?? "Absent") !== "Absent";
+  // Somebody the guardian cancelled cannot be asked for again so soon.
+  const about = (who: "Kevin" | "Eve") => (known(who) ? [`Pay ${who} one lumen`] : met(who) ? [] : [`Add ${who}`]);
+  const all = ["Send five lumens to Mama", ...about("Kevin"), ...(met("Kevin") ? about("Eve") : []), "How much do I have?"];
+  const ideas = hint && all.includes(hint) ? [hint, ...all.filter((idea) => idea !== hint)] : all;
   const asked = heard && "payee" in heard ? heard.payee?.toLowerCase() : undefined;
   const theirs = codes.find(({ name }) => name.toLowerCase() === asked) ?? codes[0];
 
@@ -124,7 +127,7 @@ export function Phone({ codes, next: hint }: { codes: { name: string; code: stri
           ) : opening ? (
             <>
               <p className="phone__said typed">Connecting, {opening.length} of {STEPS.length}</p>
-              <p className="phone__line">One moment. You are getting an account of your own.</p>
+              <p className="phone__line">You are getting an account of your own. Watch: Mama is paid at once, and someone new is not.</p>
             </>
           ) : (
             <>

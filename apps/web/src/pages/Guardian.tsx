@@ -32,6 +32,10 @@ export function Guardian() {
           <Busy />
 
           <section aria-label="Waiting for you">
+            {waiting.map(([address, status]) => (
+              <Waiting key={address} record={record} address={address} until={status.state === "Holding" ? status.until : undefined} hold={rules?.holdLedgers ?? 24} />
+            ))}
+            {stopped.map((one) => <Stopped key={one.address} record={record} {...one} />)}
             {!rules && <p className="calm">Reading the ledger…</p>}
             {rules && waiting.length === 0 && (
               <p className="calm">
@@ -39,10 +43,6 @@ export function Guardian() {
                 {newcomer && <><Link to="/call">Pick up the phone</Link> and say “Add {newcomer}”, then come back. You can keep both pages open, side by side.</>}
               </p>
             )}
-            {waiting.map(([address, status]) => (
-              <Waiting key={address} record={record} address={address} until={status.state === "Holding" ? status.until : undefined} hold={rules?.holdLedgers ?? 24} />
-            ))}
-            {stopped.map((one) => <Stopped key={one.address} record={record} {...one} />)}
           </section>
 
           <section>
@@ -95,7 +95,7 @@ function Waiting({ record, address, until, hold }: { record: AccountRecord; addr
             <p className="waiting__name typed">{name}</p>
             <p className="small">
               {nameIn(record, address) === UNNAMED
-                ? "Asked for with the phone’s key, but not from this browser. No name came with it."
+                ? "This browser did not ask for them, but somebody with the phone’s key did. No name came with it."
                 : "That is what the caller called them. Do you know who it is?"}
             </p>
           </div>
@@ -134,8 +134,10 @@ function Stopped({ record, address, until }: { record: AccountRecord; address: s
           <Stamp name="CANCELLED" land />
         </div>
         <p>
-          They cannot be paid: not with the PIN, and not with a stolen key.
-          {seconds > 0 && <> The phone cannot ask for them again for about {spellSeconds(seconds)}{seconds < 600 && " minutes"}.</>}
+          They cannot be paid now: not with the PIN, and not with the phone’s key.{" "}
+          {seconds > 0
+            ? `The phone cannot ask for them again for about ${Math.ceil(seconds / 60)} minutes. If it asks after that, the wait starts all over.`
+            : "If the phone asks for them again, the wait starts all over."}
         </p>
         {(known || thief) && (
           <p className="waiting__proof">

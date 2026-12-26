@@ -4,7 +4,8 @@
  *   1. a thief who robs an account that has spent nothing yet;
  *   2. a stolen key used somewhere else, which the guardian still has to see;
  *   3. a guardian who turns down the second passkey prompt, and then finishes;
- *   4. a reload while the network does not answer.
+ *   4. a reload while the network does not answer;
+ *   5. the thief gets away with it, and the visitor plays it again as the guardian.
  *
  *   node e2e/edges.ts [url]
  */
@@ -77,6 +78,24 @@ try {
   await page.getByText("How long is the wait?").waitFor(SLOW);
   await page.getByText("Stellar testnet did not answer").waitFor({ ...SLOW, state: "hidden" });
   pass("without the network the page says so, and it recovers by itself");
+
+  await page.getByRole("button", { name: "Throw this account away" }).click();
+  await button("Open a test account").click();
+  await page.getByText("How long is the wait?").waitFor(SLOW);
+  await page.getByText("1 minute").click();
+  await page.locator(".feed li", { hasText: "The wait is now 12 ledgers" }).waitFor(SLOW);
+  await go("Thief");
+  await button(/Add yourself/).click();
+  await button("Take what the limit allows").waitFor({ timeout: 150_000 });
+  await button("Take what the limit allows").click();
+  await page.getByText("You got away with 20 XLM.").waitFor(SLOW);
+  await button("Now be the guardian, and stop it").click();
+  await button("Cancel The thief").click(SLOW);
+  await page.locator(".waiting", { hasText: "You said no" }).waitFor(SLOW);
+  await page.getByRole("link", { name: "Be the thief again, and see" }).click();
+  await button(/Add yourself/).click();
+  await page.locator(".pad > li", { hasText: "PayeeNotActive" }).first().waitFor(SLOW);
+  pass("after a theft, the visitor is the guardian of the next one, and stops it");
 } catch (error) {
   await page.screenshot({ path: "failed-edges.png", fullPage: true });
   throw error;

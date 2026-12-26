@@ -9,7 +9,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
   gap: 1.3rem 1.8rem;
-  padding: 4.2rem 1.8rem 1.8rem;
+  padding: 3.1rem 1.8rem 1.8rem;
   border-radius: 34px 34px 26px 26px;
   background: linear-gradient(#423325, #2b2118 30%, #241a12);
   color: var(--bg);
