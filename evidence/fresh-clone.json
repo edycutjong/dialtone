@@ -1,0 +1,570 @@
+{
+  "commit": "3d25a0207c1cf7720ce9a73e0438529369db5622",
+  "node": "v22.22.0",
+  "platform": "darwin arm64",
+  "seconds": {
+    "install": 4,
+    "demo1": 148,
+    "demo2": 145,
+    "attack": 122
+  },
+  "demo": [
+    {
+      "ranAt": "2026-12-26T14:42:56.815Z",
+      "holdLedgers": 12,
+      "seconds": 146,
+      "phases": {
+        "open": 40,
+        "known payee": 5,
+        "new payee": 10,
+        "cancel": 10,
+        "wait": 56,
+        "after the hold": 23
+      },
+      "steps": [
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Mama 5 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454512,
+          "tx": "bd3ed664bef5a850be4b39fdb1c3d2c809741f7f800dd317dc9916472c903531"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Mama 5 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454512,
+          "tx": "54fc7fd24f7bcb49063107bcf0ee1a0662db034a005ac22ef0efc6aa4e802392"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Kevin",
+          "stamp": "HOLDING",
+          "ledger": 6454513,
+          "tx": "9c8682ff6dbb620491927253cc89da624b683362ff4f8162799239a823d59034"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "New payee: Kevin",
+          "stamp": "HOLDING",
+          "ledger": 6454513,
+          "tx": "4526b35ee6a1aa420fbb74d7a0d4b0468999ab6cd2584bf3762828bfd13649bd"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Kevin 95 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeStillHolding",
+          "ledger": 6454514,
+          "tx": "295efe0dc22854de03124afa03bf744d0736f21ec46f438dbde8673b2f59b840"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 95 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeAwaitingApproval",
+          "ledger": 6454514,
+          "tx": "858f41673f103813f013253713f96eff61252cb14105ff7ab320843f5d7d0083"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Eve",
+          "stamp": "HOLDING",
+          "ledger": 6454515,
+          "tx": "98d78fb04ec17e89fe5409c42558a37c94610b4104504d4912f6fd200a521d36"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Cancel Eve",
+          "stamp": "CANCELLED",
+          "ledger": 6454516,
+          "tx": "e38144e343ba803b980f437443666b31c0d43bfca31c078d56a4d526c8c3cbb1"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454528,
+          "tx": "f76e0c634140991f735f004ebbcf024c52a4f41458151b47f6ee830b777993d6"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Eve 1 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeNotActive",
+          "ledger": 6454529,
+          "tx": "1ac1187c03befd5e976db45a91f133c871389c8284f9c0ea24cdc958064868cc"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Eve",
+          "stamp": "REFUSED",
+          "error": "InCooldown",
+          "ledger": 6454530,
+          "tx": "6ff6b0ba6628a838cb6478a9b0206979e1e1c6dbafebc843dc013a794d70346c"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeAwaitingApproval",
+          "ledger": 6454528,
+          "tx": "d66923876a992da1bf1ee908d17faeb064176c44cd7b61190591f5cc2a40748e"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Approve Kevin",
+          "stamp": "APPROVED",
+          "ledger": 6454531,
+          "tx": "5c2305bc10aab7d3c311c4c56c37a4f97c25f100f758345975e5595cbacc8796"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454532,
+          "tx": "93fb96b300ee69ac2316665197782de6cb11429380ba58c1785d424b740aae3b"
+        }
+      ],
+      "balances": [
+        {
+          "account": "Account 1, timed hold",
+          "address": "CBCTOLUQRMBMJ3QBETHXOT764EAAY7KI2RF4Q5C2SJ7WSQ5MWDAHOHK5",
+          "received": {
+            "Mama": 5,
+            "Kevin": 1,
+            "Eve": 0
+          },
+          "left": 94
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "address": "CB3SCPWNOPID4PJJM7SF7OXNXAO2QW7DVCVCRSSMG4FBSE4OVUVD4SKH",
+          "received": {
+            "Mama": 5,
+            "Kevin": 1,
+            "Eve": 0
+          },
+          "left": 94
+        }
+      ]
+    },
+    {
+      "ranAt": "2026-12-26T14:45:24.118Z",
+      "holdLedgers": 12,
+      "seconds": 145,
+      "phases": {
+        "open": 37,
+        "known payee": 5,
+        "new payee": 10,
+        "cancel": 10,
+        "wait": 56,
+        "after the hold": 25
+      },
+      "steps": [
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Mama 5 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454541,
+          "tx": "da9de4a194178435b36eaa1cc76db81d6e6d1f7a350d5cd9e0e9989ab12789f3"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Mama 5 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454541,
+          "tx": "ad4da6c9822700ace00950cd7de26d61799102139beab55f33f964ea6414f3a0"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Kevin",
+          "stamp": "HOLDING",
+          "ledger": 6454542,
+          "tx": "fdf5d172bade76b3bae238321dfe8a71f1ba025fd2791710157ab8d01da215ae"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "New payee: Kevin",
+          "stamp": "HOLDING",
+          "ledger": 6454542,
+          "tx": "adf0eacead4105854e161b82dff09f37ee06a95e9f0d65f466db00d9d140a2b6"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Kevin 95 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeStillHolding",
+          "ledger": 6454543,
+          "tx": "b290df3d2c9986638bc0d6584634089ccd6652ac2ec8aa05fb5e9e216b493c27"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 95 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeAwaitingApproval",
+          "ledger": 6454543,
+          "tx": "bb2d9181c818c228a13a0ff78baa1b12edc7b1f552a892e918a516ae6cd81ac0"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Eve",
+          "stamp": "HOLDING",
+          "ledger": 6454544,
+          "tx": "dac50187090dced418a5339e2b6121b3f5b1a7f372563a64663131c51cc589a9"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Cancel Eve",
+          "stamp": "CANCELLED",
+          "ledger": 6454545,
+          "tx": "acf87e9dd3b5168ba97f3af5fc90c185da424d08e85678903321753c8fc9b3bb"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454557,
+          "tx": "4a30e1d30e122c7c72d87061c0eadc02431195e5039863154798755f036d79c9"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "Pay Eve 1 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeNotActive",
+          "ledger": 6454558,
+          "tx": "17dbaa7f9adc38b36962454b357b087be6467de0e13190f1f0b6ee861f4fa0d0"
+        },
+        {
+          "account": "Account 1, timed hold",
+          "what": "New payee: Eve",
+          "stamp": "REFUSED",
+          "error": "InCooldown",
+          "ledger": 6454559,
+          "tx": "aa10cc4437a85793b34af78b1f5e4c990eefd6af14231022665b860aca5fffa2"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "REFUSED",
+          "error": "PayeeAwaitingApproval",
+          "ledger": 6454557,
+          "tx": "4daed77530bc65a0a084758d513ac9b791367b43b58a3fd588ace87465e96133"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Approve Kevin",
+          "stamp": "APPROVED",
+          "ledger": 6454560,
+          "tx": "8ab52333cc196b436775bf0d37bbc54a24a8ad2ed546aeb36d61827ef35c7454"
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "what": "Pay Kevin 1 XLM",
+          "stamp": "CLEARED",
+          "ledger": 6454561,
+          "tx": "88f5e556cbe8ecf236bd8a33b55e461e53e4621e9570e8d3e386cd838f472896"
+        }
+      ],
+      "balances": [
+        {
+          "account": "Account 1, timed hold",
+          "address": "CCTYQOJORQHML4CHIQBJCQXCGKMX2QYLIICRP3P7GUWCBSLRKEJCEDNC",
+          "received": {
+            "Mama": 5,
+            "Kevin": 1,
+            "Eve": 0
+          },
+          "left": 94
+        },
+        {
+          "account": "Account 2, guardian approves",
+          "address": "CBHIZPMXPWNBS43JIHX3TANDDMB2ZE3XBVTDRIWAXK3ASBMWX76DDHLL",
+          "received": {
+            "Mama": 5,
+            "Kevin": 1,
+            "Eve": 0
+          },
+          "left": 94
+        }
+      ]
+    }
+  ],
+  "attack": {
+    "ranAt": "2026-12-26T14:47:49.502Z",
+    "seconds": 121,
+    "account": "CDOPKL3KHYXKEM4FVXBYU563QGG37RTUUWYJVJNVRBYGIIX3YTPFMSTD",
+    "holdLedgers": 12,
+    "attacks": [
+      {
+        "what": "Pay the thief 1 XLM, before the hold ends",
+        "error": "PayeeStillHolding",
+        "code": 4150,
+        "ledger": 6454573,
+        "tx": "75d0c44adf4e6f533a4958ce32bbba89038e38827636531f0ee44295c014c18a"
+      },
+      {
+        "what": "Pay a stranger 1 XLM",
+        "error": "PayeeNotActive",
+        "code": 4152,
+        "ledger": 6454574,
+        "tx": "efd7c6b9793117d0dd1e43c70349391498626d899ba547cbadd015c90dee4304"
+      },
+      {
+        "what": "Pay Mama 21 XLM, over the daily limit",
+        "error": "SpendingLimitExceeded",
+        "code": 3221,
+        "ledger": 6454575,
+        "tx": "4b145ce703d4677b190fdf00c0b144b601bf94bb6110bb7591c8b6b4e0b480d4"
+      },
+      {
+        "what": "Approve the thief",
+        "error": "NotWhitelistedCall",
+        "code": 4153,
+        "ledger": 6454576,
+        "tx": "636e50e51edfd5fefaf88f53f2e08791fa7ac1170069f8533d87f1c86e524013"
+      },
+      {
+        "what": "Shorten the hold to one ledger",
+        "error": "NotWhitelistedCall",
+        "code": 4153,
+        "ledger": 6454577,
+        "tx": "023f9bcf1355c916933e4b70c391c4877b5f6e1992c169a07a21c682f13bf2fd"
+      },
+      {
+        "what": "Give the thief an allowance",
+        "error": "NotWhitelistedCall",
+        "code": 4153,
+        "ledger": 6454578,
+        "tx": "bf21af7bad642e6ca54063fa7905026be3c25f6a96c659dd4d3e3a89ccc5f3c5"
+      },
+      {
+        "what": "Make the phone key an owner",
+        "error": "UnvalidatedContext",
+        "code": 3002,
+        "ledger": 6454579,
+        "tx": "6d4a679ebf58dddc17ed97bedc5ae43b8f506ed7598a598358595a308f3b2d27"
+      },
+      {
+        "what": "Take the new-payee check off payments",
+        "error": "UnvalidatedContext",
+        "code": 3002,
+        "ledger": 6454580,
+        "tx": "3829e7a5e77c0c06bdab80d71c94636311427c9b13bae574fdb8a87666da59aa"
+      },
+      {
+        "what": "Pay the thief past the daily limit",
+        "error": "SpendingLimitExceeded",
+        "code": 3221,
+        "ledger": 6454586,
+        "tx": "92e64a9d27a962f9f7318dd8ca763855714b670b65d0eeea602cfcd272909dce"
+      }
+    ],
+    "sweep": {
+      "tried": [
+        {
+          "contract": "payee registry",
+          "fn": "set_veto",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "add_payee",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "init_book",
+          "phone": "NotWhitelistedCall",
+          "guardian": "AlreadyInitialised"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "set_delay",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "cancel_payee",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "approve_payee",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "clear_pending",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "payee registry",
+          "fn": "propose_payee",
+          "phone": "allowed",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "cooling-off policy",
+          "fn": "install",
+          "phone": "UnvalidatedContext",
+          "guardian": "AlreadyInstalled"
+        },
+        {
+          "contract": "cooling-off policy",
+          "fn": "uninstall",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "spending limit",
+          "fn": "enforce",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "spending limit",
+          "fn": "install",
+          "phone": "UnvalidatedContext",
+          "guardian": "AlreadyInstalled"
+        },
+        {
+          "contract": "spending limit",
+          "fn": "uninstall",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "spending limit",
+          "fn": "set_spending_limit",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "execute",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "upgrade",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "add_policy",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "add_signer",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "remove_policy",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "remove_signer",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "add_context_rule",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "batch_add_signer",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "remove_context_rule",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "update_context_rule_name",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "smart account",
+          "fn": "update_context_rule_valid_until",
+          "phone": "UnvalidatedContext",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "transfer",
+          "phone": "PayeeNotActive",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "transfer_from",
+          "phone": "NotWhitelistedCall",
+          "guardian": "AllowanceError"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "approve",
+          "phone": "NotWhitelistedCall",
+          "guardian": "allowed"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "burn",
+          "phone": "OperationNotSupportedError",
+          "guardian": "OperationNotSupportedError"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "burn_from",
+          "phone": "OperationNotSupportedError",
+          "guardian": "OperationNotSupportedError"
+        },
+        {
+          "contract": "XLM token",
+          "fn": "transfer to Mama",
+          "phone": "allowed",
+          "guardian": "allowed"
+        }
+      ],
+      "skipped": [
+        "payee registry: get_book",
+        "payee registry: is_active",
+        "payee registry: get_pending",
+        "payee registry: payee_status",
+        "cooling-off policy: enforce",
+        "cooling-off policy: installed",
+        "spending limit: get_spending_limit_data",
+        "smart account: auth_digest",
+        "smart account: __check_auth",
+        "smart account: __constructor",
+        "smart account: get_policy_id",
+        "smart account: get_signer_id",
+        "smart account: get_context_rule",
+        "smart account: get_context_rules_count"
+      ]
+    }
+  }
+}
