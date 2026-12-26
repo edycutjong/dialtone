@@ -34,6 +34,23 @@ const DIALTONE_ERRORS: Record<number, string> = {
   4161: "RegistryUnavailable",
 };
 
+/** The network's own token contract. */
+const TOKEN_ERRORS: Record<number, string> = {
+  1: "InternalError",
+  2: "OperationNotSupportedError",
+  3: "AlreadyInitializedError",
+  4: "UnauthorizedError",
+  5: "AuthenticationError",
+  6: "AccountMissingError",
+  7: "AccountIsNotClassic",
+  8: "NegativeAmountError",
+  9: "AllowanceError",
+  10: "BalanceError",
+  11: "BalanceDeauthorizedError",
+  12: "OverflowError",
+  13: "TrustlineMissingError",
+};
+
 export interface Refusal {
   code: number;
   name: string;
@@ -42,7 +59,7 @@ export interface Refusal {
 }
 
 export const errorName = (code: number): string | undefined =>
-  DIALTONE_ERRORS[code] ?? CONTRACT_ERROR_REGISTRY[code]?.name;
+  DIALTONE_ERRORS[code] ?? CONTRACT_ERROR_REGISTRY[code]?.name ?? TOKEN_ERRORS[code];
 
 /** The first contract error in the diagnostics: the one that started the failure. */
 export function findRefusal(events: readonly xdr.DiagnosticEvent[]): Refusal | undefined {

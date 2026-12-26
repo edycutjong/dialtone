@@ -1,5 +1,4 @@
 /** Who may sign for a smart account, and how they do it. */
-import { randomBytes } from "node:crypto";
 import { Address, type Keypair, xdr } from "@stellar/stellar-sdk";
 import { computeEntryAuthDigest } from "smart-account-kit";
 import { OPENZEPPELIN, PASSPHRASE } from "./network.ts";
@@ -28,7 +27,7 @@ export const signerOf = (key: Keypair) =>
  * else.
  */
 export function authorize(call: Call, as: SignAs, expiresAt: number): xdr.SorobanAuthorizationEntry {
-  const nonce = randomBytes(8).readBigInt64BE();
+  const nonce = crypto.getRandomValues(new BigInt64Array(1))[0]!;
   const entry = (signature: xdr.ScVal) =>
     new xdr.SorobanAuthorizationEntry({
       credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(

@@ -1,5 +1,4 @@
 /** A Dialtone account: a guardian who owns it, and a phone key with limits. */
-import { randomBytes } from "node:crypto";
 import {
   Address,
   hash,
@@ -11,7 +10,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { type Chain, contractDataKey, type Receipt } from "./chain.ts";
 import { type Call, type SignAs, signerOf } from "./keys.ts";
-import { OPENZEPPELIN, PASSPHRASE } from "./network.ts";
+import { OPENZEPPELIN, PASSPHRASE, STROOPS_PER_XLM } from "./network.ts";
 import * as sc from "./scval.ts";
 
 /** The account's context rules, numbered in the order {@link openLine} adds them. */
@@ -39,6 +38,8 @@ export interface LineSettings {
   capWindowLedgers: number;
   /** Payees the guardian already knows. */
   payees: readonly string[];
+  /** What the fee payer puts in the account, in stroops. */
+  deposit?: bigint;
 }
 
 export type PayeeStatus =
@@ -77,12 +78,16 @@ export class Line {
     return { contract: this.contracts.registry, fn, args: [sc.address(this.account), ...args] };
   }
 
+  proposal(payee: string): Call {
+    return this.book("propose_payee", sc.address(payee));
+  }
+
   pay(payee: string, amount: bigint): Promise<Receipt> {
     return this.chain.call(this.transfer(payee, amount), this.asPhone("pay"));
   }
   /** Asks for a new payee. The receipt's value is the ledger its hold ends at. */
   propose(payee: string): Promise<Receipt> {
-    return this.chain.call(this.book("propose_payee", sc.address(payee)), this.asPhone("propose"));
+    return this.chain.call(this.proposal(payee), this.asPhone("propose"));
   }
   cancel(payee: string): Promise<Receipt> {
     return this.chain.call(this.book("cancel_payee", sc.address(payee)), this.asOwner);
@@ -167,8 +172,15 @@ export async function openLine(
   });
   await step("let the phone key pay", addRule("pay", contracts.token, [cooloff("Pay"), cap]));
   await step("let the phone key propose", addRule("propose", contracts.registry, [cooloff("Propose")]));
+  if (settings.deposit) {
+    const args = [sc.address(chain.payer.publicKey()), sc.address(line.account), sc.i128(settings.deposit)];
+    const put = await chain.call({ contract: contracts.token, fn: "transfer", args });
+    onStep(`put ${settings.deposit / STROOPS_PER_XLM} test XLM in`, put);
+  }
   return line;
 }
+
+const randomSalt = () => crypto.getRandomValues(new Uint8Array(32));
 
 export async function uploadWasm(chain: Chain, wasm: Uint8Array): Promise<Receipt> {
   return chain.submit("upload", Operation.uploadContractWasm({ wasm }));
@@ -178,7 +190,7 @@ export async function deployContract(
   chain: Chain,
   wasmHash: string,
   constructorArgs: xdr.ScVal[] = [],
-  salt: Uint8Array = randomBytes(32),
+  salt: Uint8Array = randomSalt(),
 ): Promise<Receipt & { contract: string }> {
   const receipt = await chain.submit(
     "deploy",
@@ -202,7 +214,7 @@ export async function deployContract(
 export function saltForRunningFirst(deployer: string): Uint8Array {
   const limit = StrKey.decodeContract(OPENZEPPELIN.spendingLimit);
   for (;;) {
-    const salt = randomBytes(32);
+    const salt = randomSalt();
     const id = StrKey.decodeContract(contractIdFor(deployer, salt));
     if (Buffer.compare(id, limit) < 0) return salt;
   }

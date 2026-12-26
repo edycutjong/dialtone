@@ -13,6 +13,7 @@ import {
 import { authorize, type Call, type SignAs } from "./keys.ts";
 import { FRIENDBOT_URL, PASSPHRASE, server } from "./network.ts";
 import { findRefusal, type Refusal } from "./refusal.ts";
+import { Unconfirmed } from "../voice/call.ts";
 
 const INCLUSION_FEE = "10000";
 const SIGNATURE_LEDGERS = 60;
@@ -35,14 +36,28 @@ export interface Refused extends Refusal {
 
 export class CallRefused extends Error {
   readonly refusal: Refusal | undefined;
-  constructor(call: string, refusal: Refusal | undefined, detail: string) {
+  /** The failed transaction. Missing if simulation refused the call and nothing was sent. */
+  readonly landed: { hash: string; ledger: number } | undefined;
+  constructor(call: string, refusal: Refusal | undefined, detail: string, landed?: CallRefused["landed"]) {
     super(`${call} refused: ${refusal ? `${refusal.name} (${refusal.code})` : detail}`);
     this.refusal = refusal;
+    this.landed = landed;
+  }
+}
+
+/** Thrown by {@link Chain.attempt} when the network allowed the call after all. */
+export class NotRefused extends Error {
+  /** Missing if simulation allowed the call and nothing was sent. */
+  readonly landed: { hash: string; ledger: number } | undefined;
+  constructor(call: string, landed?: NotRefused["landed"]) {
+    super(`${call} was expected to be refused, and ${landed ? `succeeded in ${landed.hash}` : "simulation allowed it"}`);
+    this.landed = landed;
   }
 }
 
 export class Chain {
-  readonly rpc = server();
+  private readonly rpc = server();
+  private seen = { ledger: 0, at: 0 };
   /** Pays the fees. It has no say over any account. */
   readonly payer: Keypair;
 
@@ -53,23 +68,20 @@ export class Chain {
   /** Funds a fee payer with test XLM if it has none. */
   static async open(payer = Keypair.random()): Promise<Chain> {
     const chain = new Chain(payer);
-    const funded = await chain.rpc.getAccountEntry(payer.publicKey()).catch(() => undefined);
-    if (!funded) await chain.friendbot(payer.publicKey());
+    if (!(await chain.exists(payer.publicKey()))) await fundWithFriendbot(payer.publicKey());
     return chain;
   }
 
-  private async friendbot(address: string): Promise<void> {
-    for (let wait = 1_000; ; wait *= 2) {
-      const reply = await fetch(`${FRIENDBOT_URL}/?addr=${address}`).catch(() => undefined);
-      if (reply?.ok) return;
-      if (wait > 16_000) throw new Error(`Friendbot did not fund the fee payer (${reply?.status})`);
-      await sleep(wait + Math.random() * 500);
-    }
+  async exists(address: string): Promise<boolean> {
+    const key = xdr.LedgerKey.account(
+      new xdr.LedgerKeyAccount({ accountId: Keypair.fromPublicKey(address).xdrAccountId() }),
+    );
+    return (await retried(() => this.rpc.getLedgerEntries(key))).entries.length > 0;
   }
 
   /** Creates accounts with a little test XLM each, so they can be paid. */
   async createAccounts(addresses: readonly string[]): Promise<void> {
-    const source = await this.rpc.getAccount(this.payer.publicKey());
+    const source = await this.source();
     const operations = addresses.map((destination) =>
       Operation.createAccount({ destination, startingBalance: "2" }),
     );
@@ -78,38 +90,55 @@ export class Chain {
   }
 
   async ledger(): Promise<number> {
-    return (await this.rpc.getLatestLedger()).sequence;
+    const { sequence } = await retried(() => this.rpc.getLatestLedger());
+    this.seen = { ledger: sequence, at: Date.now() };
+    return sequence;
   }
 
-  async waitForLedger(target: number): Promise<void> {
-    while ((await this.ledger()) < target) await sleep(1_000);
+  async waitForLedger(target: number, onLedger: (current: number) => void = () => {}): Promise<void> {
+    for (;;) {
+      const current = await this.ledger();
+      onLedger(current);
+      if (current >= target) return;
+      await sleep(1_000);
+    }
   }
 
   /** Reads a view. Nothing is submitted. */
   async read(call: Call): Promise<xdr.ScVal> {
     const source = new Account(this.payer.publicKey(), "0");
-    const result = await this.rpc.simulateTransaction(this.build(source, invoke(call)));
+    const result = await this.simulate(this.build(source, invoke(call)));
     if (rpc.Api.isSimulationError(result)) throw refusedBySimulation(call.fn, result);
     if (!result.result) throw new Error(`${call.fn} returned nothing`);
     return result.result.retval;
   }
 
+  /** Asks what a signed call would do. Nothing is submitted. */
+  async ask(call: Call, as: SignAs): Promise<{ allowed: boolean; refusal?: Refusal | undefined }> {
+    const auth = authorize(call, as, await this.expiry());
+    const source = new Account(this.payer.publicKey(), "0");
+    const result = await this.simulate(this.build(source, invoke(call, [auth])));
+    if (!rpc.Api.isSimulationError(result)) return { allowed: true };
+    return { allowed: false, refusal: findRefusal(result.events) };
+  }
+
   /** Makes a call, signed for an account if `as` is given, and waits for its ledger. */
   async call(call: Call, as?: SignAs): Promise<Receipt> {
-    const auth = as && [authorize(call, as, (await this.ledger()) + SIGNATURE_LEDGERS)];
+    const auth = as && [authorize(call, as, await this.expiry())];
     return this.submit(call.fn, invoke(call, auth));
   }
 
   async submit(name: string, operation: xdr.Operation): Promise<Receipt> {
-    const source = await this.rpc.getAccount(this.payer.publicKey());
+    const source = await this.source();
     const draft = this.build(source, operation);
-    const simulated = await this.rpc.simulateTransaction(draft);
+    const simulated = await this.simulate(draft);
     if (rpc.Api.isSimulationError(simulated)) throw refusedBySimulation(name, simulated);
 
     const tx = rpc.assembleTransaction(draft, simulated).build();
     const { hash, result } = await this.land(tx);
     if (result.status === "FAILED") {
-      throw new CallRefused(name, findRefusal(result.diagnosticEventsXdr ?? []), `failed in ${hash}`);
+      const refusal = findRefusal(result.diagnosticEventsXdr ?? []);
+      throw new CallRefused(name, refusal, `failed in ${hash}`, { hash, ledger: result.ledger });
     }
     return {
       hash,
@@ -128,16 +157,13 @@ export class Chain {
    * only this call uses.
    */
   async attempt(call: Call, as: SignAs, like: Receipt, touches: xdr.LedgerKey[] = []): Promise<Refused> {
-    const at = await this.ledger();
-    const auth = authorize(call, as, at + SIGNATURE_LEDGERS);
-    const source = await this.rpc.getAccount(this.payer.publicKey());
+    const auth = authorize(call, as, await this.expiry());
+    const source = await this.source();
     const [recorded, simulated] = await Promise.all([
-      this.rpc.simulateTransaction(this.build(source, invoke(call))),
-      this.rpc.simulateTransaction(this.build(source, invoke(call, [auth]))),
+      this.simulate(this.build(source, invoke(call))),
+      this.simulate(this.build(source, invoke(call, [auth]))),
     ]);
-    if (!rpc.Api.isSimulationError(simulated)) {
-      throw new Error(`${call.fn} was expected to be refused, and simulation allowed it`);
-    }
+    if (!rpc.Api.isSimulationError(simulated)) throw new NotRefused(call.fn);
     const expected = findRefusal(simulated.events);
 
     const footprints = [like.resources.resources.footprint];
@@ -147,7 +173,7 @@ export class Chain {
     const data = widen(like.resources, footprints, [nonceKey(auth), ...touches]);
     const tx = this.build(source, invoke(call, [auth]), data);
     const { hash, result } = await this.land(tx);
-    if (result.status !== "FAILED") throw new Error(`${call.fn} was expected to be refused: ${hash}`);
+    if (result.status !== "FAILED") throw new NotRefused(call.fn, { hash, ledger: result.ledger });
 
     const diagnostics = result.diagnosticEventsXdr ?? [];
     const refusal = findRefusal(diagnostics);
@@ -156,6 +182,18 @@ export class Chain {
       throw new Error(`${call.fn}: simulation said ${expected?.name}, the ledger said ${got} in ${hash}`);
     }
     return { ...refusal, hash, ledger: result.ledger, diagnostics };
+  }
+
+  /** The last ledger a new signature is good for: about five minutes away. */
+  private async expiry(): Promise<number> {
+    if (Date.now() - this.seen.at > 30_000) await this.ledger();
+    return this.seen.ledger + SIGNATURE_LEDGERS;
+  }
+  private source(): Promise<Account> {
+    return retried(() => this.rpc.getAccount(this.payer.publicKey()));
+  }
+  private simulate(tx: Transaction): Promise<rpc.Api.SimulateTransactionResponse> {
+    return retried(() => this.rpc.simulateTransaction(tx));
   }
 
   private build(
@@ -172,21 +210,71 @@ export class Chain {
     return builder.build();
   }
 
+  /** Sends a transaction and waits for its ledger. Sending the same one twice is harmless. */
   private async land(tx: Transaction) {
     tx.sign(this.payer);
-    for (let tries = 0; ; tries++) {
-      const sent = await this.rpc.sendTransaction(tx);
-      if (sent.status === "PENDING" || sent.status === "DUPLICATE") break;
-      if (sent.status === "ERROR" || tries === 5) {
-        throw new Error(`The network did not take ${sent.hash}: ${sent.errorResult?.result.type ?? sent.status}`);
-      }
-      await sleep(1_000 * (tries + 1));
-    }
     const hash = Buffer.from(tx.hash()).toString("hex");
-    const result = await this.rpc.pollTransaction(hash, { attempts: 60, sleepStrategy: () => 1_000 });
-    if (result.status === "NOT_FOUND") throw new Error(`${hash} did not land within a minute`);
-    return { hash, result };
+    try {
+      for (let tries = 0; ; tries++) {
+        const sent = await retried(() => this.rpc.sendTransaction(tx));
+        if (sent.status === "PENDING" || sent.status === "DUPLICATE") break;
+        if (sent.status === "ERROR" || tries === 5) {
+          throw new NotTaken(`The network did not take ${hash}: ${sent.errorResult?.result.type ?? sent.status}`);
+        }
+        await sleep(1_000 * (tries + 1));
+      }
+      for (let tries = 0; tries < 70; tries++) {
+        const result = await retried(() => this.rpc.getTransaction(hash));
+        if (result.status !== "NOT_FOUND") return { hash, result };
+        await sleep(1_000);
+      }
+    } catch (error) {
+      if (error instanceof NotTaken) throw error;
+    }
+    throw new Unconfirmed(hash);
   }
+}
+
+class NotTaken extends Error {}
+
+/** Asks again when the network, not the answer, is the problem. */
+async function retried<T>(ask: () => Promise<T>): Promise<T> {
+  for (let wait = 500; ; wait *= 2) {
+    try {
+      return await ask();
+    } catch (thrown) {
+      const { error, passing } = explain(thrown);
+      if (!passing || wait > 8_000) throw error;
+      await sleep(wait + Math.random() * 250);
+    }
+  }
+}
+
+const BAD_REQUEST = [-32_700, -32_600, -32_601, -32_602];
+
+/** Whether trying again could help. The RPC's own errors are thrown as plain objects. */
+function explain(thrown: unknown): { error: unknown; passing: boolean } {
+  if (!(thrown instanceof Error)) {
+    const { code, message } = thrown as { code?: number; message?: string };
+    return { error: new Error(`The RPC answered ${code}: ${message}`), passing: !BAD_REQUEST.includes(code!) };
+  }
+  const { response } = thrown as { response?: { status?: number } };
+  const status = response?.status;
+  if (status !== undefined) return { error: thrown, passing: status === 429 || status >= 500 };
+  return { error: thrown, passing: "code" in thrown || /fetch|network|timeout|socket/i.test(thrown.message) };
+}
+
+/** Friendbot limits how often one address may ask, so back off when it says no. */
+async function fundWithFriendbot(address: string): Promise<void> {
+  let answer = "no answer";
+  for (let wait = 1_000; wait <= 32_000; wait *= 2) {
+    const reply = await fetch(`${FRIENDBOT_URL}/?addr=${address}`).catch(() => undefined);
+    if (reply?.ok) return;
+    if (reply) answer = `HTTP ${reply.status}`;
+    const asked = Number(reply?.headers.get("retry-after")) * 1_000;
+    await sleep(Math.min(asked || wait, 60_000) + Math.random() * 500);
+  }
+  throw new Error(`Friendbot, the testnet faucet, did not fund the fee payer (${answer}). Try again in a minute.`);
 }
 
 const invoke = ({ contract, fn, args }: Call, auth?: xdr.SorobanAuthorizationEntry[]) =>

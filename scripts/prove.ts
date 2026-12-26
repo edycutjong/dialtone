@@ -9,13 +9,13 @@ import { Keypair, type xdr } from "@stellar/stellar-sdk";
 import {
   type Call,
   type CallRecord,
-  Chain,
   explorer,
   type Line,
-  openLine,
+  openSandbox,
   OPENZEPPELIN,
   type Receipt,
   recordCall,
+  SANDBOX,
   sc,
   type SignAs,
   STROOPS_PER_XLM,
@@ -24,8 +24,6 @@ import { contracts, deployment } from "./deployment.ts";
 import { renderProof } from "./render-proof.ts";
 
 const HOLD_LEDGERS = 24;
-const COOLDOWN_LEDGERS = 500;
-const CAP_XLM = 20n;
 const xlm = (n: bigint) => n * STROOPS_PER_XLM;
 
 export type AccountName = "timed hold" | "approval mode";
@@ -125,29 +123,19 @@ class Recorder {
 }
 
 async function open(account: AccountName, people: string[], mama: string): Promise<Recorder> {
-  const chain = await Chain.open();
-  await chain.createAccounts(people);
-  const settings = {
-    owner: Keypair.random(),
-    phone: Keypair.random(),
-    holdLedgers: HOLD_LEDGERS,
-    maxPending: 8,
-    cooldownLedgers: COOLDOWN_LEDGERS,
+  const { line, guardian, phone, setup: opened } = await openSandbox(contracts, {
     approvalMode: account === "approval mode",
-    cap: xlm(CAP_XLM),
-    capWindowLedgers: 17_280,
-    payees: [mama],
-  };
-  const line = await openLine(chain, contracts, settings, (what, { ledger, hash }) =>
-    setup.push({ account, what, ledger, tx: hash }),
-  );
-  const args = [sc.address(chain.payer.publicKey()), sc.address(line.account), sc.i128(xlm(100n))];
-  const { ledger, hash } = await chain.call({ contract: contracts.token, fn: "transfer", args });
-  setup.push({ account, what: "put 100 test XLM in", ledger, tx: hash });
+    holdLedgers: HOLD_LEDGERS,
+    people,
+    known: [mama],
+  });
+  for (const { what, receipt } of opened) {
+    setup.push({ account, what, ledger: receipt.ledger, tx: receipt.hash });
+  }
   accounts[account] = {
     address: line.account,
-    guardianKey: settings.owner.publicKey(),
-    phoneKey: settings.phone.publicKey(),
+    guardianKey: guardian.publicKey(),
+    phoneKey: phone.publicKey(),
   };
   return new Recorder(line, account);
 }
@@ -166,7 +154,7 @@ async function timedHold() {
 
   const paid = await r.phone("Pay Mama 5 XLM", "pay", pay(mama, 5n));
   await r.refused({
-    what: `Pay Mama 16 XLM more (cap: ${CAP_XLM} XLM)`,
+    what: `Pay Mama 16 XLM more (cap: ${SANDBOX.capXlm} XLM)`,
     call: pay(mama, 16n),
     as: line.asPhone("pay"),
     error: "SpendingLimitExceeded",
@@ -340,8 +328,8 @@ const [received] = await Promise.all([timedHold(), approvalMode()]);
 const proof: Proof = {
   ranAt,
   holdLedgers: HOLD_LEDGERS,
-  cooldownLedgers: COOLDOWN_LEDGERS,
-  capXlm: Number(CAP_XLM),
+  cooldownLedgers: SANDBOX.cooldownLedgers,
+  capXlm: SANDBOX.capXlm,
   accounts,
   setup,
   steps,
