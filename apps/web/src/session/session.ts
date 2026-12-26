@@ -266,7 +266,7 @@ export class Session {
   async robAgain(): Promise<void> {
     this.forget();
     await this.open();
-    setState({ busy: "Somewhere, a thief is asking to be a payee." });
+    setState({ busy: "The page plays the thief: it asks to be a payee, with the phone’s key." });
     try {
       await this.askForThief();
     } finally {

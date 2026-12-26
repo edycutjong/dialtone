@@ -50,7 +50,7 @@ try {
   await new Line(await Chain.open(), contracts, account, [], phone).propose(stranger);
   await page.getByText("Someone is waiting.").waitFor(SLOW);
   await page.getByText(stranger).waitFor();
-  await page.getByText("No name came with it.").waitFor();
+  await page.getByText("This browser has no name for them.").waitFor();
   pass("a payee asked for from another program shows up here");
 
   await button("Use my passkey").click();
@@ -66,7 +66,7 @@ try {
   assert.equal((await record()).guardian.secret, undefined);
   pass("a passkey prompt turned down half way says so, and can be finished");
 
-  await button("Cancel Someone new").click();
+  await button("Cancel someone new").click();
   await page.locator(".waiting", { hasText: "You said no" }).waitFor(SLOW);
   pass("the passkey cancels the payee that came from elsewhere");
 
@@ -90,7 +90,7 @@ try {
   await button("Take what the limit allows").click();
   await page.getByText("You got away with 20 XLM.").waitFor(SLOW);
   await button("Now be the guardian, and stop it").click();
-  await button("Cancel The thief").click(SLOW);
+  await button("Cancel the thief").click(SLOW);
   await page.locator(".waiting", { hasText: "You said no" }).waitFor(SLOW);
   await page.getByRole("link", { name: "Be the thief again, and see" }).click();
   await button(/Add yourself/).click();

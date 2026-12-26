@@ -34,7 +34,7 @@ const complaints: string[] = [];
 
 const browser = await chromium.launch({ channel: "chrome" });
 const context = await browser.newContext({
-  viewport: { width, height: width < 600 ? 812 : 800 },
+  viewport: { width, height: width < 600 ? 812 : 720 },
   ...(width < 600 && { isMobile: true, hasTouch: true, deviceScaleFactor: 2 }),
 });
 const page = await context.newPage();

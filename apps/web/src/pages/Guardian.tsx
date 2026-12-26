@@ -37,7 +37,7 @@ export function Guardian() {
             ))}
             {stopped.map((one) => <Stopped key={one.address} record={record} {...one} />)}
             {!rules && <p className="calm">Reading the ledger…</p>}
-            {rules && waiting.length === 0 && (
+            {rules && !busy && waiting.length === 0 && (
               <p className="calm">
                 Nobody is waiting.{" "}
                 {newcomer && <><Link to="/call">Pick up the phone</Link> and say “Add {newcomer}”, then come back. You can keep both pages open, side by side.</>}
@@ -94,9 +94,11 @@ function Waiting({ record, address, until, hold }: { record: AccountRecord; addr
           <div>
             <p className="waiting__name typed">{name}</p>
             <p className="small">
-              {nameIn(record, address) === UNNAMED
-                ? "This browser did not ask for them, but somebody with the phone’s key did. No name came with it."
-                : "That is what the caller called them. Do you know who it is?"}
+              {address === record.people.Thief
+                ? "Nobody phoned about this one. It was signed with a stolen copy of the phone’s key."
+                : nameIn(record, address) === UNNAMED
+                  ? "This browser has no name for them. The request was signed with the phone’s key."
+                  : "That is what the caller called them. Do you know who it is?"}
             </p>
           </div>
           <Stamp name="HOLDING" />
@@ -111,7 +113,7 @@ function Waiting({ record, address, until, hold }: { record: AccountRecord; addr
           <p className="clock">They wait until you say yes. Time does not let them in.</p>
         )}
         <div className="waiting__do">
-          <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cancel(address))}>Cancel {name}</button>
+          <button type="button" className="button button--stop" disabled={Boolean(busy)} onClick={() => void act((one) => one.cancel(address))}>Cancel {nameIn(record, address)}</button>
           <button type="button" className="button" disabled={Boolean(busy)} onClick={() => void act((one) => one.approve(address))}>I know them, let them in</button>
         </div>
       </article>
@@ -136,7 +138,7 @@ function Stopped({ record, address, until }: { record: AccountRecord; address: s
         <p>
           They cannot be paid now: not with the PIN, and not with the phone’s key.{" "}
           {seconds > 0
-            ? `The phone cannot ask for them again for about ${Math.ceil(seconds / 60)} minutes. If it asks after that, the wait starts all over.`
+            ? `The phone cannot ask for them again for about ${Math.ceil(seconds / 60)} ${seconds > 60 ? "minutes" : "minute"}. If it asks after that, the wait starts all over.`
             : "If the phone asks for them again, the wait starts all over."}
         </p>
         {(known || thief) && (
