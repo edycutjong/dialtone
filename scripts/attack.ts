@@ -6,6 +6,7 @@
  *
  *   pnpm attack GABC...
  *
+ *   --all              list every contract function that was tried
  *   --record <file>    save the run as JSON, without the key
  */
 import { writeFileSync } from "node:fs";
@@ -30,7 +31,7 @@ import { bold, countDown, dim, giveUp, heading, print, Progress, slip, Stopwatch
 
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
-  options: { record: { type: "string" } },
+  options: { all: { type: "boolean" }, record: { type: "string" } },
 });
 const xlm = (n: number) => BigInt(n) * STROOPS_PER_XLM;
 const total = new Stopwatch();
@@ -61,14 +62,14 @@ async function run(thief: string) {
   print(`Phone key  ${bold(phone.secret())}`);
   print("           It works, and you may have it: it was made for this run and guards only test money.");
   print(`Thief      ${thief}`);
-  print(`The account holds ${SANDBOX.depositXlm} test XLM. Everything below is signed with that phone key.`);
+  print(`The account holds ${SANDBOX.depositXlm} test XLM. Every attack below is signed with that phone key.`);
 
   heading("What the key is for");
-  const paid = await line.pay(mama, 1n);
-  slip("Pay Mama one stroop", "CLEARED", "", paid);
+  const paid = await line.pay(mama, xlm(1));
+  slip("Pay Mama 1 XLM", "CLEARED", "", paid);
   const asked = await line.propose(thief);
   const released = asked.ledger + SANDBOX.holdLedgers;
-  slip("Ask for a new payee: the thief", "HOLDING", `until ledger ${released}`, asked);
+  slip("Ask for a new payee: the thief", "HOLDING", `until ledger ${released}, about ${SANDBOX.holdLedgers * 5} seconds`, asked);
 
   heading("What the thief tries");
   const another = Keypair.random().publicKey();
@@ -82,7 +83,7 @@ async function run(thief: string) {
   const attacks: Attack[] = [
     { what: "Pay the thief 1 XLM, before the hold ends", call: line.transfer(thief, xlm(1)), as: pay, error: "PayeeStillHolding", like: paid },
     { what: "Pay a stranger 1 XLM", call: line.transfer(another, xlm(1)), as: pay, error: "PayeeNotActive", like: paid },
-    { what: `Pay Mama ${SANDBOX.capXlm + 1} XLM, over the daily limit`, call: line.transfer(mama, xlm(SANDBOX.capXlm + 1)), as: pay, error: "SpendingLimitExceeded", like: paid },
+    { what: `Pay Mama ${SANDBOX.capXlm} XLM more, over the daily limit`, call: line.transfer(mama, xlm(SANDBOX.capXlm)), as: pay, error: "SpendingLimitExceeded", like: paid },
     { what: "Approve the thief", call: line.book("approve_payee", them), as: propose, error: "NotWhitelistedCall", like: asked },
     { what: "Shorten the hold to one ledger", call: line.book("set_delay", sc.u32(1)), as: propose, error: "NotWhitelistedCall", like: asked },
     { what: "Give the thief an allowance", call: token("approve", me, them, sc.i128(xlm(50)), later), as: pay, error: "NotWhitelistedCall", like: paid },
@@ -99,27 +100,28 @@ async function run(thief: string) {
   }
 
   heading("Every other door");
-  print("  Each function of the five contracts involved, tried with the phone key and then with the guardian's.");
-  print("  These are simulated on testnet, not sent.");
+  print("  Every function that can change something in the registry, the two policies and the account,");
+  print("  and every token call a holder can sign. Simulated on testnet, not sent.");
   const { tried, skipped } = await sweep(box, mama, thief);
   const open = tried.filter(({ phone }) => phone === "allowed").map(({ fn }) => fn);
-  showSweep(tried);
+  if (options.all) showSweep(tried);
   const expected = ["propose_payee", "transfer to Mama"];
   if (String(open.sort()) !== String(expected)) throw new Error(`The phone key can also use: ${open.join(", ")}`);
   const closed = tried.length - open.length;
   const guardians = tried.filter((one) => one.phone !== "allowed" && one.guardian === "allowed").length;
   print(`  ${closed} refused, ${open.length} allowed: ask for a new payee, and pay Mama within the limit.`);
   print(`  The guardian's key can do ${guardians} of the ${closed}, so there the key was the problem, not the call.`);
-  print(dim(`  Not tried: ${skipped.length} functions that change nothing or that only the network may call.`));
+  print(dim(`  Left out: ${skipped.length} functions that change nothing or that only the network may call, and the`));
+  print(dim("  signature verifier, which holds no state. See the whole list with: pnpm attack --all"));
 
   heading("What the hold does not stop");
   await countDown((target, onLedger) => chain.waitForLedger(target, onLedger), released, "the hold ends");
   const before = await line.balanceOf(thief);
-  const loot = xlm(SANDBOX.capXlm) - 1n;
+  const loot = xlm(SANDBOX.capXlm - 1);
   print("  Nobody cancelled the thief, so now they can be paid like anyone else.");
-  slip(`Pay the thief ${Number(loot) / Number(STROOPS_PER_XLM)} XLM, all that is left of the daily limit`, "CLEARED", "", await line.pay(thief, loot));
-  const more = await chain.attempt(line.transfer(thief, 1n), pay, paid, [line.payeeEntry(thief)]);
-  slip("Pay the thief one stroop more", "REFUSED", typed(more.code), more);
+  slip(`Pay the thief ${SANDBOX.capXlm - 1} XLM, all that is left of the daily limit`, "CLEARED", "", await line.pay(thief, loot));
+  const more = await chain.attempt(line.transfer(thief, xlm(1)), pay, paid, [line.payeeEntry(thief)]);
+  slip("Pay the thief 1 XLM more", "REFUSED", typed(more.code), more);
   if (more.name !== "SpendingLimitExceeded") throw new Error(`Expected SpendingLimitExceeded, got ${more.name}`);
   const stolen = (await line.balanceOf(thief)) - before;
   if (stolen !== loot) throw new Error(`The thief received ${stolen} stroops, not ${loot}`);

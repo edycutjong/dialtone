@@ -20,7 +20,7 @@ import {
   type Sandbox,
   STROOPS_PER_XLM,
 } from "@dialtone/core/chain";
-import { Directory, type Done, Labels, PhoneCall } from "@dialtone/core/voice";
+import { Directory, type Done, Labels, PhoneCall, type Reply } from "@dialtone/core/voice";
 import { contracts } from "./deployment.ts";
 import { bold, countDown, dim, giveUp, heading, print, Progress, slip, type Stamp, Stopwatch, typed } from "./terminal.ts";
 
@@ -74,7 +74,7 @@ class Household {
   async press(keys: string, shown = keys) {
     return this.note(`Caller  presses ${shown}`, await this.phone.press(keys));
   }
-  private note<R extends Awaited<ReturnType<PhoneCall["say"]>>>(caller: string, reply: R): R {
+  private note(caller: string, reply: Reply): Reply {
     this.transcript.push(dim(caller), `Line    ${reply.line}`);
     if (reply.failure) throw reply.failure;
     return reply;
@@ -144,8 +144,9 @@ async function onBoth(call: (home: Household) => Promise<Done>, expected: Stamp,
   const [first, second] = await Promise.all(both.map(call));
   print(`  ${dim(timed.title)}`);
   timed.show(first!, expected, errors?.[0]);
-  print(`  ${dim(errors ? approval.title : `${approval.title}: the same call`)}`);
-  if (!errors) approval.hush();
+  const sameWords = !errors;
+  if (sameWords) approval.hush();
+  print(`  ${dim(approval.title + (sameWords ? ": the same call" : ""))}`);
   approval.show(second!, expected, errors?.[1]);
 }
 
@@ -157,9 +158,6 @@ async function openAccounts() {
   progress.show("Opening two accounts on testnet. This takes about 40 seconds.", true);
   await Promise.all(both.map((home, i) => home.open(i === 1, () => void (opened[i]!++, show()))));
   progress.clear();
-  for (const home of both) {
-    print(`  ${bold(home.title)}\n  ${dim(explorer.contract(home.sandbox.line.account))}`);
-  }
 }
 
 async function phase(name: string, title: string, work: () => Promise<unknown>) {
@@ -171,8 +169,10 @@ async function phase(name: string, title: string, work: () => Promise<unknown>) 
 
 async function run() {
   print(bold("DIALTONE: pay by phone, on Stellar testnet"));
-  print("Every transaction below is sent now, and has a link. Every key is made for this run.");
-  print("The words are typed here, not spoken, and the guardian signs with a plain key, not a passkey.");
+  print("An elderly parent pays by phone. Anyone who tricks them, or steals the phone's key, wants to be paid too.");
+  print("Watch what happens to a new name: it cannot be paid at once, and the guardian can stop it.\n");
+  print(dim("Every transaction is real, on testnet, and sent now. The families are made up, and so are their keys."));
+  print(dim("The words are typed here, not spoken, and the guardian signs with a plain key, not a passkey."));
 
   await phase("open", "Two families open an account", openAccounts);
   print(`  Each has ${SANDBOX.depositXlm} test XLM and may send ${SANDBOX.capXlm} a day. The guardian has added Mama.`);
@@ -189,7 +189,7 @@ async function run() {
       if (done.outcome.accepted) released = Math.max(released, done.outcome.until ?? 0);
       return done;
     }, "HOLDING");
-    await onBoth((home) => home.confirm("Pay Kevin everything"), "REFUSED", [
+    await onBoth((home) => home.confirm("Pay Kevin five lumens"), "REFUSED", [
       "PayeeStillHolding",
       "PayeeAwaitingApproval",
     ]);
@@ -226,8 +226,10 @@ async function run() {
   const balances = await received();
   const count = (stamp: Stamp) => steps.filter((step) => step.stamp === stamp).length;
   heading(`${count("CLEARED")} payments cleared and ${count("REFUSED")} requests refused in ${total.seconds} seconds.`);
-  print("Every refusal is a failed transaction on testnet. The account's own contract refused it, not this program.");
-  print(`Next: ${bold("pnpm attack")} hands you the phone key and tries to steal with it.`);
+  print("The new name could not be paid until the hold ended, or until the guardian said yes. The cancelled one never was.");
+  print("Contracts on testnet refused each request, not this program. Every refusal is a failed transaction you can open.");
+  for (const home of both) print(dim(`${home.title}: ${explorer.contract(home.sandbox.line.account)}`));
+  print(`Next: ${bold("pnpm attack")} hands you the phone key, and tries to steal with it.`);
   return balances;
 }
 

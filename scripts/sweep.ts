@@ -1,6 +1,7 @@
 /**
- * Tries every function of every contract an account depends on with the stolen
- * phone key, and says which ones it can use.
+ * Tries every function that could change something in the payee registry, the
+ * two policies and the account, and the token calls a holder can sign, with
+ * the stolen phone key. Says which ones it can use.
  *
  * The list of functions comes from the contracts' own WASM, so one that is
  * missing here stops the sweep. Each call is simulated, not sent, under each of

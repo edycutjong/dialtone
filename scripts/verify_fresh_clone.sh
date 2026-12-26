@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Does what a judge does: clone, install, `pnpm demo` twice, `pnpm attack`.
+# Does what a judge does: clone, install, test, `pnpm demo` twice, `pnpm attack`.
 #
 # Runs in a temporary folder with an empty home and an empty package store, so
 # nothing on this machine can help. Stops at the first failure. The times go to
@@ -30,6 +30,8 @@ cd "$work/dialtone"
 commit="$(git rev-parse HEAD)"
 
 timed install pnpm install --frozen-lockfile
+timed test pnpm test
+timed typecheck pnpm typecheck
 timed demo1 pnpm demo --record "$work/runs/demo1.json"
 timed demo2 pnpm demo --record "$work/runs/demo2.json"
 timed attack pnpm attack --record "$work/runs/attack.json"
