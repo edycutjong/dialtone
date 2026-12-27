@@ -24,6 +24,11 @@
   ![React](https://img.shields.io/badge/React-19-149eca?style=flat&logo=react&logoColor=white)
   [![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat)](LICENSE)
 
+  [![CI](https://github.com/edycutjong/dialtone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/dialtone/actions/workflows/ci.yml)
+  [![CodeQL](https://github.com/edycutjong/dialtone/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/edycutjong/dialtone/actions/workflows/codeql.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/dialtone?sort=semver&label=release)](https://github.com/edycutjong/dialtone/releases/latest)
+  [![Deployment](https://img.shields.io/github/deployments/edycutjong/dialtone/production?label=deployment)](https://github.com/edycutjong/dialtone/deployments/production)
+
 </div>
 
 ---
@@ -191,7 +196,7 @@ Node 22.18 or later and pnpm 10. No keys, no wallet, no `.env`. Rust is only nee
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/edycutjong/dialtone?quickstart=1)
 
-It is set up to open a codespace with Node 22 and Rust and install the packages; then run `pnpm demo` in its terminal. It needs the repository to be public and has not been tried yet.
+It is set up to open a codespace with Node 22 and Rust and install the packages; then run `pnpm demo` in its terminal. It has not been tried yet.
 
 ### Installation
 
@@ -214,7 +219,18 @@ pnpm web                 # the web app, locally
 scripts/verify_fresh_clone.sh   # clone, install, test, demo twice, attack
 ```
 
-[CI](.github/workflows/ci.yml) runs lint, types, tests, the web build, a dependency audit, the Rust format check, Clippy, the contract tests, the WASM checksums and a secret scan over the whole history. [CodeQL](.github/workflows/codeql.yml) reads the TypeScript, the Rust and the workflows. Both are skipped while the repository is private and have not yet run on GitHub; the same checks, CodeQL aside, were run by hand. Security reports: [`SECURITY.md`](SECURITY.md).
+Every push to `main` goes through [six stages](.github/workflows/ci.yml). A stage starts only when the ones before it pass:
+
+| Stage | What has to pass |
+| --- | --- |
+| 1 · Quality | Lint, types and the TypeScript tests; Rust format check, Clippy with warnings denied, and the contract tests |
+| 2 · Security (beside stage 1) | A secret scan over the whole history, the WASM checksums, a dependency audit |
+| 3 · Build | The production build, and a size limit on its scripts |
+| 4 · End to end | The full story in Chrome, with real transactions on Stellar testnet, and a clean console |
+| 5 · Performance (beside stage 4) | Lighthouse on four pages: accessibility at 95 or more is required, the other scores only warn |
+| 6 · Deploy and release | Deploys to Vercel, checks that the live site serves this build, runs `pnpm verify`, then tags a version |
+
+Versions come from the commit messages: `fix:` raises the last number, `feat:` the middle one ([`next-version.sh`](scripts/next-version.sh)). [CodeQL](.github/workflows/codeql.yml) reads the TypeScript, the Rust and the workflows. Security reports: [`SECURITY.md`](SECURITY.md).
 
 To rebuild the contract binaries, see [`contracts/wasm/README.md`](contracts/wasm/README.md).
 
