@@ -9,7 +9,7 @@ import { type AccountRecord, UNNAMED } from "../session/record.ts";
 import { act, useStore } from "../session/store.ts";
 
 export function Guardian() {
-  const { record, payees, rules, busy, feed } = useStore();
+  const { record, payees, rules, busy, feed, gap } = useStore();
   const who = Object.entries(payees);
   const waiting = who.filter(([, { state }]) => state === "Holding" || state === "AwaitingApproval");
   const allowed = who.filter(([, { state }]) => state === "Active");
@@ -64,8 +64,15 @@ export function Guardian() {
                   </button>
                 </Row>
               ))}
-              {rules && !allowed.length && <li>Nobody.</li>}
+              {rules && !allowed.length && !gap && <li>Nobody.</li>}
             </ul>
+            {rules && gap && (
+              <p className="small" role="status">
+                {gap === "reading"
+                  ? "Still reading what this account did. Until that is done, somebody may be missing from this list."
+                  : "The network keeps about a week of events. If the phone’s key asked for somebody before that, and this page was closed, somebody may be missing from this list."}
+              </p>
+            )}
           </section>
 
           <Settings />

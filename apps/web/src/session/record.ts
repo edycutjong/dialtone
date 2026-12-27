@@ -11,7 +11,7 @@ export type Person = (typeof PEOPLE)[number];
 /** For a payee who was asked for somewhere else: the account keeps addresses, not names. */
 export const UNNAMED = "someone new";
 
-export type Stamp = "CLEARED" | "HOLDING" | "REFUSED" | "CANCELLED" | "APPROVED" | "NOT SENT";
+export type Stamp = "CLEARED" | "HOLDING" | "REFUSED" | "CANCELLED" | "APPROVED" | "NOT SENT" | "UNCONFIRMED";
 
 /** One thing that was asked of the account, and what it said. */
 export interface Slip {
@@ -46,7 +46,12 @@ export interface AccountRecord {
   openedAt: number;
   phoneSecret: string;
   /** The guardian's keys. Both have to sign only while a passkey takes over. */
-  guardian: { secret?: string; passkey?: string };
+  guardian: {
+    secret?: string;
+    passkey?: string;
+    /** Made, and maybe on the account: the answer has not come yet. Kept first, so that a lost answer cannot lock anybody out. */
+    trying?: string;
+  };
   people: Record<Person, string>;
   /** What each address was called when it was asked for. */
   names: Record<string, string>;

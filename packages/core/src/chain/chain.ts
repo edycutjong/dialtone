@@ -18,6 +18,9 @@ import { Unconfirmed } from "../voice/call.ts";
 
 const INCLUSION_FEE = "10000";
 const SIGNATURE_LEDGERS = 60;
+/** What a full waiting list of 32 payees can grow by, in bytes, and a little more. */
+const SPARE_WRITE_BYTES = 4_000;
+const TRIES = 4;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** What an allowed call reads, writes and costs. {@link Chain.attempt} copies it. */
@@ -235,17 +238,41 @@ export class Chain {
     return this.submit(call.fn, () => invoke(call, auth));
   }
 
+  /**
+   * Makes a call that somebody may try to get in the way of.
+   *
+   * A transaction may only touch and write what its simulation did. So whoever
+   * changes the same entries first can make it fail. This leaves room for that,
+   * and asks again if it still happens. A failed transaction does not use up
+   * the signature, so nobody has to sign twice.
+   */
+  async insist(call: Call, as: SignAs): Promise<Receipt> {
+    const auth = [await authorize(call, as, await this.expiry())];
+    for (let tries = 1; ; tries++) {
+      try {
+        return await this.withPayer((payer) => this.submitFrom(payer, call.fn, invoke(call, auth), SPARE_WRITE_BYTES));
+      } catch (error) {
+        // A contract that says no has a name for it. This is about the ones without.
+        const crowdedOut = error instanceof CallRefused && error.landed && !error.refusal;
+        if (!crowdedOut || tries === TRIES) throw error;
+      }
+    }
+  }
+
   /** Sends one operation. It may name the account that pays for it. */
   submit(name: string, operation: (payer: string) => xdr.Operation): Promise<Receipt> {
     return this.withPayer((payer) => this.submitFrom(payer, name, operation(payer.publicKey())));
   }
 
-  private async submitFrom(payer: Keypair, name: string, operation: xdr.Operation): Promise<Receipt> {
-    const draft = this.build(await this.source(payer), operation);
+  private async submitFrom(payer: Keypair, name: string, operation: xdr.Operation, spareBytes = 0): Promise<Receipt> {
+    const source = await this.source(payer);
+    const draft = this.build(source, operation);
     const simulated = await this.simulate(draft);
     if (rpc.Api.isSimulationError(simulated)) throw refusedBySimulation(name, simulated);
 
-    const tx = rpc.assembleTransaction(draft, simulated).build();
+    const tx = spareBytes
+      ? this.build(source, operation, roomier(simulated.transactionData.build(), spareBytes))
+      : rpc.assembleTransaction(draft, simulated).build();
     const { hash, result } = await this.land(tx, payer);
     if (result.status === "FAILED") {
       const refusal = findRefusal(result.diagnosticEventsXdr ?? []);
@@ -446,6 +473,15 @@ function nonceKey(auth: xdr.SorobanAuthorizationEntry): xdr.LedgerKey {
       durability: xdr.ContractDataDurability.temporary,
     }),
   );
+}
+
+/** The same resources, with room for entries that grew in the meantime. */
+function roomier(data: xdr.SorobanTransactionData, bytes: number): xdr.SorobanTransactionData {
+  const { instructions, diskReadBytes, writeBytes } = data.resources;
+  return new SorobanDataBuilder(data)
+    .setResources(Math.ceil(instructions * 1.5), diskReadBytes + bytes, writeBytes + bytes)
+    .setResourceFee(data.resourceFee * 3n)
+    .build();
 }
 
 /** The union of several footprints, with twice the template's budget. */

@@ -131,6 +131,7 @@ export class Session {
     sessionStorage.setItem(PAYER, chain.payer.secret());
     const phone = Keypair.fromSecret(record.phoneSecret);
     this.use(record, new Line(chain, contracts, record.account, guardianKeys(record), phone));
+    await this.settleOwner();
     await this.look();
   }
 
@@ -139,7 +140,7 @@ export class Session {
     writeRecord(undefined);
     this.line = this.teller = this.call = undefined;
     setState({
-      record: undefined, call: undefined, payees: {}, rules: undefined, feed: [],
+      record: undefined, call: undefined, payees: {}, rules: undefined, feed: [], gap: undefined,
       balance: undefined, spent: undefined, stolen: undefined, problem: undefined, busy: undefined,
     });
   }
@@ -223,7 +224,7 @@ export class Session {
     if (readRecord()) this.change((record) => {
       record.labels = this.labels.all();
       if (reply.done) this.keep(record, slipFor(reply.done));
-      else if (reply.failure) this.keep(record, { by: "phone", did: "pay", title: said, stamp: "NOT SENT", note: noteFor(reply.failure) });
+      else if (reply.failure) this.keep(record, { by: "phone", did: "pay", title: said, stamp: reply.failure instanceof Unconfirmed ? "UNCONFIRMED" : "NOT SENT", note: noteFor(reply.failure) });
       if (reply.done?.did === "add") record.names[reply.done.payee.address] = reply.done.payee.name;
     });
     const answer = { said, line: reply.line, next: reply.next, turn: before.turn + 1, ...(heard && { heard }) };
@@ -244,7 +245,8 @@ export class Session {
     return this.decide(`Cancel ${this.nameOf(address)}`, "CANCELLED", () => this.the.line.cancel(address));
   }
   cancelAll(): Promise<void> {
-    return this.decide("Cancel everyone who is waiting", "CANCELLED", () => this.the.line.cancelAll());
+    const shown = Object.entries(getState().payees).flatMap(([who, { state }]) => (state === "Holding" || state === "AwaitingApproval" ? [who] : []));
+    return this.decide("Cancel everyone who is waiting", "CANCELLED", () => this.the.line.cancelAll(shown));
   }
   approve(address: string): Promise<void> {
     return this.decide(`Let ${this.nameOf(address)} in now`, "APPROVED", () => this.the.line.approve(address));
@@ -257,20 +259,40 @@ export class Session {
     return this.decide(`Hold new payees for ${ledgers} ledgers`, "APPROVED", () => this.the.line.setHold(ledgers));
   }
 
+  /**
+   * A connection can drop after a key change went out. Then only the account
+   * knows which keys it has now, so ask it, and not this browser's memory.
+   */
+  private async settleOwner(): Promise<void> {
+    const { secret, passkey = this.record.guardian.trying } = this.record.guardian;
+    if (!secret || !passkey) return;
+    const { line } = this.the;
+    const owners = await line.ownersAmong([Keypair.fromSecret(secret), fromBase64(passkey)]);
+    const [old, taken] = [owners.some((key) => key instanceof Keypair), owners.some((key) => !(key instanceof Keypair))];
+    this.change((record) => {
+      record.guardian = { ...(old && { secret }), ...(taken ? { passkey } : { trying: passkey }) };
+      line.owners = guardianKeys(record);
+    });
+  }
+
   /** Moves the account to a passkey, and forgets the guardian key in this browser. */
   async takePasskey(): Promise<void> {
     const { line, teller } = this.the;
+    await this.settleOwner();
     const { guardian } = this.record;
+    if (!guardian.secret) return;
     setState({ busy: "Your device will ask twice: once to make the passkey, and once to use it." });
-    const passkey = guardian.passkey ? fromBase64(guardian.passkey) : await createPasskey("Dialtone guardian");
+    const made = guardian.passkey ?? guardian.trying;
+    const passkey = made ? fromBase64(made) : await createPasskey("Dialtone guardian");
     const keyData = btoa(String.fromCharCode(...passkey.keyData));
+    if (!made) this.change((record) => void (record.guardian.trying = keyData));
     await line.handOver(passkey, (what, { hash, ledger, resources }) => {
       const last = what === "remove the old key";
       // The account now looks up another key, so the old template misses it.
       teller.learn("owner", { resources });
       this.change((record) => {
         record.ownerTemplate = resources.toXdr("base64");
-        record.guardian = last ? { passkey: keyData } : { ...record.guardian, passkey: keyData };
+        record.guardian = last ? { passkey: keyData } : { secret: guardian.secret!, passkey: keyData };
         const title = last ? "Remove the key in this browser" : "Add the guardian's passkey";
         this.keep(record, { by: "guardian", did: "decide", title, stamp: "APPROVED", hash, ledger });
       });
@@ -283,6 +305,7 @@ export class Session {
     const passkey = this.record.guardian.passkey !== undefined;
     setState({ busy: passkey ? "Waiting for your passkey, then for the ledger." : "Waiting for the ledger." });
     try {
+      await this.settleOwner();
       const { hash, ledger } = await work();
       this.change((record) => this.keep(record, { by: "guardian", did: "decide", title, stamp, hash, ledger }));
     } finally {
@@ -361,7 +384,7 @@ export class Session {
     const { record } = getState();
     if (!line || !record) return;
     const who = [...new Set([...Object.values(record.people), ...Object.keys(record.names)])];
-    const [ledger, pending, rules, balance, spent, thief, { feed }, ...states] = await Promise.all([
+    const [ledger, pending, rules, balance, spent, thief, { feed, complete, startLost }, ...states] = await Promise.all([
       line.chain.ledger(),
       line.pending(),
       line.rules(),
@@ -369,7 +392,7 @@ export class Session {
       line.spent(),
       line.balanceOf(record.people.Thief),
       // The network forgets events after about a week. The page can do without them.
-      line.announced(record.openedAt).catch(() => ({ feed: [] })),
+      line.announced(record.openedAt).catch(() => ({ feed: [], complete: false, startLost: false })),
       ...who.map((address) => line.status(address)),
     ]);
     if (this.line !== line) return;
@@ -382,7 +405,8 @@ export class Session {
     }
     const payees = Object.fromEntries(who.map((address, i) => [address, states[i]!]));
     const stolen = thief - STARTED_WITH;
-    setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.toReversed(), payees });
+    const gap = !complete ? "reading" : startLost ? "forgotten" : undefined;
+    setState({ ledger, ledgerSeenAt: Date.now(), rules, balance, spent, stolen, feed: feed.toReversed(), gap, payees });
   }
 
   /** Follows the ledger, and notices when somebody starts to wait. */
@@ -393,12 +417,12 @@ export class Session {
       await new Promise((resolve) => setTimeout(resolve, TICK_MS));
       away ||= document.hidden;
       if (document.hidden || getState().busy) continue;
-      const { payees, rules } = getState();
+      const { payees, rules, gap } = getState();
       const waiting = Object.values(payees).some(({ state }) => state === "Holding" || state === "AwaitingApproval");
       try {
         lost ||= !this.line || !rules;
         if (!this.line) await this.resume();
-        else if (waiting || away || !rules || (await this.line.pending()).length) await this.look();
+        else if (waiting || away || !rules || gap === "reading" || (await this.line.pending()).length) await this.look();
         else setState({ ledger: await this.line.chain.ledger(), ledgerSeenAt: Date.now() });
         if (lost) setState({ problem: undefined });
         lost = away = false;

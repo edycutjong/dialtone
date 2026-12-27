@@ -71,9 +71,10 @@ export class Line {
   }
 
   /** What happened to this account since a ledger, oldest first. Waits a second at most, and has the rest the next time. */
-  async announced(from: number): Promise<{ feed: Announced[]; complete: boolean }> {
+  async announced(from: number): Promise<{ feed: Announced[]; complete: boolean; startLost: boolean }> {
     this.news ??= this.chain.news([this.contracts.registry, this.contracts.token], sc.address(this.account), from);
-    return { feed: await this.news.soon(1_000), complete: this.news.caughtUp };
+    const feed = await this.news.soon(1_000);
+    return { feed, complete: this.news.caughtUp, startLost: this.news.startLost };
   }
 
   /** The guardian's signature. */
@@ -110,17 +111,24 @@ export class Line {
     return this.chain.call(this.proposal(payee), this.asPhone("propose"));
   }
   cancel(payee: string): Promise<Receipt> {
-    return this.chain.call(this.book("cancel_payee", sc.address(payee)), this.asOwner);
+    return this.chain.insist(this.book("cancel_payee", sc.address(payee)), this.asOwner);
   }
-  /** Cancels every payee whose hold has not ended. */
-  cancelAll(): Promise<Receipt> {
-    return this.chain.call(this.book("clear_pending"), this.asOwner);
+  /**
+   * Cancels every payee whose hold has not ended. A hold can end while the
+   * request is on its way, and then the contract leaves that payee alone. So
+   * whoever of `shown` got through is cancelled by name.
+   */
+  async cancelAll(shown: readonly string[] = []): Promise<Receipt> {
+    const receipt = await this.chain.insist(this.book("clear_pending"), this.asOwner);
+    const states = await Promise.all(shown.map((payee) => this.status(payee)));
+    for (const [i, payee] of shown.entries()) if (states[i]!.state === "Active") await this.cancel(payee);
+    return receipt;
   }
   setApprovalMode(on: boolean): Promise<Receipt> {
-    return this.chain.call(this.book("set_veto", sc.bool(on)), this.asOwner);
+    return this.chain.insist(this.book("set_veto", sc.bool(on)), this.asOwner);
   }
   approve(payee: string): Promise<Receipt> {
-    return this.chain.call(this.book("approve_payee", sc.address(payee)), this.asOwner);
+    return this.chain.insist(this.book("approve_payee", sc.address(payee)), this.asOwner);
   }
 
   /** Sets how long payees asked for from now on will wait. */
@@ -162,6 +170,18 @@ export class Line {
     const { signers } = scValToNative(rule) as { signers: [kind: string, verifier: string, key?: Uint8Array][] };
     const [only, another] = signers;
     return !another && only?.[1] === OPENZEPPELIN.webauthnVerifier ? only[2] : undefined;
+  }
+
+  /** Those of these keys that the account itself lists as its owner's. */
+  async ownersAmong(keys: readonly AccountKey[]): Promise<AccountKey[]> {
+    const rule = await this.chain.read(this.self("get_context_rule", sc.u32(RULE.owner)));
+    const { signers } = scValToNative(rule) as { signers: [kind: string, verifier: string, key?: Uint8Array][] };
+    const nameOf = (verifier: string, key?: Uint8Array) => `${verifier}.${Buffer.from(key ?? []).toString("hex")}`;
+    const listed = new Set(signers.map(([, verifier, key]) => nameOf(verifier, key)));
+    return keys.filter((key) => {
+      const [, verifier, bytes] = scValToNative(signerOf(key)) as [string, string, Uint8Array];
+      return listed.has(nameOf(verifier, bytes));
+    });
   }
 
   /** What the phone key has spent in the current window, in stroops. */

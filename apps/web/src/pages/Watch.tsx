@@ -112,7 +112,7 @@ function Follow({ link }: { link: Watched | undefined }) {
     setProblem("");
     setBusy("Waiting for your passkey, then for the ledger.");
     try {
-      const receipt = await watching.cancel(address);
+      const receipt = await watching.cancel(address, waiting.map((one) => one.address));
       await look(watching).catch(() => {});
       setStopped({ ...receipt, all: !address });
     } catch (error) {

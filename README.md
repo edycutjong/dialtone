@@ -189,10 +189,10 @@ A property test also runs random histories of the registry against a simple mode
 
 1. **The hold buys time; someone has to use it.** A payee nobody cancels becomes payable when the hold ends, up to the cap, window after window. In approval mode nobody becomes payable without the guardian.
 2. **A thief with the phone key can still pay people on the list**, up to the cap.
-3. **The phone key can fill the waiting list** (8 slots in the demo) with junk names. With a timed hold this blocks new ones until those holds end; the key can then fill the list again, and the earlier junk names become payable unless cancelled. In approval mode it blocks until the guardian approves or cancels them.
+3. **The phone key can fill the waiting list** (8 slots in the demo) with junk names. With a timed hold this blocks new ones until those holds end; the key can then fill the list again, and the earlier junk names become payable unless cancelled. In approval mode it blocks until the guardian approves or cancels them. It can also race the guardian: a request that lands just before a cancel used to make that cancel fail. The app now leaves room for that and tries again (`node scripts/race.ts` plays it on testnet), but another client has to do the same.
 4. **Cancelling is not forever.** After a cooldown (about 42 minutes in the demo) the key can ask for the same address again, and the hold starts over.
 5. **In the web demo, the guardian's key and the phone's key sit in the same browser** until the guardian switches to a passkey. There is no recovery if that passkey is lost.
-6. **The guardian has to look.** The watch page must be open and switched on. There is no push alert.
+6. **The guardian has to look.** The watch page must be open and switched on. There is no push alert. A payee whose hold has ended is no longer on the contract's waiting list, and the network keeps events for about a week: a guardian who looks later than that, in a browser that never saw the name, cannot find it from this app.
 7. **No real phone, device passkey, microphone, Safari or Firefox has been tried.**
 8. **The public RPC forgets error details after about 7 days.** The ledger still shows that a transaction failed; the error names for the recorded run are in [the record](evidence/testnet-proof.json), and the raw events in [a second file](evidence/testnet-diagnostics.json).
 9. **Not audited, testnet only, no real users.** A testnet reset would erase the deployment.

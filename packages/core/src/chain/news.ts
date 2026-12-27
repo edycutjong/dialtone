@@ -30,6 +30,8 @@ const ledgerOf = (cursor: string) => Number(BigInt(cursor.split("-")[0]!) >> 32n
 export class News {
   /** It has read everything once, up to now. */
   caughtUp = false;
+  /** The network had forgotten the start before we could ask. */
+  startLost = false;
   private readonly heard: Announced[] = [];
   private cursor: string | undefined;
   private reading: Promise<Announced[]> | undefined;
@@ -67,11 +69,11 @@ export class News {
   private async catchUp(): Promise<void> {
     const filters = [{ type: "contract" as const, contractIds: this.contracts, topics: [["*", this.about.toXdr("base64"), "**"]] }];
     for (;;) {
+      const oldest = this.cursor ? 0 : (await this.source.getHealth()).oldestLedger + MARGIN;
       const { events, cursor, latestLedger } = await this.source.getEvents(
-        this.cursor
-          ? { cursor: this.cursor, filters, limit: LIMIT }
-          : { startLedger: Math.max(this.from, (await this.source.getHealth()).oldestLedger + MARGIN), filters, limit: LIMIT },
+        this.cursor ? { cursor: this.cursor, filters, limit: LIMIT } : { startLedger: Math.max(this.from, oldest), filters, limit: LIMIT },
       );
+      if (oldest > this.from) this.startLost = true;
       for (const { id, topic, value, ledger, txHash } of events) {
         const [name, ...rest] = topic.map((one) => String(scValToNative(one)));
         this.heard.push({ id, name: name!, topics: rest, data: scValToNative(value), ledger, hash: txHash });

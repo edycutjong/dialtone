@@ -68,6 +68,13 @@ test("a device that only has the address learns from the account which passkey t
   assert.deepEqual([...(await askedOf(passkey))!], [...passkey.keyData]);
   assert.equal(await askedOf(Keypair.random()), undefined, "a key in a browser is not a passkey");
   assert.equal(await askedOf(Keypair.random(), passkey), undefined, "half way through the switch, both have to sign");
+
+  const old = Keypair.random();
+  const chain = (...owners: AccountKey[]) => ({ read: async () => sc.struct({ signers: sc.vec(...owners.map(signerOf)) }) }) as unknown as Chain;
+  const among = (...owners: AccountKey[]) => new Line(chain(...owners), { registry: any, cooloff: any, token: any }, any).ownersAmong([old, passkey]);
+  assert.deepEqual(await among(old), [old], "the passkey never got there");
+  assert.deepEqual(await among(old, passkey), [old, passkey], "both are on the account");
+  assert.deepEqual(await among(passkey), [passkey], "the old key is gone");
 });
 
 test("a line without keys can look, and cannot sign for the phone", () => {
