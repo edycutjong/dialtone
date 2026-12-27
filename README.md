@@ -35,6 +35,13 @@
 
 ## 📸 See it in Action
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/demo-loop.jpg">
+  <img src="docs/assets/demo-loop.webp" width="100%" alt="Two moments from the live Dialtone site on Stellar testnet. First, the call page: Kevin is stamped HOLDING, the right PIN is pressed, and Pay Kevin 1 XLM is stamped REFUSED, PayeeStillHolding 4150. Then the Thief page: Try all eight is pressed, all eight tries come back REFUSED, and the thief's pocket reads 0 XLM.">
+</picture>
+
+<sub>The live site on Stellar testnet, with test money. No sound. Typed, not spoken. The waits are sped up where the label says so, and the secret key is covered. The thief has 0 XLM <b>while the hold lasts</b>; after it, a payee nobody cancelled can be paid, by design.</sub>
+
 **In a browser, about two minutes, nothing to install:** open [dialtone.edycu.dev/call](https://dialtone.edycu.dev/call), press **Pick up the phone**, and:
 
 1. Say or type `Send five lumens to Mama`, then PIN `2468`. The account pays her. **CLEARED.**
