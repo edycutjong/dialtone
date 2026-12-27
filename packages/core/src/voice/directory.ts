@@ -31,8 +31,7 @@ export class Directory {
 
   issue(address: string, claims: string): string {
     for (let tries = 0; tries < 100; tries++) {
-      const random = crypto.getRandomValues(new Uint32Array(1))[0]!;
-      const digits = String(random % 100_000).padStart(5, "0");
+      const digits = String(randomBelow100000()).padStart(5, "0");
       const code = digits + checkDigit(digits);
       if (this.find(code)) continue;
       this.store.set(code, { address, claims, expiresAt: this.now() + LIFETIME_MS });
@@ -44,6 +43,14 @@ export class Directory {
   find(code: string): Listing | undefined {
     const listing = this.store.get(code);
     return listing && listing.expiresAt > this.now() ? listing : undefined;
+  }
+}
+
+/** Every number is equally likely: 17 random bits, drawn again if they are too large. */
+function randomBelow100000(): number {
+  for (;;) {
+    const drawn = crypto.getRandomValues(new Uint32Array(1))[0]! >>> 15;
+    if (drawn < 100_000) return drawn;
   }
 }
 
