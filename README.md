@@ -15,6 +15,7 @@
   <code>git clone https://github.com/edycutjong/dialtone.git && cd dialtone && pnpm i && pnpm demo</code></p>
 
   [![Live demo](https://img.shields.io/badge/📞_Live-Demo-b3261e?style=for-the-badge)](https://dialtone.edycu.dev)
+  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-7e4305?style=for-the-badge)](https://youtu.be/YPH8B-v8-Bk)
   [![Built for Stellar Hacks: Full Orbit](https://img.shields.io/badge/DoraHacks-Stellar_Hacks:_Full_Orbit-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
 
   ![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-000000?style=flat&logo=stellar)
@@ -265,6 +266,7 @@ evidence/       recorded runs
 
 ## 📽️ Demo Materials
 
+- Film, 2 min 20 s, with captions: [youtu.be/YPH8B-v8-Bk](https://youtu.be/YPH8B-v8-Bk). Sped-up waits are labelled, and the narrator is an AI voice
 - Live: [dialtone.edycu.dev](https://dialtone.edycu.dev)
 - Script for judges: [`DEMO.md`](DEMO.md)
 - Every recorded transaction: [`docs/PROOF.md`](docs/PROOF.md)
