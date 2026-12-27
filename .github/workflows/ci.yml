@@ -4,7 +4,8 @@
 #   2 Security ─┘             └─> 5 Performance ─┘   (main only)
 #
 # Stage 4 opens its own throwaway accounts on Stellar testnet, so it needs no
-# keys. Only stage 6 uses a secret, and it runs only for commits on main.
+# keys. Only stage 6 uses a secret, and it runs only for commits on main. It is
+# the only way to production: vercel.json switches off Vercel's own deploys of main.
 # Jobs are skipped while the repository is private.
 name: CI
 
