@@ -14,8 +14,11 @@
   <p>One command, with Node 22.18+ and pnpm, no keys, no wallet:<br>
   <code>git clone https://github.com/edycutjong/dialtone.git && cd dialtone && pnpm i && pnpm demo</code></p>
 
-  [![Live demo](https://img.shields.io/badge/📞_Live-Demo-b3261e?style=for-the-badge)](https://dialtone.edycu.dev)
-  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-7e4305?style=for-the-badge)](https://youtu.be/YPH8B-v8-Bk)
+  [![Main page](https://img.shields.io/badge/📞_Main-Page-b3261e?style=for-the-badge)](https://dialtone.edycu.dev)
+  [![Film on YouTube](https://img.shields.io/badge/YouTube-Film-ff0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/hQxraBlFn3k)
+  [![Dialtone on DoraHacks](https://img.shields.io/badge/DoraHacks-BUIDL-f57c00?style=for-the-badge)](https://dorahacks.io/build/56816/)
+  [![Article on DEV](https://img.shields.io/badge/DEV-Article-0a0a0a?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/how-to-prove-a-payment-was-refused-putting-a-failed-transaction-on-stellar-on-purpose-3hj8)
+  [![Post on X](https://img.shields.io/badge/X-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2137013150256181700)
   [![Built for Stellar Hacks: Full Orbit](https://img.shields.io/badge/DoraHacks-Stellar_Hacks:_Full_Orbit-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
 
   ![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-000000?style=flat&logo=stellar)
@@ -266,7 +269,7 @@ evidence/       recorded runs
 
 ## 📽️ Demo Materials
 
-- Film, 2 min 20 s, with captions: [youtu.be/YPH8B-v8-Bk](https://youtu.be/YPH8B-v8-Bk). Sped-up waits are labelled, and the narrator is an AI voice
+- Film, 2 min 20 s, with captions: [youtu.be/hQxraBlFn3k](https://youtu.be/hQxraBlFn3k). Sped-up waits are labelled, and the narrator is an AI voice
 - Live: [dialtone.edycu.dev](https://dialtone.edycu.dev)
 - Script for judges: [`DEMO.md`](DEMO.md)
 - Every recorded transaction: [`docs/PROOF.md`](docs/PROOF.md)
