@@ -9,7 +9,9 @@ export const explorer = {
   contract: (id: string) => `https://stellar.expert/explorer/testnet/contract/${id}`,
   /** Stellar Lab shows a failed transaction's call trace, with the contract's error. */
   why: (hash: string) =>
-    `https://lab.stellar.org/transaction/dashboard?$=network$id=testnet;&txDashboard$transactionHash=${hash};;`,
+    `https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet` +
+    `&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org` +
+    `&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=${hash};;`,
 };
 /** Testnet's public RPC, which Lab reads, forgets a transaction after about this long. */
 export const RPC_KEEPS_MS = 6 * 86_400_000;
