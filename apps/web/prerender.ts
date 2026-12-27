@@ -17,6 +17,8 @@ for (const [path, { title, description }] of Object.entries(ROUTES)) {
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${SITE}${path}" />`,
     `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="Dialtone" />`,
+    `<meta name="author" content="Edy Cu" />`,
     `<meta property="og:image" content="${SITE}/og.jpg" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
@@ -38,4 +40,8 @@ const page = template.split("\n").filter((line) => !SCRIPTED.some((tag) => line.
   .replace("<!--head-->", head).replace("<!--app-->", lost);
 if (!page.includes("Wrong number.") || !page.includes('rel="stylesheet"')) throw new Error("The 404 page lost its text or its styles");
 writeFileSync(at("dist/404.html"), page);
+// The architecture picture, as a page. In the repository its links are relative; here they go to GitHub.
+const SOURCE = "https://github.com/edycutjong/dialtone/blob/main/";
+const picture = readFileSync(at("../../docs/architecture.html"), "utf8");
+writeFileSync(at("dist/architecture.html"), picture.replaceAll('href="../', `href="${SOURCE}`));
 rmSync(at("dist-server"), { recursive: true });
