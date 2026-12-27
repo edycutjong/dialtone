@@ -130,6 +130,34 @@ export class Chain {
     return keys.map((key) => seen.get(key.toXdr("base64")) ?? 0);
   }
 
+  /** The hash of the code a deployed contract runs, in hex. */
+  async wasmHashOf(contractId: string): Promise<string> {
+    const key = contractDataKey(contractId, xdr.ScVal.scvLedgerKeyContractInstance());
+    const { entries } = await retried(() => this.rpc.getLedgerEntries(key));
+    const data = entries[0]?.val;
+    if (data?.type !== "contractData" || data.contractData.val.type !== "scvContractInstance") {
+      throw new Error(`Not on testnet: ${contractId}`);
+    }
+    const { executable } = data.contractData.val.instance;
+    if (executable.type !== "contractExecutableWasm") throw new Error(`No code of its own: ${contractId}`);
+    return Buffer.from(executable.wasmHash.toBytes()).toString("hex");
+  }
+
+  /** The longest lifetime, in ledgers, the network grants an entry. */
+  async maxEntryTtl(): Promise<number> {
+    const key = xdr.LedgerKey.configSetting(
+      new xdr.LedgerKeyConfigSetting({
+        configSettingId: xdr.ConfigSettingId.configSettingStateArchival,
+      }),
+    );
+    const { entries } = await retried(() => this.rpc.getLedgerEntries(key));
+    const data = entries[0]?.val;
+    if (data?.type !== "configSetting" || data.configSetting.type !== "configSettingStateArchival") {
+      throw new Error("The network did not give its archival settings");
+    }
+    return data.configSetting.stateArchivalSettings.maxEntryTtl;
+  }
+
   /**
    * Keeps entries live for this many ledgers from now. Anyone may pay for that,
    * so it needs no key of the contract's.
