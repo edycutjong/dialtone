@@ -33,6 +33,9 @@ for (const [path, { title, description }] of Object.entries(ROUTES)) {
 // Vercel shows this page for an address that does not exist. It needs no script.
 const lost = `<main class="page"><header class="page__head"><h1>Wrong number.</h1><p>Nobody answers at this address.</p></header><a class="button button--main" href="/">Hang up, and go home</a></main>`;
 const head = `<title>Wrong number, Dialtone</title>\n    <meta name="robots" content="noindex" />`;
-const page = template.replace("<!--head-->", head).replace("<!--app-->", lost).replace(/\s*<noscript>.*<\/noscript>|\s*<script[^>]*><\/script>|\s*<link rel="modulepreload"[^>]*>/g, "");
+const SCRIPTED = ["<script", "<noscript", 'rel="modulepreload"'];
+const page = template.split("\n").filter((line) => !SCRIPTED.some((tag) => line.includes(tag))).join("\n")
+  .replace("<!--head-->", head).replace("<!--app-->", lost);
+if (!page.includes("Wrong number.") || !page.includes('rel="stylesheet"')) throw new Error("The 404 page lost its text or its styles");
 writeFileSync(at("dist/404.html"), page);
 rmSync(at("dist-server"), { recursive: true });
