@@ -153,7 +153,8 @@ pnpm i && pnpm verify
 | Attack run | 9 refusals as failed transactions; 31 calls simulated with the phone key, 29 refused | `pnpm attack` |
 | Full story in Chrome, live site | 24 transactions at 1440 px and at 375 px, clean console | [`evidence/web-1440.json`](evidence/web-1440.json), [`web-375.json`](evidence/web-375.json) |
 | Terminal runs of 26 December (UTC) | [`demo`](evidence/demo-run.txt): 4 cleared, 5 refused, 127 s. [`attack`](evidence/attack-run.txt): about 100 s | `pnpm demo`, `pnpm attack` |
-| Fresh clone, empty home | install 5 s, `pnpm demo` 129 s then 126 s, `pnpm attack` 103 s | [`evidence/fresh-clone.json`](evidence/fresh-clone.json), Apple Silicon, Node 22.22 |
+| Fresh clone, empty home | install 8 s, `pnpm demo` 128 s then 129 s, `pnpm attack` 98 s (27 December) | [`evidence/fresh-clone.json`](evidence/fresh-clone.json), Apple Silicon, Node 22.22 |
+| Lifetime on testnet | Our two contracts and the OpenZeppelin code they sit beside, extended on 27 December to ledger 9,572,766 (about 179 days). A testnet reset would still erase them | [the transaction](https://stellar.expert/explorer/testnet/tx/2baaef820967d1b912af31ec78fc0919cca37d5d2d4ef762ab1aa9da54b3a28b), `pnpm extend` |
 
 ### Attacks defeated
 
@@ -186,7 +187,7 @@ A property test also runs random histories of the registry against a simple mode
 9. **Not audited, testnet only, no real users.** A testnet reset would erase the deployment.
 10. **Holding payments to new payees is not our invention.** What we built is that rule as a Stellar account policy, with a voice front end and a guardian.
 
-## 🚀 Getting Started
+## 🚀 How to run
 
 ### Prerequisites
 
