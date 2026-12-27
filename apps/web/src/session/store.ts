@@ -33,6 +33,8 @@ export interface State {
   spent?: bigint | undefined;
   stolen?: bigint | undefined;
   feed: Announced[];
+  /** Why the list of payees may be short: the events were not all read, or the oldest are gone. */
+  gap?: "reading" | "forgotten" | undefined;
 }
 
 let state: State = { ready: false, ledger: 0, ledgerSeenAt: 0, payees: {}, feed: [] };

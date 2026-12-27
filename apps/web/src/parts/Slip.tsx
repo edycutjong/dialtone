@@ -14,6 +14,7 @@ const INK: Record<StampName, string> = {
   REFUSED: "refused",
   CANCELLED: "refused",
   "NOT SENT": "muted",
+  UNCONFIRMED: "muted",
 };
 
 export const Stamp = ({ name, land = false }: { name: StampName; land?: boolean }) => (

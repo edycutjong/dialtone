@@ -44,7 +44,7 @@ export class Watch {
       line.balanceOf(line.account),
       line.guardianPasskey(),
       // The network forgets events after about a week. The page can do without them.
-      line.announced(this.from).catch(() => ({ feed: [], complete: false })),
+      line.announced(this.from).catch(() => ({ feed: [], complete: false, startLost: false })),
     ]);
     const states = await Promise.all(pending.map((address) => line.status(address)));
     const waiting = pending.flatMap((address, i): Waiting[] => {
@@ -59,11 +59,11 @@ export class Watch {
   }
 
   /** Cancels a payee, or everybody who waits. This device's passkey has to sign it. */
-  async cancel(address?: string): Promise<{ hash: string; ledger: number }> {
+  async cancel(address: string | undefined, shown: readonly string[]): Promise<{ hash: string; ledger: number }> {
     const { contracts: at, account, owners } = this.line;
     if (!owners.length) throw new Error("This account does not belong to a passkey");
     const line = new Line(await this.fund(), at, account, owners);
-    return address ? line.cancel(address) : line.cancelAll();
+    return address ? line.cancel(address) : line.cancelAll(shown);
   }
 
   /** A fee payer of this device's own. It has no say over the account. */
