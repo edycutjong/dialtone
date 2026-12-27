@@ -34,7 +34,7 @@ export function Feed({ feed, nameOf, empty }: { feed: Announced[]; nameOf: (addr
         <li key={event.id}>
           <span className="typed">{event.ledger.toLocaleString("en-US")}</span>
           <span>{text}</span>
-          <a className="typed hash" href={explorer.tx(event.hash)} target="_blank" rel="noreferrer" aria-label={`Transaction: ${text}`}>…{event.hash.slice(-4)}</a>
+          <a className="typed hash" href={explorer.tx(event.hash)} target="_blank" rel="noreferrer" aria-label={`…${event.hash.slice(-4)}, the transaction: ${text}`}>…{event.hash.slice(-4)}</a>
         </li>
       ))}
     </ol>

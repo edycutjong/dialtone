@@ -191,7 +191,7 @@ jobs:
             test "$try" -lt 12
             sleep 5
           done
-          for page in / /call /guardian /attack /watch; do
+          for page in / /call /guardian /attack /watch /architecture; do
             curl -sSf --retry 3 -o /dev/null -w "%{http_code} $page\n" "https://dialtone.edycu.dev$page"
           done
       - name: The recorded transactions are still on testnet

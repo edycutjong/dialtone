@@ -70,7 +70,7 @@ The family can see the wait and end it, and the account itself enforces it: it s
 
 ## 🏗️ Architecture & Tech Stack
 
-![Where a stolen key stops. The phone and a thief use the same key. The smart account checks both payments: Pay Mama 5 passes the payee-cooloff policy and the spending limit and is CLEARED. Pay Kevin 1 has the right key and signature and is REFUSED, PayeeStillHolding 4150, because the payee registry says Kevin is still on hold. The guardian can cancel a name.](docs/architecture.png)
+[![Where a stolen key stops. The phone and a thief use the same key. The smart account checks both payments: Pay Mama 5 passes the payee-cooloff policy and the spending limit and is CLEARED. Pay Kevin 1 has the right key and signature and is REFUSED, PayeeStillHolding 4150, because the payee registry says Kevin is still on hold. The guardian can cancel a name.](docs/architecture.png)](https://dialtone.edycu.dev/architecture)
 
 
 The account has three rules. The guardian's rule can do anything. The phone key has two narrow ones: **pay** (only `transfer` on the token, only to an active payee, within the cap) and **propose** (only `propose_payee` on the registry).
@@ -84,7 +84,7 @@ The account has three rules. The guardian's rule can do anything. The phone key 
 | Web app | React, prerendered, static on Vercel. No server of ours | [`apps/web`](apps/web) |
 | Command line | `demo`, `attack`, `verify`, `prove`, `deploy:testnet`, `extend` | [`scripts`](scripts) |
 
-[`docs/architecture.html`](docs/architecture.html) is the same picture with every part linked to its file (open it from a clone).
+Press the picture to open it as [a page](https://dialtone.edycu.dev/architecture), with every part linked to its file. Its source is [`docs/architecture.html`](docs/architecture.html).
 
 ## 🏆 Stellar Integration
 
